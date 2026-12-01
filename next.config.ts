@@ -48,6 +48,11 @@ const nextConfig: NextConfig = {
     // COtrip: chain and traction laws go on and off with the weather, and
     // closures and travel times change minute to minute on I-70.
     roads: { stale: MINUTE, revalidate: 5 * MINUTE, expire: 30 * MINUTE },
+    // CDOT's road weather stations report every few minutes.
+    roadWeather: { stale: MINUTE, revalidate: 5 * MINUTE, expire: 30 * MINUTE },
+    // Plows move, but the fleet feed is ~36 pages and a couple of MB a fetch:
+    // every 3 minutes keeps them current without leaning on COtrip.
+    plows: { stale: MINUTE, revalidate: 3 * MINUTE, expire: 15 * MINUTE },
     // A failed upstream request, remembered briefly so an outage costs one
     // upstream request per feed every half minute, not one per poll.
     failure: { stale: 30, revalidate: 30, expire: MINUTE },

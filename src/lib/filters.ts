@@ -54,6 +54,8 @@ export const DEFAULT_FILTERS: FilterSettings = {
   showAirQuality: false,
   // Colorado only, and the most map of all at a state zoom; on request.
   showRoads: false,
+  showRoadWeather: false,
+  showPlows: false,
 };
 
 /** Same options as the mobile filter screen. */
@@ -114,6 +116,8 @@ export function normalizeFilters(input: unknown): FilterSettings {
     showSmoke: bool("showSmoke"),
     showAirQuality: bool("showAirQuality"),
     showRoads: bool("showRoads"),
+    showRoadWeather: bool("showRoadWeather"),
+    showPlows: bool("showPlows"),
   };
 }
 

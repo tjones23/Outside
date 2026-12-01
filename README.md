@@ -69,6 +69,7 @@ without it that section simply doesn't appear.
 | Wolf Creek's [snow report](https://wolfcreekski.com/wcs-snow-report/) page | Snow, midway and summit depths, lifts running and the share of terrain open — Wolf Creek doesn't list lifts or runs one by one | 10 min |
 | [Nominatim](https://nominatim.org/) | Place search when saving a location | on submit only |
 | [CDOT COtrip](https://manage-api.cotrip.org/) (`data.cotrip.org`, optional, free key) | Colorado road conditions, incidents (closures, chain and traction laws, crashes), planned events and I-70 travel times, matched by route and mile point to each Colorado resort's usual drive, and drawn on the map: each stretch's line, simplified to about 20 m (`src/lib/roads.ts`) | 5 min, while resorts are on screen or the roads layer is on; one fetch serves both |
+| CDOT COtrip `weatherStations`, `snowPlows` (same key) | Road weather stations — air and pavement temperature, wind, the pavement sensor's state (NTCIP codes), grip — converted from °C and m/s; and snowplows out driving, from the GPS feed of CDOT's whole fleet (~36 pages), with parked plows and stale fixes left out (`src/lib/road-weather.ts`) | stations 5 min, plows 3 min, while each layer is on |
 
 ## Pages
 
@@ -76,7 +77,7 @@ without it that section simply doesn't appear.
   SPC or WPC outlook (with conditional-intensity hatching), radar or a
   forecast animation, and wildfires: each fire sized by acres and colored by
   containment, its perimeter, and — when switched on — satellite hotspots,
-  smoke and air-quality monitors — and Colorado road conditions: CDOT's state highways colored dry, snow or ice, traction law, chain law or closed, with a dot for each closure, crash and roadwork zone (tap either for CDOT's note). Tap anywhere to list every alert there — zone-based
+  smoke and air-quality monitors — and Colorado road conditions: CDOT's state highways colored dry, snow or ice, traction law, chain law or closed, with a dot for each closure, crash and roadwork zone (tap either for CDOT's note); CDOT's road weather stations, a pill per station with the air temperature colored by the pavement (dry, wet, snow, ice — tap for pavement temperature, wind and grip); and the snowplows out working, each an arrow turned the way it's headed. Tap anywhere to list every alert there — zone-based
   alerts stack. A banner tells you when you're inside a warning (or a watch
   or advisory), or near recent reports; storm pills fly to each active storm.
   The basemap is a terrain-shaded street map in the spirit of Apple Maps'

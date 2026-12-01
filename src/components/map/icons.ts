@@ -1,10 +1,12 @@
 import type { Map as GLMap } from "maplibre-gl";
 import { aqiCategory } from "@/lib/air-quality";
+import { SURFACE_KINDS, type SurfaceKind } from "@/lib/road-weather";
 import { CONTAINMENT_BANDS, type ContainmentBand } from "@/lib/wildfire";
 
 /**
- * Icons the map draws itself: a flame per containment band, and an AQI dot
- * per value. They're painted onto a canvas the first time a layer asks for
+ * Icons the map draws itself: a flame per containment band, an AQI dot
+ * per value, a road weather station's temperature pill and a snowplow
+ * arrow. They're painted onto a canvas the first time a layer asks for
  * one (MapLibre's missing-image resolver), which also brings them back after
  * a restyle (theme, tilt) clears the style's images.
  */
@@ -99,10 +101,94 @@ function drawAqi(aqi: number, ratio: number) {
   return el;
 }
 
+/** A road weather station's pill, by what the pavement is doing. Shared with the legend. */
+export const SURFACE_COLORS: Record<SurfaceKind, { fill: string; text: string }> = {
+  dry: { fill: "#475569", text: "#ffffff" },
+  wet: { fill: "#2563eb", text: "#ffffff" },
+  snow: { fill: "#7c3aed", text: "#ffffff" },
+  ice: { fill: "#db2777", text: "#ffffff" },
+  unknown: { fill: "#d4d4d8", text: "#18181b" },
+};
+
+/**
+ * A station: its air temperature (°F) on a pill colored by its pavement. A
+ * station with no air sensor shows the pavement's temperature, marked "p".
+ */
+export const stationIcon = (kind: SurfaceKind, airF: number | null, surfaceF: number | null) =>
+  `rws:${kind}:${airF ?? (surfaceF === null ? "na" : `${surfaceF}p`)}`;
+
+const PILL_W = 32;
+const PILL_H = 18;
+const PILL_MARGIN = 3;
+
+function drawStation(kind: SurfaceKind, temp: string, ratio: number) {
+  const { fill, text } = SURFACE_COLORS[kind];
+  const [el, ctx] = canvas(PILL_W + PILL_MARGIN * 2, ratio);
+  const x = PILL_MARGIN;
+  const y = (PILL_W + PILL_MARGIN * 2 - PILL_H) / 2;
+  ctx.shadowColor = "rgb(0 0 0 / 0.45)";
+  ctx.shadowBlur = 3 * ratio;
+  ctx.shadowOffsetY = 1 * ratio;
+  ctx.beginPath();
+  ctx.roundRect(x, y, PILL_W, PILL_H, PILL_H / 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "rgb(0 0 0 / 0.55)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = text;
+  ctx.font = "700 10px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const label = temp === "na" ? "—" : temp.endsWith("p") ? `${temp.slice(0, -1)}°p` : `${temp}°`;
+  ctx.fillText(label, x + PILL_W / 2, y + PILL_H / 2 + 0.5);
+  return el;
+}
+
+/** CDOT orange, the color of the plows themselves. */
+export const PLOW_COLOR = "#f97316";
+/** Pointing up (north); the layer turns it to the plow's bearing. Without one, a plain dot. */
+export const PLOW_ICON = "plow";
+export const PLOW_DOT_ICON = "plow:dot";
+const PLOW_SIZE = 22;
+
+function drawPlow(withHeading: boolean, ratio: number) {
+  const [el, ctx] = canvas(PLOW_SIZE, ratio);
+  const c = PLOW_SIZE / 2;
+  ctx.shadowColor = "rgb(0 0 0 / 0.5)";
+  ctx.shadowBlur = 3 * ratio;
+  ctx.shadowOffsetY = 1 * ratio;
+  ctx.beginPath();
+  if (withHeading) {
+    // An arrowhead with a notched tail, like a navigation arrow.
+    ctx.moveTo(c, 2);
+    ctx.lineTo(PLOW_SIZE - 4, PLOW_SIZE - 3);
+    ctx.lineTo(c, PLOW_SIZE - 7);
+    ctx.lineTo(4, PLOW_SIZE - 3);
+    ctx.closePath();
+  } else {
+    ctx.arc(c, c, 6, 0, Math.PI * 2);
+  }
+  ctx.fillStyle = PLOW_COLOR;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  return el;
+}
+
 function draw(id: string, ratio: number): HTMLCanvasElement | null {
-  const [kind, value] = id.split(":");
+  const [kind, value, extra] = id.split(":");
   if (kind === "flame" && CONTAINMENT_BANDS.some((b) => b.band === value)) return drawFlame(value as ContainmentBand, ratio);
   if (kind === "aqi" && /^\d{1,3}$/.test(value)) return drawAqi(Number(value), ratio);
+  if (kind === "rws" && SURFACE_KINDS.includes(value as SurfaceKind) && /^(-?\d{1,3}p?|na)$/.test(extra ?? "")) {
+    return drawStation(value as SurfaceKind, extra, ratio);
+  }
+  if (id === PLOW_ICON) return drawPlow(true, ratio);
+  if (id === PLOW_DOT_ICON) return drawPlow(false, ratio);
   return null;
 }
 

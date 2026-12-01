@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { selectedOutlook } from "@/lib/filters";
 import { useFilters } from "@/lib/client-store";
 import type { RoadMapData } from "@/lib/roads";
+import type { PlowsData, RoadWeatherData } from "@/lib/road-weather";
 import type {
   AirQualityData,
   ForecastFrames,
@@ -45,6 +46,10 @@ interface StormData {
   air: Feed<AirQualityData>;
   /** Colorado highways and incidents (COtrip), while the roads layer is on. */
   roads: Feed<RoadMapData>;
+  /** CDOT road weather stations, while that layer is on. */
+  roadWeather: Feed<RoadWeatherData>;
+  /** CDOT snowplows out working, while that layer is on. */
+  plows: Feed<PlowsData>;
   /** Poll every active feed now. */
   refresh: () => void;
 }
@@ -124,9 +129,19 @@ export function StormDataProvider({ children }: { children: ReactNode }) {
     refreshToken,
   });
 
+  const roadWeather = usePoll<RoadWeatherData>(filters.showRoadWeather ? "/api/road-weather" : null, 5 * MINUTE, {
+    whenHidden: false,
+    refreshToken,
+  });
+  // The server refreshes plows every 3 minutes; polling faster would only repeat them.
+  const plows = usePoll<PlowsData>(filters.showPlows ? "/api/plows" : null, 3 * MINUTE, {
+    whenHidden: false,
+    refreshToken,
+  });
+
   const value = useMemo(
-    () => ({ alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, refresh }),
-    [alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, refresh],
+    () => ({ alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, roadWeather, plows, refresh }),
+    [alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, roadWeather, plows, refresh],
   );
   return <StormDataContext.Provider value={value}>{children}</StormDataContext.Provider>;
 }
