@@ -27,6 +27,7 @@ import {
   fetchSnotelDepths,
   fetchSnotelStations,
   fetchReportDay,
+  fetchResortConditions,
   fetchSmoke,
   fetchTropical,
   fetchWindFile,
@@ -38,6 +39,7 @@ import { forecastProduct, pickNdfdTimes } from "../src/lib/forecast";
 import { outlookProduct } from "../src/lib/outlook";
 import { HOTSPOT_MAX_HOURS } from "../src/lib/wildfire";
 import { convectiveDate } from "../src/lib/reports";
+import { CONDITIONS_SITES, terrainCounts } from "../src/lib/resort-conditions";
 import { parseGrib2, recentFrameTimes, type MrmsProduct } from "../src/lib/mrms";
 import { framesToDraw, parseWindGrib, recentRuns, WIND_MODELS } from "../src/lib/wind";
 
@@ -200,6 +202,15 @@ async function main(): Promise<void> {
     const station = past.snotel ? `, ${past.snotel.station.name} ${past.snotel.depthIn ?? "?"}″ deep` : ", no SNOTEL";
     return `${past.loaded.length} models, last 5 days ${last5?.snowIn ?? "?"}″${station}`;
   });
+
+  for (const site of CONDITIONS_SITES) {
+    await check(`${site.name} conditions`, async () => {
+      const c = await fetchResortConditions(site);
+      if (c.errors.length > 0) throw new Error(c.errors.join("; "));
+      const n = terrainCounts(c.terrain!);
+      return `base ${c.snow!.baseIn ?? "?"}″, 24 h ${c.snow!.day1In ?? "?"}″; ${n.liftsOpen}/${n.lifts} lifts, ${n.trailsOpen}/${n.trails} trails open`;
+    });
+  }
 
   await check("SNOTEL latest depths", async () => {
     const stations = await fetchSnotelStations();
