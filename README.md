@@ -106,7 +106,12 @@ without it that section simply doesn't appear.
   changes the trip — a closure, a chain or traction law, snow or ice on the
   road, or slow traffic.
 - **Settings** — your account, the theme, and notifications for new warnings
-  at your places, or anywhere.
+  at your places, or anywhere — and, with a COtrip key, for the roads to
+  your favorite Colorado resorts: a closure, chain law or traction law that
+  starts on the usual drive, one notification per incident however many
+  favorites it's on the way to ("US 40 closed — on the way to Steamboat").
+  Like warnings, the first check only records what's already posted, and
+  checking happens while a tab is open (every 5 minutes for roads).
 
 ## Accounts
 

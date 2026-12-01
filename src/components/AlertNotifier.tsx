@@ -1,9 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import { readSeenAlerts, useFilters, useNotificationSettings, useSavedLocations, writeSeenAlerts } from "@/lib/client-store";
+import {
+  readSeenAlerts,
+  readSeenRoads,
+  useFilters,
+  useNotificationSettings,
+  useSavedLocations,
+  writeSeenAlerts,
+  writeSeenRoads,
+} from "@/lib/client-store";
 import { planNotifications } from "@/lib/notifications";
+import { planRoadNotifications } from "@/lib/road-notifications";
+import type { RoadsData } from "@/lib/roads";
 import { useStormData } from "./providers/StormDataProvider";
+import { usePoll } from "./providers/usePoll";
+
+const MINUTE = 60 * 1000;
 
 /**
  * Turns each new alerts poll into notifications, while any tab is open.
@@ -22,14 +35,14 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   }
 }
 
-async function show(id: string, title: string, body: string): Promise<void> {
+async function show(id: string, title: string, body: string, url = "/alerts"): Promise<void> {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   const options: NotificationOptions = {
     body,
     // One notification per warning, even when two tabs both decide to show it.
     tag: id,
     icon: "/icon/large",
-    data: { url: "/alerts" },
+    data: { url },
   };
   const registration = await registerServiceWorker();
   if (registration) {
@@ -65,6 +78,24 @@ export function AlertNotifier() {
     for (const n of plan.toShow) void show(n.id, n.title, n.body);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
   }, [updatedAt]);
+
+  // Roads to favorite Colorado resorts: polled only while that's switched on
+  // and there's a resort to watch. Switching it on in Settings clears the
+  // seen set, so the first poll records a baseline instead of announcing
+  // what's already posted; a reload keeps it, so whatever started while the
+  // app was closed is still announced (see road-notifications.ts).
+  const watchRoads = settings.roadAlerts && locations.some((l) => l.resortId);
+  const roads = usePoll<RoadsData>(watchRoads ? "/api/roads" : null, 5 * MINUTE, { whenHidden: true, refreshToken: 0 });
+  const roadData = roads.data;
+  const roadsAt = roads.updatedAt;
+
+  useEffect(() => {
+    if (!roadData || roadsAt === null) return;
+    const plan = planRoadNotifications({ roads: roadData, seen: readSeenRoads(), enabled: settings.roadAlerts, locations });
+    writeSeenRoads(plan.nextSeen);
+    for (const n of plan.toShow) void show(n.id, n.title, n.body, "/locations");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per poll, as above
+  }, [roadsAt]);
 
   return null;
 }

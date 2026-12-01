@@ -214,6 +214,8 @@ export interface NotificationSettings {
   savedLocationAlerts: boolean;
   /** Notify for every new warning that passes your filters. */
   anyWarningAlerts: boolean;
+  /** Notify when a closure, chain law or traction law starts on the drive to a favorite Colorado resort. */
+  roadAlerts: boolean;
 }
 
 export interface SavedLocation {

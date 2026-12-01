@@ -9,7 +9,7 @@ import { THEME_STORAGE_KEY } from "./theme";
  * read, by client-store's parsers, which already tolerate anything — an old
  * shape, another version's fields, garbage.
  *
- * Not here, on purpose: `outside:seen-alerts:*`, the notifier's record of
+ * Not here, on purpose: `outside:seen-alerts:*` and `outside:seen-roads:*`, the notifier's records of
  * which warnings this device has already announced. It's about this device,
  * not this person, and syncing it would let one device's notification
  * silence another's.
