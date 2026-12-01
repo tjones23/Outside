@@ -239,8 +239,9 @@ export function ResortList({
           OpenSkiMap
         </a>{" "}
         (© OpenStreetMap contributors). Epic and Ikon as listed for {data.season}, Ikon&rsquo;s bonus mountains
-        included; check the pass for days and blackouts. Depth is measured at the nearest USDA SNOTEL station within{" "}
-        {SNOTEL_RADIUS_MILES} miles, not the resort&rsquo;s own report, which isn&rsquo;t published openly.
+        included; check the pass for days and blackouts. &ldquo;Base&rdquo; is the resort&rsquo;s own reported base,
+        for the resorts whose reports Outside reads; &ldquo;depth&rdquo; is measured at the nearest USDA SNOTEL station
+        within {SNOTEL_RADIUS_MILES} miles.
         {depthsError && ` Snow depths couldn’t load: ${depthsError}`}
       </p>
     </>

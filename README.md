@@ -65,6 +65,8 @@ without it that section simply doesn't appear.
 | Aspen Snowmass's `SnowReport` and `GroomingReport` feeds (Aspen Mountain, Snowmass) | Snow, open lift and trail counts, every trail — Aspen doesn't list lifts one by one | 10 min |
 | Telluride's [snow report](https://tellurideskiresort.com/snow-report/) page | The same, from its server-rendered markup | 10 min |
 | Loveland's [snow report](https://skiloveland.com/snow-report/) and [trail & lift report](https://skiloveland.com/trail-lift-report/) pages | The same, from their server-rendered markup; open counts from the snow report, since the trail report isn't updated for daily closures | 10 min |
+| Powderhorn's [conditions](https://www.powderhorn.com/conditions/) page | Snow figures (blank until its first report), lifts by area, and every run from its grooming report, from its server-rendered markup | 10 min |
+| Wolf Creek's [snow report](https://wolfcreekski.com/wcs-snow-report/) page | Snow, midway and summit depths, lifts running and the share of terrain open — Wolf Creek doesn't list lifts or runs one by one | 10 min |
 | [Nominatim](https://nominatim.org/) | Place search when saving a location | on submit only |
 | [CDOT COtrip](https://manage-api.cotrip.org/) (`data.cotrip.org`, optional, free key) | Colorado road conditions, incidents (closures, chain and traction laws, crashes), planned events and I-70 travel times, matched by route and mile point to each Colorado resort's usual drive, and drawn on the map: each stretch's line, simplified to about 20 m (`src/lib/roads.ts`) | 5 min, while resorts are on screen or the roads layer is on; one fetch serves both |
 
@@ -168,7 +170,7 @@ src/lib/               pure, framework-free, unit-tested
   snow-verify.ts       models' past forecasts vs SNOTEL gauges → per-model correction, weights, height gradient
   snow-past.ts         the models' last 15 days through the same snow ratio
   resort-conditions.ts a resort's own snow report and lift/trail status: the sites, shared types and helpers
-  conditions-*.ts      one reader per resort platform: vail, powdr, mtnpowder, aspen, telluride, loveland
+  conditions-*.ts      one reader per resort platform: vail, powdr, mtnpowder, aspen, telluride, loveland, powderhorn, wolfcreek
   snotel.ts            SNOTEL stations, depths, nearest station, measured new snow
   resorts.ts           ski resorts: which state you're in, filter, sort, custom order
   reports.ts           SPC CSV → StormReport; convective days (12Z–12Z)

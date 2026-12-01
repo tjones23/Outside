@@ -212,7 +212,9 @@ async function main(): Promise<void> {
       const c = await fetchResortConditions(site);
       if (c.errors.length > 0) throw new Error(c.errors.join("; "));
       const n = terrainCounts(c.terrain!);
-      return `base ${c.snow!.baseIn ?? "?"}″, 24 h ${c.snow!.day1In ?? "?"}″; ${n.liftsOpen}/${n.lifts} lifts, ${n.trailsOpen}/${n.trails} trails open`;
+      const of = (open: number | null, total: number | null) => (total === null ? `${open ?? "?"}` : `${open}/${total}`);
+      const runs = n.trailsOpen !== null ? `${of(n.trailsOpen, n.trails)} trails` : `${c.terrain!.openPercent ?? "?"}% of terrain`;
+      return `base ${c.snow!.baseIn ?? "?"}″, 24 h ${c.snow!.day1In ?? "?"}″; ${of(n.liftsOpen, n.lifts)} lifts, ${runs} open`;
     });
   }
 

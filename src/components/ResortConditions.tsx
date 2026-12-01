@@ -69,6 +69,9 @@ function TrailRow({ trail }: { trail: Trail }) {
 
 const link = "underline underline-offset-2";
 
+/** "4 / 20", or just "10" where the resort gives no total. */
+const ofTotal = (open: number, total: number | null) => (total === null ? String(open) : `${open} / ${total}`);
+
 /**
  * The resort's own word on its snow and terrain: base depth and new snow from
  * its snow report, and its lifts and open trails.
@@ -106,7 +109,9 @@ export function ResortConditions({ resortId }: { resortId: string }) {
   return (
     <div className="mb-5 text-sm">
       <SectionTitle>Resort report</SectionTitle>
-      {snow ? (
+      {snow && snow.baseIn === null && figures.length === 0 ? (
+        <p className="text-muted">No snow figures reported yet this season.</p>
+      ) : snow ? (
         <>
           <div className="grid grid-cols-3 gap-2">
             <Stat label="Base" value={baseText(snow)} strong />
@@ -128,8 +133,12 @@ export function ResortConditions({ resortId }: { resortId: string }) {
       {terrain && counts ? (
         <>
           <div className="grid grid-cols-2 gap-2">
-            <Stat label="Lifts open" value={`${counts.liftsOpen} / ${counts.lifts}`} />
-            <Stat label="Trails open" value={`${counts.trailsOpen} / ${counts.trails}`} />
+            <Stat label="Lifts open" value={ofTotal(counts.liftsOpen, counts.lifts)} />
+            {counts.trailsOpen !== null ? (
+              <Stat label="Trails open" value={ofTotal(counts.trailsOpen, counts.trails)} />
+            ) : (
+              terrain.openPercent != null && <Stat label="Terrain open" value={`${terrain.openPercent}%`} />
+            )}
           </div>
 
           {/* Some resorts (Aspen) publish only how many lifts are open, not which. */}

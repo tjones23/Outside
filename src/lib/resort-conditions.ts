@@ -14,6 +14,8 @@
  * - **aspen** — Aspen Snowmass's own per-mountain JSON feeds.
  * - **telluride** — Telluride's server-rendered snow report page.
  * - **loveland** — Loveland's server-rendered snow report and trail report pages.
+ * - **powderhorn** — Powderhorn's server-rendered conditions page.
+ * - **wolfcreek** — Wolf Creek's server-rendered snow report.
  *
  * Adding a resort on a known platform is one entry in `CONDITIONS_SITES`.
  */
@@ -31,7 +33,9 @@ export type ConditionsSource =
   | { kind: "mtnpowder"; /** The resort's config name on v4.mtnfeed.com, e.g. "winter-park". */ feed: string }
   | { kind: "aspen"; /** Aspen Snowmass's name for the mountain in its feeds. */ mountain: string }
   | { kind: "telluride" }
-  | { kind: "loveland" };
+  | { kind: "loveland" }
+  | { kind: "powderhorn" }
+  | { kind: "wolfcreek" };
 
 export interface ConditionsSite {
   /** The resort's id in `public/resorts.json`. */
@@ -134,6 +138,22 @@ export const CONDITIONS_SITES: ConditionsSite[] = [
     snowReportUrl: "https://tellurideskiresort.com/snow-report/",
     terrainUrl: "https://tellurideskiresort.com/snow-report/",
   },
+  {
+    resortId: "ad4b81c2172308bc79a3d488e3908f5663a3059e",
+    name: "Powderhorn",
+    timeZone: DENVER,
+    source: { kind: "powderhorn" },
+    snowReportUrl: "https://www.powderhorn.com/conditions/",
+    terrainUrl: "https://www.powderhorn.com/conditions/",
+  },
+  {
+    resortId: "0509d7d69847b7f5da4850cc299a909099d5382f",
+    name: "Wolf Creek",
+    timeZone: DENVER,
+    source: { kind: "wolfcreek" },
+    snowReportUrl: "https://wolfcreekski.com/wcs-snow-report/",
+    terrainUrl: "https://wolfcreekski.com/wcs-snow-report/",
+  },
   // Loveland Valley is Loveland's beginner area, listed apart in the resort
   // list; one report covers both.
   ...["1dd2321e1ddaeaba8ad3d040cd145bd2ad08c028", "e0538ef0f9aa7a9d8b5f5efbb289419018cb0ebc"].map(
@@ -198,8 +218,14 @@ export interface TerrainStatus {
   /** Empty where the resort only publishes counts (Aspen). */
   lifts: Lift[];
   trails: Trail[];
-  /** The resort's own open/total counts, where it publishes them; preferred over counting the lists. */
-  reported: { liftsOpen: number; lifts: number; trailsOpen: number; trails: number } | null;
+  /**
+   * The resort's own open/total counts, where it publishes them; preferred
+   * over counting the lists. A total is null where the resort doesn't give
+   * one, and trail counts are null where it gives lifts only.
+   */
+  reported: { liftsOpen: number; lifts: number | null; trailsOpen: number | null; trails: number | null } | null;
+  /** How much terrain is open, 0–100, where the resort reports that rather than runs (Wolf Creek). */
+  openPercent?: number | null;
 }
 
 export interface ResortConditions {
@@ -223,20 +249,23 @@ export function baseText(snow: SnowReport): string {
 
 export interface TerrainCounts {
   liftsOpen: number;
-  lifts: number;
-  trailsOpen: number;
-  trails: number;
+  /** Null when the resort gives how many run but not how many it has. */
+  lifts: number | null;
+  /** Null when the resort reports neither runs nor counts (it may give `openPercent`). */
+  trailsOpen: number | null;
+  trails: number | null;
   groomed: number;
 }
 
 export function terrainCounts(t: TerrainStatus): TerrainCounts {
   const groomed = t.trails.filter((r) => r.open && r.groomed).length;
-  if (t.reported) return { ...t.reported, groomed };
+  const r = t.reported;
+  const listed = t.trails.length > 0;
   return {
-    liftsOpen: t.lifts.filter((l) => l.status === "open").length,
-    lifts: t.lifts.length,
-    trailsOpen: t.trails.filter((r) => r.open).length,
-    trails: t.trails.length,
+    liftsOpen: r ? r.liftsOpen : t.lifts.filter((l) => l.status === "open").length,
+    lifts: r ? r.lifts : t.lifts.length,
+    trailsOpen: r?.trailsOpen ?? (listed ? t.trails.filter((x) => x.open).length : null),
+    trails: r?.trails ?? (listed ? t.trails.length : null),
     groomed,
   };
 }

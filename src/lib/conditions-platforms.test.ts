@@ -9,8 +9,10 @@ import {
   parseMtnpowderTerrain,
 } from "./conditions-mtnpowder";
 import { parseLovelandSnow, parseLovelandStamp, parseLovelandTerrain } from "./conditions-loveland";
+import { parsePowderhornSnow, parsePowderhornTerrain } from "./conditions-powderhorn";
 import { parsePowdrSnow, parsePowdrTerrain, powdrSnowUrl } from "./conditions-powdr";
 import { parseTellurideSnow, parseTellurideTerrain } from "./conditions-telluride";
+import { parseWolfCreekSnow, parseWolfCreekTerrain, parseWolfCreekTime, wolfCreekRows } from "./conditions-wolfcreek";
 import { terrainCounts } from "./resort-conditions";
 
 const DENVER = "America/Denver";
@@ -311,5 +313,114 @@ describe("Loveland", () => {
 
   it("throws on a page without lift tables", () => {
     expect(() => parseLovelandTerrain("<html></html>", snowHtml, DENVER)).toThrow(/no lift tables/);
+  });
+});
+
+describe("Powderhorn", () => {
+  const html = fixture("powderhorn-conditions.html");
+
+  it("reads the pre-season placeholders as missing, not zero", () => {
+    expect(parsePowderhornSnow(html)).toEqual({
+      conditions: null,
+      overnightIn: null,
+      day1In: null,
+      day2In: null,
+      day7In: null,
+      baseIn: null,
+      baseHighIn: null,
+      seasonIn: null,
+      updatedAt: null,
+    });
+  });
+
+  it("reads the figures once they're filled in", () => {
+    const stat = (n: string, l: string) =>
+      `<p class="pgri-stat-n has-text-align-center wp-block-paragraph">${n}</p> <p class="pgri-stat-l has-text-align-center wp-block-paragraph">${l}</p>`;
+    const filled = [stat('6"', "24 Hours"), stat('9"', "48 Hours"), stat('14"', "7 Days"), stat('32"', "Base Depth"), stat('61"', "Season Total")].join(" ");
+    expect(parsePowderhornSnow(filled)).toMatchObject({ day1In: 6, day2In: 9, day7In: 14, baseIn: 32, seasonIn: 61 });
+    expect(() => parsePowderhornSnow("<html></html>")).toThrow(/no snow figures/);
+  });
+
+  const terrain = parsePowderhornTerrain(html);
+
+  it("reads lifts under their areas", () => {
+    expect(terrain.lifts.map((l) => `${l.area}/${l.name}:${l.status}`)).toEqual([
+      "West End/Wild West Express:closed",
+      "Beginner/Explorer Conveyor:closed",
+      "Beginner/Easy Rider:closed",
+      "Beginner/Discovery Conveyor:closed",
+      "Flat Top Flyer/Flat Top Flyer:closed",
+    ]);
+  });
+
+  it("reads runs from the grooming report, parks by their tag", () => {
+    expect(terrain.trails).toHaveLength(56);
+    expect(terrain.trails[0]).toEqual({ name: "Whistle Pup", area: "Beginner", difficulty: "green", open: false, groomed: false });
+    expect(terrain.trails.filter((t) => t.difficulty === "park").map((t) => t.name)).toEqual([
+      "E–Z Terrain Park",
+      "Lower Peace Park",
+      "Upper Peace Park",
+    ]);
+    expect(terrainCounts(terrain)).toEqual({ liftsOpen: 0, lifts: 5, trailsOpen: 0, trails: 56, groomed: 0 });
+  });
+
+  it("counts a groomed run as open", () => {
+    const run = (status: string) =>
+      `<div class="pgri-groom alignwide"><div class="pgri-groom__area"><h3 class="pgri-groom__area-name">A</h3><div class="pgri-groom__runs">` +
+      `<div class="pgri-groom__run"> <span class="pgri-groom__name"> <span class="pgri-groom__dg" style="color:#1a54d6">■</span> Blue Run </span> ` +
+      `<span class="pgri-groom__status pgri-groom__status--${status}"><span class="pgri-groom__lbl">x</span></span></div></div></div></div>`;
+    const lifts = '<div class="pgri-clist pgri-clist--lifts"></div> </div>';
+    expect(parsePowderhornTerrain(lifts + run("groomed")).trails[0]).toEqual({
+      name: "Blue Run",
+      area: "A",
+      difficulty: "blue",
+      open: true,
+      groomed: true,
+    });
+    expect(parsePowderhornTerrain(lifts + run("open")).trails[0]).toMatchObject({ open: true, groomed: false });
+  });
+
+  it("throws on a page without the lift list", () => {
+    expect(() => parsePowderhornTerrain("<html></html>")).toThrow(/no lift list/);
+  });
+});
+
+describe("Wolf Creek", () => {
+  const html = fixture("wolfcreek-snow-report.html");
+
+  it("keeps section headings out of the next row's label", () => {
+    const rows = wolfCreekRows(html);
+    expect(rows.get("24 hours")).toBe('0"');
+    expect(rows.get("Summit Snow Depth")).toBe('39"');
+    expect([...rows.keys()].some((k) => k.includes(":"))).toBe(false);
+  });
+
+  it("reads its stamp in Colorado time", () => {
+    expect(parseWolfCreekTime("Dec 01, 2026 - 07:12", DENVER)).toBe(Date.parse("2026-12-01T14:12:00Z"));
+    expect(parseWolfCreekTime(undefined, DENVER)).toBeNull();
+  });
+
+  it("reads the snow report, midway to summit as the base", () => {
+    expect(parseWolfCreekSnow(html, DENVER)).toEqual({
+      conditions: "Packed Powder/Powder with excellent early season conditions",
+      overnightIn: null,
+      day1In: 0,
+      day2In: 0,
+      day7In: 0,
+      baseIn: 34,
+      baseHighIn: 39,
+      seasonIn: 72,
+      updatedAt: Date.parse("2026-12-01T14:12:00Z"),
+    });
+  });
+
+  it("gives lifts running and the share open, with no totals it doesn't publish", () => {
+    const terrain = parseWolfCreekTerrain(html, DENVER);
+    expect(terrain.openPercent).toBe(100);
+    expect(terrainCounts(terrain)).toEqual({ liftsOpen: 10, lifts: null, trailsOpen: null, trails: null, groomed: 0 });
+  });
+
+  it("throws on a page without the report", () => {
+    expect(() => parseWolfCreekSnow("<html></html>", DENVER)).toThrow(/no snow report/);
   });
 });
