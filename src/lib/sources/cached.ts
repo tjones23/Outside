@@ -17,6 +17,7 @@ import {
 } from "../snotel";
 import { buildRoadMap, buildRoads, type RoadFeeds, type RoadMapData, type RoadsData } from "../roads";
 import { convectiveDate } from "../reports";
+import type { ConditionsSite, ResortConditions } from "../resort-conditions";
 import { utcDate } from "../smoke";
 import type {
   AirQualityData,
@@ -62,6 +63,7 @@ import {
   fetchPeriods,
   fetchPoint,
   fetchReportDay,
+  fetchResortConditions,
   fetchSmokeDay,
   fetchSnotelDepths,
   cotripKey,
@@ -658,4 +660,16 @@ export async function getSnowPast(
     else console.error(`[outside] SNOTEL ${near.station.id} failed: ${data.error}`);
   }
   return { ok: true, value: { ...buildPast(runs, now, failed), snotel } };
+}
+
+/** A resort's own snow report and lift and trail status: one entry per resort, shared by everyone. */
+export async function getResortConditions(site: ConditionsSite): Promise<Fetched<ResortConditions>> {
+  "use cache";
+  try {
+    const value = await fetchResortConditions(site);
+    cacheLife("resortConditions");
+    return { ok: true, value };
+  } catch (error) {
+    return failure(error);
+  }
 }
