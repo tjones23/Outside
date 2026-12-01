@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
     smoke: { stale: MINUTE, revalidate: 30 * MINUTE, expire: 6 * HOUR },
     // AirNow republishes recent hours as late readings arrive.
     airQuality: { stale: MINUTE, revalidate: 15 * MINUTE, expire: 2 * HOUR },
+    // COtrip: chain and traction laws go on and off with the weather, and
+    // closures and travel times change minute to minute on I-70.
+    roads: { stale: MINUTE, revalidate: 5 * MINUTE, expire: 30 * MINUTE },
     // A failed upstream request, remembered briefly so an outage costs one
     // upstream request per feed every half minute, not one per poll.
     failure: { stale: 30, revalidate: 30, expire: MINUTE },

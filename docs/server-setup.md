@@ -44,7 +44,7 @@ Decisions already made with the user. Don't reopen them:
   (`src/lib/sources/`), and the browser polls `/api/*`.
 - **State:** filters, saved places and notification settings live in each browser's
   localStorage — or, signed in, in that account, in a SQLite file under `.outside/accounts/`.
-- **Config:** optional `.env.local` with `OUTSIDE_CONTACT`, the User-Agent contact.
+- **Config:** optional `.env.local` with `OUTSIDE_CONTACT`, the User-Agent contact, and `COTRIP_API_KEY`, CDOT's free key that turns on Colorado resort road conditions.
   It defaults to the repo URL. Nothing is required.
 - **Secure-context features:** location and notifications work only in a secure
   context — the tailnet HTTPS address and `localhost`. The UI explains this on the

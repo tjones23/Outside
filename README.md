@@ -8,7 +8,8 @@ and the NWS seven-day forecast — wildfires with their perimeters, satellite
 hotspots, smoke and air quality, on one map, plus your saved places, and a
 notification when a new warning covers one of them.
 
-Everything comes from free, keyless public feeds. Accounts are optional and
+Everything comes from free public feeds, all keyless except the optional
+Colorado road conditions. Accounts are optional and
 sign in with a passkey: signed out, your places and settings stay in your
 browser; signed in, they're kept in your account and follow you to every device.
 
@@ -24,9 +25,13 @@ npm run check:sources   # verify every upstream is reachable
 npm run dev             # http://localhost:3001
 ```
 
-No keys are needed. `.env.example` lists the one optional setting,
+No keys are needed. `.env.example` lists the optional settings:
 `OUTSIDE_CONTACT` — the contact sent in the User-Agent to the National Weather
 Service and Nominatim, both of which ask for one. It defaults to this repo.
+And `COTRIP_API_KEY` — a free key from CDOT's
+[COtrip API portal](https://manage-api.cotrip.org/) that turns on road
+conditions for Colorado resorts. Put it in `.env.local` (never commit it);
+without it that section simply doesn't appear.
 
 ## Where the data comes from
 
@@ -56,6 +61,7 @@ Service and Nominatim, both of which ask for one. It defaults to this repo.
 | [USDA NRCS AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/swagger-ui/index.html) (SNOTEL) | Measured snow depth and water: every station's latest depth for the lists, and the nearest station's last 15 days for a place | 30 min (station list: 1 day) |
 | Keystone Resort's [snow report](https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx) and [terrain status](https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) pages | Base depth, overnight / 24 h / 48 h / 7-day / season snow, conditions; every lift's status and hours, every trail's difficulty, open and groomed — read from the JSON the pages inline (`FR.snowReportData`, `FR.TerrainStatusFeed`). Any Vail Resorts site has the same two pages, so another is one line in `CONDITIONS_SITES` | 10 min, on opening the resort's snow tab |
 | [Nominatim](https://nominatim.org/) | Place search when saving a location | on submit only |
+| [CDOT COtrip](https://manage-api.cotrip.org/) (`data.cotrip.org`, optional, free key) | Colorado road conditions, incidents (closures, chain and traction laws, crashes), planned events and I-70 travel times, matched by route and mile point to each Colorado resort's usual drive (`src/lib/roads.ts`) | 5 min, while resorts are on screen |
 
 ## Pages
 
@@ -85,7 +91,13 @@ Service and Nominatim, both of which ask for one. It defaults to this repo.
   on the ground from the nearest SNOTEL, the last 15 days modeled and
   measured, and a 15-day blend across eleven weather models with each day's
   range), and the reports within 50 miles. The last tab used is remembered
-  in the browser.
+  in the browser. A Colorado resort also shows *Getting there* (with a
+  COtrip key — see below): how the usual drive is right now, I-70 travel
+  times both ways, closures, chain and traction laws, crashes and lane
+  closures on the way, planned closures in the next day, and each stretch's
+  reported condition. Its row in the lists gets a line when something
+  changes the trip — a closure, a chain or traction law, snow or ice on the
+  road, or slow traffic.
 - **Settings** — your account, the theme, and notifications for new warnings
   at your places, or anywhere.
 

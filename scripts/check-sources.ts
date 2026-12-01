@@ -9,6 +9,9 @@
  */
 import { gunzipSync } from "node:zlib";
 import {
+  cotripKey,
+  fetchCotripFeed,
+  fetchRoads,
   fetchAirQuality,
   fetchAlertFeed,
   fetchAlerts,
@@ -38,6 +41,7 @@ import {
 import { forecastProduct, pickNdfdTimes } from "../src/lib/forecast";
 import { outlookProduct } from "../src/lib/outlook";
 import { HOTSPOT_MAX_HOURS } from "../src/lib/wildfire";
+import { parseDestinations, parseRoadConditions, RESORT_ACCESS } from "../src/lib/roads";
 import { convectiveDate } from "../src/lib/reports";
 import { CONDITIONS_SITES, terrainCounts } from "../src/lib/resort-conditions";
 import { parseGrib2, recentFrameTimes, type MrmsProduct } from "../src/lib/mrms";
@@ -245,6 +249,27 @@ async function main(): Promise<void> {
         return `run ${age} h old, f${hour} ${grid.ni}×${grid.nj} ${grid.kind}, ${Math.round(file.length / 1024)} KB`;
       }
       throw new Error("none of the last three runs is published");
+    });
+  }
+
+  const cotrip = cotripKey();
+  if (!cotrip) {
+    console.log(`  - ${"COtrip roads".padEnd(28)}          skipped: no COTRIP_API_KEY`);
+  } else {
+    await check("COtrip roads", async () => {
+      const [conditions, destinations] = await Promise.all([
+        fetchCotripFeed("roadConditions", cotrip),
+        fetchCotripFeed("destinations", cotrip),
+      ]);
+      const segments = parseRoadConditions(conditions);
+      // The resort drives name travel-time routes by CDOT's exact names; a rename drops them silently.
+      const published = new Set(parseDestinations(destinations).map((t) => t.name));
+      const gone = [...new Set(Object.values(RESORT_ACCESS).flatMap((a) => a.travel.map((t) => t.name)))].filter((n) => !published.has(n));
+      if (gone.length > 0) throw new Error(`travel-time routes no longer published: ${gone.join("; ")}`);
+      const roads = await fetchRoads(cotrip, Date.now());
+      const notClear = Object.values(roads.resorts).filter((r) => r.level !== "clear").length;
+      const missing = roads.missing.length > 0 ? `, missing ${roads.missing.join(", ")}` : "";
+      return `${segments.length} stretches, ${Object.keys(roads.resorts).length} resorts, ${notClear} with something on the drive${missing}`;
     });
   }
 
