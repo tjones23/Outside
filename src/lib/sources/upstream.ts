@@ -52,6 +52,14 @@ import {
 } from "../point-forecast";
 import { createRateLimiterState, recordHit } from "../rate-limit";
 import { parseSpcCsv, reportsUrl } from "../reports";
+import {
+  parseSnowReport,
+  parseTerrainStatus,
+  snowReportUrl,
+  terrainUrl,
+  type ConditionsSite,
+  type ResortConditions,
+} from "../resort-conditions";
 import { buildBlend, type BandRequest } from "../snow-blend";
 import { buildPast } from "../snow-past";
 import { verify } from "../snow-verify";
@@ -686,6 +694,37 @@ const SNOTEL_TIMEOUT_MS = 30_000;
 export async function fetchSnotelStations(): Promise<SnotelStation[]> {
   const response = await get(stationsUrl(), "application/json", SNOTEL_TIMEOUT_MS);
   return parseStations(await response.json());
+}
+
+/**
+ * A resort's snow report and lift and trail status, from its own two pages.
+ * Each half stands alone — a resort that's mid-deploy on one page still
+ * shows the other — but both failing is an error.
+ */
+export async function fetchResortConditions(site: ConditionsSite): Promise<ResortConditions> {
+  const read = async <T>(url: string, parse: (html: string) => T): Promise<T> => {
+    const html = await (await get(url, "text/html")).text();
+    try {
+      return parse(html);
+    } catch (error) {
+      throw new UpstreamError(url, null, `${new URL(url).host}: ${(error as Error).message}`);
+    }
+  };
+  const [snow, terrain] = await Promise.allSettled([
+    read(snowReportUrl(site), parseSnowReport),
+    read(terrainUrl(site), parseTerrainStatus),
+  ]);
+  if (snow.status === "rejected" && terrain.status === "rejected") throw snow.reason;
+  const errors = [snow, terrain].flatMap((r) => (r.status === "rejected" ? [String((r.reason as Error).message)] : []));
+  return {
+    resortId: site.resortId,
+    name: site.name,
+    snowReportUrl: snowReportUrl(site),
+    terrainUrl: terrainUrl(site),
+    snow: snow.status === "fulfilled" ? snow.value : null,
+    terrain: terrain.status === "fulfilled" ? terrain.value : null,
+    errors,
+  };
 }
 
 /** Every station's latest depth. A state that fails is left out; all failing is an error. */

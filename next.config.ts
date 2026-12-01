@@ -68,6 +68,9 @@ const nextConfig: NextConfig = {
     verification: { stale: MINUTE, revalidate: 6 * HOUR, expire: DAY },
     // SNOTEL stations report hourly and NRCS posts the readings within the hour.
     snotel: { stale: MINUTE, revalidate: 30 * MINUTE, expire: 3 * HOUR },
+    // A resort's own snow report and lift status. Patrol updates the report
+    // early each morning; lifts open, hold and close through the day.
+    resortConditions: { stale: MINUTE, revalidate: 10 * MINUTE, expire: HOUR },
     // The SNOTEL network itself: a station is added or retired a few times a year.
     snotelStations: { stale: HOUR, revalidate: DAY, expire: 7 * DAY },
     // Place names don't move. Long caching is also what Nominatim's usage
