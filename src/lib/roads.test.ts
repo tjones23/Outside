@@ -3,8 +3,13 @@ import { describe, expect, it } from "vitest";
 import { jsonFixture } from "./__fixtures__/load";
 import {
   buildResortRoads,
+  buildRoadMap,
   buildRoads,
+  linePaths,
+  pointsOf,
+  simplify,
   classify,
+  cleanMessage,
   closedDirections,
   conditionWords,
   cotripUrl,
@@ -169,6 +174,13 @@ describe("incidents and events", () => {
     expect(pass).toMatchObject({ level: "closed", title: "CO 82 closed for the season", upcoming: false });
   });
 
+  it("turns CDOT's stray <br/> into a line break and drops other tags", () => {
+    expect(cleanMessage("Alternating traffic. Comment: x<br/>Between A and B. <b>Delays</b>")).toBe(
+      "Alternating traffic. Comment: x\nBetween A and B. Delays",
+    );
+    expect(cleanMessage("No tags here.")).toBe("No tags here.");
+  });
+
   it("takes the first short parenthetical as the place", () => {
     expect(placeOf("Between Exit 243 and Exit 248 (near Floyd Hill) from Mile Point 244")).toBe("near Floyd Hill");
     expect(placeOf("No place here.")).toBeNull();
@@ -225,7 +237,7 @@ describe("a resort's drive", () => {
     const windy = buildResortRoads(
       { origin: "Denver", legs: [{ route: "US 285", from: 250.1, to: 199 }], travel: [] },
       {
-        segments: [{ id: "412", route: "US 285", name: "Grant-Bailey-Pine Jct", fromMile: 213.1, toMile: 229, conditions: ["Dry", "High wind"], level: "caution" }],
+        segments: [{ id: "412", route: "US 285", name: "Grant-Bailey-Pine Jct", fromMile: 213.1, toMile: 229, conditions: ["Dry", "High wind"], level: "caution", paths: [] }],
         incidents: [],
         planned: [],
         travel: [],
@@ -282,5 +294,108 @@ describe("the drives", () => {
     for (const access of Object.values(RESORT_ACCESS)) {
       for (const t of access.travel) expect(published, t.name).toContain(t.name);
     }
+  });
+});
+
+describe("geometry", () => {
+  it("drops points within the tolerance of a straight line and keeps the bends", () => {
+    const straight: [number, number][] = [
+      [39, -106],
+      [39.00001, -105.99],
+      [39, -105.98],
+    ];
+    expect(simplify(straight)).toEqual([
+      [39, -106],
+      [39, -105.98],
+    ]);
+    const bend: [number, number][] = [
+      [39, -106],
+      [39.01, -105.99],
+      [39, -105.98],
+    ];
+    expect(simplify(bend)).toEqual(bend);
+  });
+
+  it("flips GeoJSON's lng,lat, rounds, and drops COtrip's stray 0,0 ends", () => {
+    expect(
+      linePaths({
+        type: "LineString",
+        coordinates: [
+          [-106.1116151, 39.5785612],
+          [-106.2, 39.6],
+          [0, 0],
+        ],
+      }),
+    ).toEqual([
+      [
+        [39.57856, -106.11162],
+        [39.6, -106.2],
+      ],
+    ]);
+    expect(linePaths({ type: "LineString", coordinates: [[0, 0]] })).toEqual([]);
+    expect(pointsOf({ type: "MultiPoint", coordinates: [[-105.5, 39.7], [-105.4, 39.71]] })).toEqual([
+      [39.7, -105.5],
+      [39.71, -105.4],
+    ]);
+    expect(pointsOf(null)).toEqual([]);
+  });
+
+  it("puts each incident where COtrip says it is", () => {
+    const traction = parseRoadIncidents(COTRIP.incidents).find((i) => i.kind === "traction law")!;
+    expect(traction.at).not.toBeNull();
+    const [lat, lng] = traction.at!;
+    // Loveland Pass.
+    expect(lat).toBeCloseTo(39.66, 1);
+    expect(lng).toBeCloseTo(-105.88, 1);
+  });
+});
+
+describe("the map layer", () => {
+  const segment = (id: string, from: number, to: number, conditions = ["Dry"]) => ({
+    id,
+    route: "US 6",
+    name: id,
+    fromMile: from,
+    toMile: to,
+    conditions,
+    level: conditions.includes("Dry") ? ("clear" as const) : ("caution" as const),
+    paths: [
+      [
+        [39.6, -105.9],
+        [39.7, -105.8],
+      ] as [number, number][],
+    ],
+  });
+
+  it("colors the stretch a chain or traction law covers, and only that one", () => {
+    const map = buildRoadMap({
+      ...feeds(),
+      segments: [segment("Silverthorne to Arapahoe Basin", 208.7, 219.9), segment("Loveland Pass", 219.9, 229.9)],
+    });
+    expect(map.segments.find((s) => s.name === "Loveland Pass")).toMatchObject({ level: "traction", laws: ["Traction law on US 6"] });
+    expect(map.segments.find((s) => s.name === "Silverthorne to Arapahoe Basin")).toMatchObject({ level: "clear", laws: [] });
+  });
+
+  it("keeps the worse of a stretch's own report and a law", () => {
+    const icy = buildRoadMap({ ...feeds(), segments: [segment("Loveland Pass", 219.9, 229.9, ["Icy spots"])] });
+    expect(icy.segments[0]).toMatchObject({ level: "traction", conditions: ["Icy spots"] });
+    const closed = buildRoadMap({
+      ...feeds(),
+      segments: [{ ...segment("Loveland Pass", 219.9, 229.9, ["Seasonal closure"]), level: "closed" as const }],
+    });
+    expect(closed.segments[0].level).toBe("closed");
+  });
+
+  it("leaves out stretches with no line and issues with no place", () => {
+    const map = buildRoadMap({ ...feeds(), segments: [{ ...segment("Nowhere", 1, 2), paths: [] }] });
+    expect(map.segments).toEqual([]);
+    expect(map.issues.every((i) => i.at !== null)).toBe(true);
+    expect(map.issues.length).toBeGreaterThan(0);
+  });
+
+  it("draws closures over lesser incidents", () => {
+    const map = buildRoadMap(feeds());
+    const levels = map.issues.filter((i) => !i.upcoming).map((i) => i.level);
+    expect(levels.at(-1)).toBe("closed");
   });
 });

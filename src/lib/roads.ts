@@ -12,6 +12,8 @@
  * Pure: `sources/upstream.ts` fetches, this parses and matches.
  */
 
+import type { LatLng } from "./types";
+
 export const COTRIP_BASE = "https://data.cotrip.org/api/v1";
 
 export type CotripFeed = "roadConditions" | "incidents" | "plannedEvents" | "destinations";
@@ -131,6 +133,75 @@ export interface RoadSegment {
   /** "Icy spots", "Snow packed spots"… — empty when nobody has said. */
   conditions: string[];
   level: RoadLevel;
+  /** The road itself, simplified, for the map. */
+  paths: LatLng[][];
+}
+
+/**
+ * How far a simplified road may stray from COtrip's line, in degrees — about
+ * 20 m. Statewide that keeps one point in eleven: some 16,000 instead of
+ * 185,000, a few hundred KB instead of several MB.
+ */
+export const SIMPLIFY_DEGREES = 0.0002;
+
+/** Douglas–Peucker over [lat, lng] points, treating degrees as flat — fine at 20 m. */
+export function simplify(points: LatLng[], tolerance = SIMPLIFY_DEGREES): LatLng[] {
+  if (points.length < 3) return points;
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const stack: [number, number][] = [[0, points.length - 1]];
+  while (stack.length > 0) {
+    const [a, b] = stack.pop()!;
+    const [ay, ax] = points[a];
+    const [by, bx] = points[b];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const length2 = dx * dx + dy * dy;
+    let worst = 0;
+    let at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const [py, px] = points[i];
+      const t = length2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / length2));
+      const d = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+      if (d > worst) {
+        worst = d;
+        at = i;
+      }
+    }
+    if (worst > tolerance) {
+      keep[at] = 1;
+      stack.push([a, at], [at, b]);
+    }
+  }
+  return points.filter((_, i) => keep[i]);
+}
+
+const round5 = (n: number) => Math.round(n * 1e5) / 1e5;
+
+function position(v: unknown): LatLng | null {
+  if (!Array.isArray(v) || typeof v[0] !== "number" || typeof v[1] !== "number") return null;
+  const [lng, lat] = v as number[];
+  // COtrip sometimes ends a line at 0,0.
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return null;
+  return [round5(lat), round5(lng)];
+}
+
+/** A LineString's or MultiLineString's lines as [lat, lng], simplified. */
+export function linePaths(geometry: unknown): LatLng[][] {
+  const g = geometry as { type?: unknown; coordinates?: unknown } | null;
+  if (!g || !Array.isArray(g.coordinates)) return [];
+  const lines = g.type === "MultiLineString" ? (g.coordinates as unknown[]) : g.type === "LineString" ? [g.coordinates] : [];
+  return lines
+    .map((l) => simplify((Array.isArray(l) ? l : []).map(position).filter((p): p is LatLng => p !== null)))
+    .filter((l) => l.length >= 2);
+}
+
+/** A Point's or MultiPoint's points as [lat, lng]. */
+export function pointsOf(geometry: unknown): LatLng[] {
+  const g = geometry as { type?: unknown; coordinates?: unknown } | null;
+  if (!g || !Array.isArray(g.coordinates)) return [];
+  const raw = g.type === "Point" ? [g.coordinates] : g.type === "MultiPoint" ? (g.coordinates as unknown[]) : [];
+  return raw.map(position).filter((p): p is LatLng => p !== null);
 }
 
 /** "9-11 icy spots, snow packed spots" → ["Icy spots", "Snow packed spots"]. */
@@ -192,6 +263,7 @@ export function parseRoadConditions(json: unknown): RoadSegment[] {
       toMile: Math.max(a, b),
       conditions,
       level: conditionLevel(conditions),
+      paths: linePaths(f.geometry),
     });
   }
   return out;
@@ -219,6 +291,8 @@ export interface RoadIssue {
   endsAt: string | null;
   /** A planned closure that hasn't started yet; it doesn't count toward the resort's status. */
   upcoming: boolean;
+  /** Where it is on the map (the start, for one with a start and an end); null for a travel time or a stretch. */
+  at: LatLng | null;
 }
 
 interface LaneImpact {
@@ -259,6 +333,19 @@ const bound = (direction: string) => `${direction}bound`;
 export function placeOf(message: string): string | null {
   const m = /\(([^()]{3,60})\)/.exec(message);
   return m ? m[1].trim() : null;
+}
+
+/**
+ * CDOT's messages are plain text, except that a combined one sometimes joins
+ * its parts with a literal `<br/>`. Those become line breaks; any other tag
+ * is dropped. The page renders the result as text, never as HTML.
+ */
+export function cleanMessage(message: string): string {
+  return message
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .trim();
 }
 
 /** What an incident or event is, how bad, and what to call it. */
@@ -323,12 +410,13 @@ function miles(p: Record<string, unknown>): [number | null, number | null] {
   return [a ?? b, b ?? a];
 }
 
-function issueFrom(p: Record<string, unknown>, timing: { startsAt: string | null; endsAt: string | null; upcoming: boolean }): RoadIssue | null {
+function issueFrom(f: Feature, timing: { startsAt: string | null; endsAt: string | null; upcoming: boolean }): RoadIssue | null {
+  const p = f.properties ?? {};
   const what = classify(p);
   const route = routeKey(str(p.routeName) ?? "");
   if (!what || !route) return null;
   const [a, b] = miles(p);
-  const message = str(p.travelerInformationMessage) ?? "";
+  const message = cleanMessage(str(p.travelerInformationMessage) ?? "");
   return {
     id: String(p.id ?? `${route}:${a}:${what.title}`),
     ...what,
@@ -338,13 +426,14 @@ function issueFrom(p: Record<string, unknown>, timing: { startsAt: string | null
     where: placeOf(message),
     message,
     ...timing,
+    at: pointsOf(f.geometry)[0] ?? null,
   };
 }
 
 /** The `incidents` feed: everything happening now. */
 export function parseRoadIncidents(json: unknown): RoadIssue[] {
   return features(json).flatMap((f) => {
-    const issue = issueFrom(f.properties ?? {}, { startsAt: null, endsAt: null, upcoming: false });
+    const issue = issueFrom(f, { startsAt: null, endsAt: null, upcoming: false });
     return issue ? [issue] : [];
   });
 }
@@ -380,7 +469,7 @@ export function parsePlannedEvents(json: unknown, now: number): RoadIssue[] {
     const ws = windows(p);
     const active = ws.find((w) => w.start <= now && (w.end === null || now < w.end));
     if (active) {
-      const issue = issueFrom(p, {
+      const issue = issueFrom(f, {
         startsAt: new Date(active.start).toISOString(),
         endsAt: active.end === null ? null : new Date(active.end).toISOString(),
         upcoming: false,
@@ -390,7 +479,7 @@ export function parsePlannedEvents(json: unknown, now: number): RoadIssue[] {
     }
     const next = ws.filter((w) => w.start > now && w.start - now <= UPCOMING_MS).sort((a, b) => a.start - b.start)[0];
     if (!next) continue;
-    const issue = issueFrom(p, {
+    const issue = issueFrom(f, {
       startsAt: new Date(next.start).toISOString(),
       endsAt: next.end === null ? null : new Date(next.end).toISOString(),
       upcoming: true,
@@ -557,6 +646,7 @@ export function buildResortRoads(access: ResortAccess, feeds: RoadFeeds): Resort
       startsAt: null,
       endsAt: null,
       upcoming: false,
+      at: null,
     });
   }
 
@@ -582,6 +672,7 @@ export function buildResortRoads(access: ResortAccess, feeds: RoadFeeds): Resort
         startsAt: null,
         endsAt: null,
         upcoming: false,
+        at: null,
       });
     }
   }
@@ -604,6 +695,56 @@ export function buildRoads(feeds: RoadFeeds, access: Record<string, ResortAccess
   const resorts: Record<string, ResortRoads> = {};
   for (const [id, a] of Object.entries(access)) resorts[id] = buildResortRoads(a, feeds);
   return { enabled: true, missing: missingFeeds(feeds), resorts };
+}
+
+// ---------------------------------------------------------------------------
+// The map layer
+
+/** A stretch of road as the map draws it. */
+export interface RoadMapSegment {
+  id: string;
+  route: string;
+  name: string;
+  /** What plow drivers reported. */
+  conditions: string[];
+  /** Chain and traction laws in force on this stretch: "Traction law on I-70". */
+  laws: string[];
+  /** The worse of the conditions and any law. */
+  level: RoadLevel;
+  paths: LatLng[][];
+}
+
+/** What `/api/road-map` answers: Colorado's state highways and what's happening on them. */
+export interface RoadMapData {
+  enabled: boolean;
+  missing: CotripFeed[];
+  segments: RoadMapSegment[];
+  /** Incidents and planned events with a place on the map, worst drawn last. */
+  issues: RoadIssue[];
+}
+
+/**
+ * Chain and traction laws are posted over a range of miles that lines up
+ * with COtrip's stretches, so each stretch a law covers takes the law's
+ * color. Closures stay as markers: a half-mile closure would otherwise paint
+ * a fifteen-mile stretch red.
+ */
+export function buildRoadMap(feeds: RoadFeeds): RoadMapData {
+  const now = [...(feeds.incidents ?? []), ...(feeds.planned ?? [])];
+  const laws = now.filter((i) => !i.upcoming && (i.kind === "chain law" || i.kind === "traction law"));
+  const segments: RoadMapSegment[] = (feeds.segments ?? [])
+    .filter((s) => s.paths.length > 0)
+    .map((s) => {
+      const leg: Leg = { route: s.route, from: s.fromMile, to: s.toMile };
+      const on = laws.filter((l) => l.route && l.fromMile !== null && segmentOnLeg(leg, l.route, l.fromMile, l.toMile ?? l.fromMile));
+      const level = on.reduce<RoadLevel>((acc, l) => worse(acc, l.level), s.level);
+      return { id: s.id, route: s.route, name: s.name, conditions: s.conditions, laws: on.map((l) => l.title), level, paths: s.paths };
+    });
+  const issues = now
+    .filter((i) => i.at !== null)
+    // Upcoming first, then least to most serious, so the worst draws on top.
+    .sort((a, b) => Number(b.upcoming) - Number(a.upcoming) || LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
+  return { enabled: true, missing: missingFeeds(feeds), segments, issues };
 }
 
 // ---------------------------------------------------------------------------

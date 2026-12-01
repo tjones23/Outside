@@ -15,7 +15,7 @@ import {
   type SnotelStation,
   type StationSeries,
 } from "../snotel";
-import type { RoadsData } from "../roads";
+import { buildRoadMap, buildRoads, type RoadFeeds, type RoadMapData, type RoadsData } from "../roads";
 import { convectiveDate } from "../reports";
 import type { ConditionsSite, ResortConditions } from "../resort-conditions";
 import { utcDate } from "../smoke";
@@ -67,7 +67,7 @@ import {
   fetchSmokeDay,
   fetchSnotelDepths,
   cotripKey,
-  fetchRoads,
+  fetchRoadFeeds,
   fetchSnotelStation,
   fetchSnotelStations,
   PAST_MODELS,
@@ -570,23 +570,38 @@ async function getSnotelStations(): Promise<Fetched<SnotelStation[]>> {
 
 /** Every SNOTEL station's latest depth: one entry for everyone's resort lists. */
 /**
- * Every Colorado resort's drive, from COtrip. One shared entry: the feeds are
- * statewide, the matching is cheap, and the answer is a few tens of KB.
+ * COtrip's four feeds, parsed, in one shared entry — the resort drives and
+ * the map layer are both built from it, so turning the layer on never means a
+ * second trip upstream. Null when the server has no COtrip key.
  */
-export async function getRoads(): Promise<Fetched<RoadsData>> {
+async function getRoadFeeds(): Promise<Fetched<RoadFeeds> | null> {
   "use cache";
   const key = cotripKey();
   if (!key) {
     cacheLife("roads");
-    return { ok: true, value: { enabled: false, missing: [], resorts: {} } };
+    return null;
   }
   try {
-    const value = await fetchRoads(key, Date.now());
+    const value = await fetchRoadFeeds(key, Date.now());
     cacheLife("roads");
     return { ok: true, value };
   } catch (error) {
     return failure(error);
   }
+}
+
+/** Every Colorado resort's drive. Not itself cached: matching is cheap. */
+export async function getRoads(): Promise<Fetched<RoadsData>> {
+  const feeds = await getRoadFeeds();
+  if (!feeds) return { ok: true, value: { enabled: false, missing: [], resorts: {} } };
+  return feeds.ok ? { ok: true, value: buildRoads(feeds.value) } : feeds;
+}
+
+/** Colorado's highways and what's on them, for the map. */
+export async function getRoadMap(): Promise<Fetched<RoadMapData>> {
+  const feeds = await getRoadFeeds();
+  if (!feeds) return { ok: true, value: { enabled: false, missing: [], segments: [], issues: [] } };
+  return feeds.ok ? { ok: true, value: buildRoadMap(feeds.value) } : feeds;
 }
 
 export async function getSnowDepths(): Promise<Fetched<SnotelDepth[]>> {

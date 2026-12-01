@@ -159,6 +159,7 @@ describe("normalizeFilters", () => {
       "showHotspots",
       "showSmoke",
       "showAirQuality",
+      "showRoads",
     ]) {
       delete old[k];
     }

@@ -61,7 +61,7 @@ without it that section simply doesn't appear.
 | [USDA NRCS AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/swagger-ui/index.html) (SNOTEL) | Measured snow depth and water: every station's latest depth for the lists, and the nearest station's last 15 days for a place | 30 min (station list: 1 day) |
 | Keystone Resort's [snow report](https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx) and [terrain status](https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) pages | Base depth, overnight / 24 h / 48 h / 7-day / season snow, conditions; every lift's status and hours, every trail's difficulty, open and groomed — read from the JSON the pages inline (`FR.snowReportData`, `FR.TerrainStatusFeed`). Any Vail Resorts site has the same two pages, so another is one line in `CONDITIONS_SITES` | 10 min, on opening the resort's snow tab |
 | [Nominatim](https://nominatim.org/) | Place search when saving a location | on submit only |
-| [CDOT COtrip](https://manage-api.cotrip.org/) (`data.cotrip.org`, optional, free key) | Colorado road conditions, incidents (closures, chain and traction laws, crashes), planned events and I-70 travel times, matched by route and mile point to each Colorado resort's usual drive (`src/lib/roads.ts`) | 5 min, while resorts are on screen |
+| [CDOT COtrip](https://manage-api.cotrip.org/) (`data.cotrip.org`, optional, free key) | Colorado road conditions, incidents (closures, chain and traction laws, crashes), planned events and I-70 travel times, matched by route and mile point to each Colorado resort's usual drive, and drawn on the map: each stretch's line, simplified to about 20 m (`src/lib/roads.ts`) | 5 min, while resorts are on screen or the roads layer is on; one fetch serves both |
 
 ## Pages
 
@@ -69,7 +69,7 @@ without it that section simply doesn't appear.
   SPC or WPC outlook (with conditional-intensity hatching), radar or a
   forecast animation, and wildfires: each fire sized by acres and colored by
   containment, its perimeter, and — when switched on — satellite hotspots,
-  smoke and air-quality monitors. Tap anywhere to list every alert there — zone-based
+  smoke and air-quality monitors — and Colorado road conditions: CDOT's state highways colored dry, snow or ice, traction law, chain law or closed, with a dot for each closure, crash and roadwork zone (tap either for CDOT's note). Tap anywhere to list every alert there — zone-based
   alerts stack. A banner tells you when you're inside a warning (or a watch
   or advisory), or near recent reports; storm pills fly to each active storm.
   The basemap is a terrain-shaded street map in the spirit of Apple Maps'

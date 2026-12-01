@@ -205,6 +205,8 @@ export interface FilterSettings {
   showSmoke: boolean;
   /** EPA AirNow monitors, colored by AQI. */
   showAirQuality: boolean;
+  /** Colorado state highways from CDOT COtrip, colored by condition, with incidents. */
+  showRoads: boolean;
 }
 
 export interface NotificationSettings {

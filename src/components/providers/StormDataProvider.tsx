@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { selectedOutlook } from "@/lib/filters";
 import { useFilters } from "@/lib/client-store";
+import type { RoadMapData } from "@/lib/roads";
 import type {
   AirQualityData,
   ForecastFrames,
@@ -42,6 +43,8 @@ interface StormData {
   hotspots: Feed<{ hotspots: Hotspot[] }>;
   smoke: Feed<SmokeData>;
   air: Feed<AirQualityData>;
+  /** Colorado highways and incidents (COtrip), while the roads layer is on. */
+  roads: Feed<RoadMapData>;
   /** Poll every active feed now. */
   refresh: () => void;
 }
@@ -115,9 +118,15 @@ export function StormDataProvider({ children }: { children: ReactNode }) {
     refreshToken,
   });
 
+  // Chain laws and closures change with the weather; the server refreshes every 5 minutes.
+  const roads = usePoll<RoadMapData>(filters.showRoads ? "/api/road-map" : null, 5 * MINUTE, {
+    whenHidden: false,
+    refreshToken,
+  });
+
   const value = useMemo(
-    () => ({ alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, refresh }),
-    [alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, refresh],
+    () => ({ alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, refresh }),
+    [alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, refresh],
   );
   return <StormDataContext.Provider value={value}>{children}</StormDataContext.Provider>;
 }
