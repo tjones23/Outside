@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { useNotificationSettings, useThemePreference } from "@/lib/client-store";
+import { clearSeenRoads, useNotificationSettings, useThemePreference } from "@/lib/client-store";
 import type { ThemePreference } from "@/lib/theme";
 import type { NotificationSettings } from "@/lib/types";
 import { AccountSummary } from "./AccountPanel";
@@ -70,6 +70,8 @@ export function SettingsPanel() {
       await registerServiceWorker();
       window.dispatchEvent(new Event(PERMISSION_EVENT));
     }
+    // Start road alerts from what's posted now, not from whenever they were last on.
+    if (patch.roadAlerts) clearSeenRoads();
     update(patch);
   }
 
@@ -112,6 +114,14 @@ export function SettingsPanel() {
           checked={settings.anyWarningAlerts}
           disabled={!canNotify || permission === "denied"}
           onChange={(v) => void toggle({ anyWarningAlerts: v })}
+        />
+        <div className="h-px bg-line-soft" />
+        <Switch
+          label="Roads to my Colorado resorts"
+          description="When a closure, chain law or traction law starts on the usual drive to a Colorado resort in your favorites — from CDOT's COtrip, checked every 5 minutes."
+          checked={settings.roadAlerts}
+          disabled={!canNotify || permission === "denied"}
+          onChange={(v) => void toggle({ roadAlerts: v })}
         />
       </div>
 

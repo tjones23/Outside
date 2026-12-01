@@ -42,8 +42,9 @@ const RESORT_PREFS_KEY = PREF_KEYS.resortPrefs;
 // re-records the baseline, so the heat, flood and coastal warnings already in
 // effect the first time this version runs don't all notify at once.
 const SEEN_ALERTS_KEY = `${PREFIX}:seen-alerts:v2`;
+const SEEN_ROADS_KEY = `${PREFIX}:seen-roads:v1`;
 
-const DEFAULT_NOTIFY: NotificationSettings = { savedLocationAlerts: false, anyWarningAlerts: false };
+const DEFAULT_NOTIFY: NotificationSettings = { savedLocationAlerts: false, anyWarningAlerts: false, roadAlerts: false };
 const EMPTY_LOCATIONS: SavedLocation[] = [];
 
 /** Last parsed value per key, reused while the stored string is unchanged. */
@@ -312,6 +313,7 @@ function parseNotify(value: unknown): NotificationSettings {
   return {
     savedLocationAlerts: r.savedLocationAlerts === true,
     anyWarningAlerts: r.anyWarningAlerts === true,
+    roadAlerts: r.roadAlerts === true,
   };
 }
 
@@ -418,8 +420,8 @@ export function useThemePreference() {
 // Per device, never synced: see synced-prefs.ts.
 
 /** null until a baseline has been recorded in this browser. */
-export function readSeenAlerts(): string[] | null {
-  const raw = readRaw(SEEN_ALERTS_KEY);
+function readSeen(key: string): string[] | null {
+  const raw = readRaw(key);
   if (raw === null) return null;
   try {
     const value: unknown = JSON.parse(raw);
@@ -429,10 +431,27 @@ export function readSeenAlerts(): string[] | null {
   }
 }
 
-export function writeSeenAlerts(ids: string[]): void {
+function writeSeen(key: string, ids: string[]): void {
   try {
-    window.localStorage.setItem(SEEN_ALERTS_KEY, JSON.stringify(ids));
+    window.localStorage.setItem(key, JSON.stringify(ids));
   } catch {
     // Without storage every visit re-baselines, which is the safe failure.
   }
+}
+
+/** Warnings this browser has already announced (or saw at its baseline). */
+export const readSeenAlerts = () => readSeen(SEEN_ALERTS_KEY);
+export const writeSeenAlerts = (ids: string[]) => writeSeen(SEEN_ALERTS_KEY, ids);
+
+/** Road closures and laws this browser has already announced, by COtrip id. */
+export const readSeenRoads = () => readSeen(SEEN_ROADS_KEY);
+export const writeSeenRoads = (ids: string[]) => writeSeen(SEEN_ROADS_KEY, ids);
+
+/**
+ * Forget which road closures and laws were announced, so the next poll only
+ * records a baseline. For switching road alerts on: roads are only polled
+ * while they're on, so the old record may be weeks stale.
+ */
+export function clearSeenRoads(): void {
+  store(SEEN_ROADS_KEY, null);
 }

@@ -9,7 +9,7 @@ const locations: SavedLocation[] = [{ id: "1", name: "Home", lat: home[0], lon: 
 const atHome = makeAlert("Tornado Warning", [box(home)], { areaDesc: "Cleveland, OK" });
 const away = makeAlert("Severe Thunderstorm Warning", [box([40, -90])], { areaDesc: "Cook, IL" });
 const watch = makeAlert("Tornado Watch", [box(home)]);
-const both = { savedLocationAlerts: true, anyWarningAlerts: true };
+const both = { savedLocationAlerts: true, anyWarningAlerts: true, roadAlerts: false };
 
 describe("planNotifications", () => {
   it("only records a baseline on the first run", () => {
@@ -65,7 +65,7 @@ describe("planNotifications", () => {
     const plan = planNotifications({
       alerts: [away],
       seen: [],
-      settings: { savedLocationAlerts: true, anyWarningAlerts: false },
+      settings: { savedLocationAlerts: true, anyWarningAlerts: false, roadAlerts: false },
       locations,
       filters: DEFAULT_FILTERS,
     });
@@ -76,7 +76,7 @@ describe("planNotifications", () => {
     const plan = planNotifications({
       alerts: [atHome],
       seen: ["expired"],
-      settings: { savedLocationAlerts: false, anyWarningAlerts: false },
+      settings: { savedLocationAlerts: false, anyWarningAlerts: false, roadAlerts: false },
       locations,
       filters: DEFAULT_FILTERS,
     });
@@ -91,7 +91,7 @@ describe("planNotifications beyond severe storms", () => {
     const plan = planNotifications({
       alerts: [flood],
       seen: [],
-      settings: { savedLocationAlerts: true, anyWarningAlerts: false },
+      settings: { savedLocationAlerts: true, anyWarningAlerts: false, roadAlerts: false },
       locations,
       filters: DEFAULT_FILTERS,
     });
@@ -104,7 +104,7 @@ describe("planNotifications beyond severe storms", () => {
     const plan = planNotifications({
       alerts: [heat, gale],
       seen: [],
-      settings: { savedLocationAlerts: false, anyWarningAlerts: true },
+      settings: { savedLocationAlerts: false, anyWarningAlerts: true, roadAlerts: false },
       locations,
       // Marine is off by default.
       filters: DEFAULT_FILTERS,
