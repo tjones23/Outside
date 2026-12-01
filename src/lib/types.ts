@@ -207,6 +207,10 @@ export interface FilterSettings {
   showAirQuality: boolean;
   /** Colorado state highways from CDOT COtrip, colored by condition, with incidents. */
   showRoads: boolean;
+  /** CDOT road weather stations: air and pavement temperature, wind, the pavement's state. */
+  showRoadWeather: boolean;
+  /** CDOT snowplows out working now. */
+  showPlows: boolean;
 }
 
 export interface NotificationSettings {

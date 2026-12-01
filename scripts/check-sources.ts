@@ -11,6 +11,8 @@ import { gunzipSync } from "node:zlib";
 import {
   cotripKey,
   fetchCotripFeed,
+  fetchPlows,
+  fetchRoadWeather,
   fetchRoads,
   fetchAirQuality,
   fetchAlertFeed,
@@ -272,6 +274,17 @@ async function main(): Promise<void> {
       const notClear = Object.values(roads.resorts).filter((r) => r.level !== "clear").length;
       const missing = roads.missing.length > 0 ? `, missing ${roads.missing.join(", ")}` : "";
       return `${segments.length} stretches, ${Object.keys(roads.resorts).length} resorts, ${notClear} with something on the drive${missing}`;
+    });
+    await check("COtrip road weather", async () => {
+      const stations = await fetchRoadWeather(cotrip, Date.now());
+      if (stations.length === 0) throw new Error("no station has reported in the last 3 hours");
+      const withAir = stations.filter((s) => s.airF !== null).length;
+      return `${stations.length} stations reporting, ${withAir} with air temperature`;
+    });
+    await check("COtrip snowplows", async () => {
+      const plows = await fetchPlows(cotrip, Date.now());
+      // None out is a dry day, not a failure; the fetch itself throwing is.
+      return `${plows.length} plows out driving`;
     });
   }
 

@@ -16,7 +16,7 @@ import type { LatLng } from "./types";
 
 export const COTRIP_BASE = "https://data.cotrip.org/api/v1";
 
-export type CotripFeed = "roadConditions" | "incidents" | "plannedEvents" | "destinations";
+export type CotripFeed = "roadConditions" | "incidents" | "plannedEvents" | "destinations" | "weatherStations" | "snowPlows";
 
 export const COTRIP_FEEDS: readonly CotripFeed[] = ["roadConditions", "incidents", "plannedEvents", "destinations"];
 

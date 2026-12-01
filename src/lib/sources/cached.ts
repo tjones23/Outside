@@ -16,6 +16,7 @@ import {
   type StationSeries,
 } from "../snotel";
 import { buildRoadMap, buildRoads, type RoadFeeds, type RoadMapData, type RoadsData } from "../roads";
+import type { PlowsData, RoadWeatherData } from "../road-weather";
 import { convectiveDate } from "../reports";
 import type { ConditionsSite, ResortConditions } from "../resort-conditions";
 import { utcDate } from "../smoke";
@@ -68,6 +69,8 @@ import {
   fetchSnotelDepths,
   cotripKey,
   fetchRoadFeeds,
+  fetchRoadWeather,
+  fetchPlows,
   fetchSnotelStation,
   fetchSnotelStations,
   PAST_MODELS,
@@ -602,6 +605,40 @@ export async function getRoadMap(): Promise<Fetched<RoadMapData>> {
   const feeds = await getRoadFeeds();
   if (!feeds) return { ok: true, value: { enabled: false, missing: [], segments: [], issues: [] } };
   return feeds.ok ? { ok: true, value: buildRoadMap(feeds.value) } : feeds;
+}
+
+/** CDOT's road weather stations, for the map. */
+export async function getRoadWeather(): Promise<Fetched<RoadWeatherData>> {
+  "use cache";
+  const key = cotripKey();
+  if (!key) {
+    cacheLife("roadWeather");
+    return { ok: true, value: { enabled: false, stations: [] } };
+  }
+  try {
+    const stations = await fetchRoadWeather(key, Date.now());
+    cacheLife("roadWeather");
+    return { ok: true, value: { enabled: true, stations } };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** Snowplows out working, for the map. */
+export async function getPlows(): Promise<Fetched<PlowsData>> {
+  "use cache";
+  const key = cotripKey();
+  if (!key) {
+    cacheLife("plows");
+    return { ok: true, value: { enabled: false, plows: [] } };
+  }
+  try {
+    const plows = await fetchPlows(key, Date.now());
+    cacheLife("plows");
+    return { ok: true, value: { enabled: true, plows } };
+  } catch (error) {
+    return failure(error);
+  }
 }
 
 export async function getSnowDepths(): Promise<Fetched<SnotelDepth[]>> {

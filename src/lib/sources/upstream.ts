@@ -64,6 +64,7 @@ import {
   type RoadFeeds,
   type RoadsData,
 } from "../roads";
+import { parsePlows, parseWeatherStations, type RoadWeatherStation, type Snowplow } from "../road-weather";
 import { parseSpcCsv, reportsUrl } from "../reports";
 import { aspenGroomingUrl, aspenSnowUrl, parseAspenSnow, parseAspenTerrain } from "../conditions-aspen";
 import {
@@ -940,14 +941,20 @@ export function cotripKey(): string | null {
 }
 
 const COTRIP_TIMEOUT_MS = 30_000;
-/** COtrip pages at 100 records; the biggest feed is a few pages. This only stops a runaway. */
-const COTRIP_MAX_PAGES = 20;
+/**
+ * COtrip pages at 100 records. Most feeds are a few pages; the fleet feed
+ * behind `snowPlows` — every CDOT vehicle — is about 36. This only stops a
+ * runaway.
+ */
+const COTRIP_MAX_PAGES: Partial<Record<CotripFeed, number>> = { snowPlows: 60 };
+const COTRIP_DEFAULT_MAX_PAGES = 20;
 
 /** Every page of one COtrip feed, as one FeatureCollection. */
 export async function fetchCotripFeed(feed: CotripFeed, apiKey: string): Promise<{ type: "FeatureCollection"; features: unknown[] }> {
   const features: unknown[] = [];
   let offset: string | null = null;
-  for (let page = 0; page < COTRIP_MAX_PAGES; page++) {
+  const maxPages = COTRIP_MAX_PAGES[feed] ?? COTRIP_DEFAULT_MAX_PAGES;
+  for (let page = 0; page < maxPages; page++) {
     let response: Response;
     try {
       response = await get(cotripUrl(feed, apiKey, offset), "application/json", COTRIP_TIMEOUT_MS);
@@ -1000,4 +1007,18 @@ export async function fetchRoadFeeds(apiKey: string, now: number): Promise<RoadF
 /** Each Colorado resort's drive — uncached, for `check:sources`. */
 export async function fetchRoads(apiKey: string, now: number): Promise<RoadsData> {
   return buildRoads(await fetchRoadFeeds(apiKey, now));
+}
+
+/** CDOT's road weather stations that are working and reporting. */
+export async function fetchRoadWeather(apiKey: string, now: number): Promise<RoadWeatherStation[]> {
+  return parseWeatherStations(await fetchCotripFeed("weatherStations", apiKey), now);
+}
+
+/**
+ * Snowplows out on the road. The feed is CDOT's whole fleet, ~36 pages and
+ * a couple of MB, of which a few dozen plows are driving: hence its own,
+ * longer-lived cache entry.
+ */
+export async function fetchPlows(apiKey: string, now: number): Promise<Snowplow[]> {
+  return parsePlows(await fetchCotripFeed("snowPlows", apiKey), now);
 }

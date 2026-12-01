@@ -153,6 +153,18 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
         checked={f.showRoads}
         onChange={(v) => update({ showRoads: v })}
       />
+      <Switch
+        label="Road weather stations"
+        description="CDOT's weather stations along Colorado's highways, many on the passes: air temperature on a dot colored by what the pavement sensor reads (dry, wet, snow, ice). Tap one for pavement temperature, wind and grip."
+        checked={f.showRoadWeather}
+        onChange={(v) => update({ showRoadWeather: v })}
+      />
+      <Switch
+        label="Snowplows"
+        description="CDOT plows out working right now, pointing the way they're headed — where it's snowing hard enough to plow. Refreshed every 3 minutes."
+        checked={f.showPlows}
+        onChange={(v) => update({ showPlows: v })}
+      />
 
       <SectionTitle>Radar &amp; forecast</SectionTitle>
       <div className="flex flex-wrap gap-2">

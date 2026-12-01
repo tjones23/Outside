@@ -30,6 +30,8 @@ import { AirQualityLayer } from "./air";
 import { AirQualityLegend } from "./AirQualityLegend";
 import { RoadLayer } from "./roads";
 import { RoadsLegend } from "./RoadsLegend";
+import { PlowLayer, RoadWeatherLayer } from "./roadWeather";
+import { RoadWeatherLegend } from "./RoadWeatherLegend";
 import { GLProvider, useGL } from "./gl";
 import { provideIcons } from "./icons";
 import { AlertLayer, AlertPickPopup, DamageLayer, OutlookLayer, ReportLayer, UserLocationMarker } from "./layers";
@@ -72,6 +74,8 @@ export default function StormMap({ active }: { active: boolean }) {
     smoke,
     air,
     roads,
+    roadWeather,
+    plows,
     alerts: alertFeed,
     reports: reportFeed,
   } = useStormData();
@@ -111,6 +115,8 @@ export default function StormMap({ active }: { active: boolean }) {
   const smokeData = filters.showSmoke ? smoke.data : null;
   const airData = filters.showAirQuality ? air.data : null;
   const roadData = filters.showRoads ? roads.data : null;
+  const stationData = filters.showRoadWeather ? roadWeather.data : null;
+  const plowData = filters.showPlows ? plows.data : null;
   const showWildfireLegend = filters.showFires || filters.showHotspots || filters.showSmoke;
 
   // Every alert under a tap, most important first — the polygons stack.
@@ -138,6 +144,8 @@ export default function StormMap({ active }: { active: boolean }) {
     smoke.error && "smoke",
     air.error && "air quality",
     roads.error && "roads",
+    roadWeather.error && "road weather",
+    plows.error && "snowplows",
   ].filter(Boolean);
 
   const locate = async () => {
@@ -176,6 +184,8 @@ export default function StormMap({ active }: { active: boolean }) {
           {tropicalData && <TropicalAreas data={tropicalData} theme={theme} />}
           <AlertLayer alerts={alerts} onPick={pickAt} />
           {roadData?.enabled && <RoadLayer segments={roadData.segments} issues={roadData.issues} />}
+          {stationData?.enabled && <RoadWeatherLayer stations={stationData.stations} />}
+          {plowData?.enabled && <PlowLayer plows={plowData.plows} />}
           {fireData && (
             <PerimeterLayer perimeters={fireData.perimeters} incidents={fireData.incidents} onSelect={setSelectedFire} />
           )}
@@ -252,6 +262,16 @@ export default function StormMap({ active }: { active: boolean }) {
         {filters.showRoads && (
           <div className="pointer-events-auto">
             <RoadsLegend data={roadData} />
+          </div>
+        )}
+        {(filters.showRoadWeather || filters.showPlows) && (
+          <div className="pointer-events-auto">
+            <RoadWeatherLegend
+              stations={filters.showRoadWeather}
+              plows={filters.showPlows}
+              off={stationData?.enabled === false || plowData?.enabled === false}
+              plowCount={plowData?.enabled ? plowData.plows.length : null}
+            />
           </div>
         )}
         {outlookProduct && (
