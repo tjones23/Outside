@@ -73,6 +73,12 @@ import {
   parseMtnpowderSnow,
   parseMtnpowderTerrain,
 } from "../conditions-mtnpowder";
+import {
+  LOVELAND_SNOW_URL,
+  LOVELAND_TERRAIN_URL,
+  parseLovelandSnow,
+  parseLovelandTerrain,
+} from "../conditions-loveland";
 import { parsePowdrSnow, parsePowdrTerrain, powdrLiftsUrl, powdrSnowUrl, powdrTrailsUrl } from "../conditions-powdr";
 import { parseTellurideSnow, parseTellurideTerrain, TELLURIDE_URL } from "../conditions-telluride";
 import { parseSnowReport, parseTerrainStatus } from "../conditions-vail";
@@ -784,6 +790,13 @@ export async function fetchResortConditions(site: ConditionsSite, now = Date.now
     case "telluride":
       snowP = parsed(TELLURIDE_URL, async () => parseTellurideSnow(await html(TELLURIDE_URL), tz));
       terrainP = parsed(TELLURIDE_URL, async () => parseTellurideTerrain(await html(TELLURIDE_URL), tz));
+      break;
+    case "loveland":
+      snowP = parsed(LOVELAND_SNOW_URL, async () => parseLovelandSnow(await html(LOVELAND_SNOW_URL), tz));
+      terrainP = parsed(LOVELAND_TERRAIN_URL, async () => {
+        const [terrain, snow] = await Promise.all([html(LOVELAND_TERRAIN_URL), html(LOVELAND_SNOW_URL)]);
+        return parseLovelandTerrain(terrain, snow, tz);
+      });
       break;
   }
 

@@ -13,6 +13,7 @@
  *   with a read-only token from a public config on `v4.mtnfeed.com`.
  * - **aspen** — Aspen Snowmass's own per-mountain JSON feeds.
  * - **telluride** — Telluride's server-rendered snow report page.
+ * - **loveland** — Loveland's server-rendered snow report and trail report pages.
  *
  * Adding a resort on a known platform is one entry in `CONDITIONS_SITES`.
  */
@@ -29,7 +30,8 @@ export type ConditionsSource =
   | { kind: "powdr"; /** API root, e.g. "https://api.eldora.com". */ api: string }
   | { kind: "mtnpowder"; /** The resort's config name on v4.mtnfeed.com, e.g. "winter-park". */ feed: string }
   | { kind: "aspen"; /** Aspen Snowmass's name for the mountain in its feeds. */ mountain: string }
-  | { kind: "telluride" };
+  | { kind: "telluride" }
+  | { kind: "loveland" };
 
 export interface ConditionsSite {
   /** The resort's id in `public/resorts.json`. */
@@ -82,6 +84,7 @@ export const CONDITIONS_SITES: ConditionsSite[] = [
   vail("7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67", "Keystone", "https://www.keystoneresort.com"),
   vail("e1eb4ed2f10fc217647fa66ff48d640814d0c4f7", "Breckenridge", "https://www.breckenridge.com"),
   vail("88a22ba23468cf120025366ef40f004c9043546e", "Vail", "https://www.vail.com"),
+  vail("7017f6efbc9eec1b154159dc64b3c62edad86e57", "Beaver Creek", "https://www.beavercreek.com"),
   vail(
     "c7ba44969ddc615ea94968125fc96d9b584c388f",
     "Crested Butte",
@@ -131,6 +134,18 @@ export const CONDITIONS_SITES: ConditionsSite[] = [
     snowReportUrl: "https://tellurideskiresort.com/snow-report/",
     terrainUrl: "https://tellurideskiresort.com/snow-report/",
   },
+  // Loveland Valley is Loveland's beginner area, listed apart in the resort
+  // list; one report covers both.
+  ...["1dd2321e1ddaeaba8ad3d040cd145bd2ad08c028", "e0538ef0f9aa7a9d8b5f5efbb289419018cb0ebc"].map(
+    (resortId): ConditionsSite => ({
+      resortId,
+      name: "Loveland",
+      timeZone: DENVER,
+      source: { kind: "loveland" },
+      snowReportUrl: "https://skiloveland.com/snow-report/",
+      terrainUrl: "https://skiloveland.com/trail-lift-report/",
+    }),
+  ),
 ];
 
 export function conditionsSite(resortId: string): ConditionsSite | null {

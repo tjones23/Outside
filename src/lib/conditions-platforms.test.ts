@@ -8,6 +8,7 @@ import {
   parseMtnpowderSnow,
   parseMtnpowderTerrain,
 } from "./conditions-mtnpowder";
+import { parseLovelandSnow, parseLovelandStamp, parseLovelandTerrain } from "./conditions-loveland";
 import { parsePowdrSnow, parsePowdrTerrain, powdrSnowUrl } from "./conditions-powdr";
 import { parseTellurideSnow, parseTellurideTerrain } from "./conditions-telluride";
 import { terrainCounts } from "./resort-conditions";
@@ -249,5 +250,66 @@ describe("Telluride", () => {
 
   it("throws on a page without the report", () => {
     expect(() => parseTellurideSnow("<html></html>", DENVER)).toThrow(/no snow report/);
+  });
+});
+
+describe("Loveland", () => {
+  const snowHtml = fixture("loveland-snow-report.html");
+  const terrainHtml = fixture("loveland-trail-report.html");
+
+  it("reads the morning report's stamp in Colorado time", () => {
+    expect(parseLovelandStamp(snowHtml, DENVER)).toBe(Date.parse("2026-12-01T13:00:00Z"));
+    expect(parseLovelandStamp("<h2>5:30 AM REPORT - March 2, 2027</h2>", DENVER)).toBe(Date.parse("2027-03-02T12:30:00Z"));
+  });
+
+  it("reads the snow report, leaving out what Loveland doesn't give", () => {
+    expect(parseLovelandSnow(snowHtml, DENVER)).toEqual({
+      conditions: null,
+      overnightIn: null,
+      day1In: 0,
+      day2In: 0,
+      day7In: null,
+      baseIn: 18,
+      baseHighIn: null,
+      seasonIn: 19,
+      updatedAt: Date.parse("2026-12-01T13:00:00Z"),
+    });
+    expect(() => parseLovelandSnow("<html></html>", DENVER)).toThrow(/no snow report/);
+  });
+
+  const terrain = parseLovelandTerrain(terrainHtml, snowHtml, DENVER);
+
+  it("reads each lift's status from its table heading", () => {
+    expect(terrain.lifts.map((l) => `${l.name}:${l.status}`)).toEqual([
+      "Rainbow Magic Carpet:open",
+      "Chet's Dream:open",
+      "Lift 2:open",
+      "Ptarmigan Lift:closed",
+      "Lift 3:closed",
+      "Lift 4:closed",
+      "Lift 6:closed",
+      "Lift 7:open",
+      "Lift 8:closed",
+      "Lift 9:closed",
+    ]);
+  });
+
+  it("reads runs from their icons, skipping each table's spacer row", () => {
+    expect(terrain.trails).toHaveLength(96);
+    expect(terrain.trails.slice(0, 2)).toEqual([
+      { name: "All Smiles", area: "Rainbow Magic Carpet", difficulty: "green", open: false, groomed: false },
+      { name: "Take Off", area: "Rainbow Magic Carpet", difficulty: "green", open: true, groomed: true },
+    ]);
+    expect(new Set(terrain.trails.map((t) => t.difficulty))).toEqual(
+      new Set(["green", "blue", "black", "double-black", "park"]),
+    );
+  });
+
+  it("takes open counts from the snow report, since the trail report skips daily closures", () => {
+    expect(terrainCounts(terrain)).toEqual({ liftsOpen: 4, lifts: 10, trailsOpen: 4, trails: 94, groomed: 7 });
+  });
+
+  it("throws on a page without lift tables", () => {
+    expect(() => parseLovelandTerrain("<html></html>", snowHtml, DENVER)).toThrow(/no lift tables/);
   });
 });
