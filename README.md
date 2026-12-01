@@ -59,6 +59,7 @@ without it that section simply doesn't appear.
 | [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) (Mapzen terrarium) | The map's terrain shading, and its 3D terrain when tilted | — |
 | [Open-Meteo](https://open-meteo.com/) forecast API, `past_days` | A place's last 15 days of snow: HRRR, NBM, ECMWF IFS, GFS, through the blend's snow ratio | 1 h, on opening a place |
 | [USDA NRCS AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/swagger-ui/index.html) (SNOTEL) | Measured snow depth and water: every station's latest depth for the lists, and the nearest station's last 15 days for a place | 30 min (station list: 1 day) |
+| Keystone Resort's [snow report](https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx) and [terrain status](https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) pages | Base depth, overnight / 24 h / 48 h / 7-day / season snow, conditions; every lift's status and hours, every trail's difficulty, open and groomed — read from the JSON the pages inline (`FR.snowReportData`, `FR.TerrainStatusFeed`). Any Vail Resorts site has the same two pages, so another is one line in `CONDITIONS_SITES` | 10 min, on opening the resort's snow tab |
 | [Nominatim](https://nominatim.org/) | Place search when saving a location | on submit only |
 | [CDOT COtrip](https://manage-api.cotrip.org/) (`data.cotrip.org`, optional, free key) | Colorado road conditions, incidents (closures, chain and traction laws, crashes), planned events and I-70 travel times, matched by route and mile point to each Colorado resort's usual drive (`src/lib/roads.ts`) | 5 min, while resorts are on screen |
 
@@ -161,6 +162,7 @@ src/lib/               pure, framework-free, unit-tested
   snow-blend.ts        per-model snow → half-day totals → weighted blend and ranges, at each height
   snow-verify.ts       models' past forecasts vs SNOTEL gauges → per-model correction, weights, height gradient
   snow-past.ts         the models' last 15 days through the same snow ratio
+  resort-conditions.ts a resort's own snow report and lift/trail status, from its website's inlined data
   snotel.ts            SNOTEL stations, depths, nearest station, measured new snow
   resorts.ts           ski resorts: which state you're in, filter, sort, custom order
   reports.ts           SPC CSV → StormReport; convective days (12Z–12Z)
@@ -184,7 +186,7 @@ src/server/            accounts: node:sqlite database, sessions, passkeys (Simpl
 src/app/actions/       the account's Server Actions
   sources/upstream.ts  every upstream request (uncached, used by scripts too)
   sources/cached.ts    the same behind `use cache` + named cacheLife profiles
-src/app/api/*          alerts, reports, outlook, radar, wind, tropical, forecast, point-forecast, snow-blend, snow-past, snow-depth, fires, hotspots, smoke, air, geocode — polled by the page
+src/app/api/*          alerts, reports, outlook, radar, wind, tropical, forecast, point-forecast, snow-blend, snow-past, snow-depth, resort-conditions, fires, hotspots, smoke, air, geocode — polled by the page
 src/components/        UI; the map is hosted in the root layout (see MapHost)
 scripts/               launchers' shared shell, lid-hold registry, source check
 ```

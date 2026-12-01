@@ -6,6 +6,7 @@ import { textOn } from "@/lib/color";
 import { usePlaceTab, type PlaceTab } from "@/lib/client-store";
 import { formatDateTime, formatMiles } from "@/lib/format";
 import { alertsContaining, NEARBY_RADIUS_MILES, reportsNear } from "@/lib/nearby";
+import { conditionsSite } from "@/lib/resort-conditions";
 import { midFt, type Resort } from "@/lib/resorts";
 import type { RoadsData } from "@/lib/roads";
 import type { StormAlert, StormReport } from "@/lib/types";
@@ -13,6 +14,7 @@ import { AlertDetail, ReportDetail } from "./Details";
 import { PassBadge } from "./PassBadge";
 import { PlaceForecast } from "./PlaceForecast";
 import type { Feed } from "./providers/usePoll";
+import { ResortConditions } from "./ResortConditions";
 import { GettingThere } from "./ResortRoads";
 import { SnowBlend } from "./SnowBlend";
 import { SnowPast } from "./SnowPast";
@@ -30,9 +32,10 @@ const feet = (ft: number) => `${ft.toLocaleString()} ft`;
 
 /**
  * One place, opened: active alerts pinned on top, the drive there for a
- * Colorado resort, then the 7-day forecast,
- * snow (past, on the ground, and the 15-day blend) and nearby storm reports
- * as tabs. Used for saved places, where you are, and ski resorts.
+ * Colorado resort, then the 7-day forecast, snow (the resort's own report and
+ * lift status where we read one, past, on the ground, and the 15-day blend)
+ * and nearby storm reports as tabs. Used for saved places, where you are, and
+ * ski resorts.
  */
 export function PlaceSheet({
   place,
@@ -163,6 +166,7 @@ export function PlaceSheet({
         <PlaceForecast lat={place.lat} lon={place.lon} />
       </TabPanel>
       <TabPanel ids={ids} value="snow" tab={tab} seen={seen}>
+        {resort && conditionsSite(resort.id) && <ResortConditions resortId={resort.id} />}
         <SnowPast lat={place.lat} lon={place.lon} elevationFt={resort ? midFt(resort) : null} />
         <SectionTitle>Next 15 days</SectionTitle>
         <SnowBlend
