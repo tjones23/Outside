@@ -79,9 +79,11 @@ import {
   parseLovelandSnow,
   parseLovelandTerrain,
 } from "../conditions-loveland";
+import { parsePowderhornSnow, parsePowderhornTerrain, POWDERHORN_URL } from "../conditions-powderhorn";
 import { parsePowdrSnow, parsePowdrTerrain, powdrLiftsUrl, powdrSnowUrl, powdrTrailsUrl } from "../conditions-powdr";
 import { parseTellurideSnow, parseTellurideTerrain, TELLURIDE_URL } from "../conditions-telluride";
 import { parseSnowReport, parseTerrainStatus } from "../conditions-vail";
+import { parseWolfCreekSnow, parseWolfCreekTerrain, WOLF_CREEK_URL } from "../conditions-wolfcreek";
 import type { ConditionsSite, ResortConditions, SnowReport, TerrainStatus } from "../resort-conditions";
 import { buildBlend, type BandRequest } from "../snow-blend";
 import { buildPast } from "../snow-past";
@@ -797,6 +799,14 @@ export async function fetchResortConditions(site: ConditionsSite, now = Date.now
         const [terrain, snow] = await Promise.all([html(LOVELAND_TERRAIN_URL), html(LOVELAND_SNOW_URL)]);
         return parseLovelandTerrain(terrain, snow, tz);
       });
+      break;
+    case "powderhorn":
+      snowP = parsed(POWDERHORN_URL, async () => parsePowderhornSnow(await html(POWDERHORN_URL)));
+      terrainP = parsed(POWDERHORN_URL, async () => parsePowderhornTerrain(await html(POWDERHORN_URL)));
+      break;
+    case "wolfcreek":
+      snowP = parsed(WOLF_CREEK_URL, async () => parseWolfCreekSnow(await html(WOLF_CREEK_URL), tz));
+      terrainP = parsed(WOLF_CREEK_URL, async () => parseWolfCreekTerrain(await html(WOLF_CREEK_URL), tz));
       break;
   }
 

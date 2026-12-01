@@ -135,6 +135,17 @@ describe("terrainCounts", () => {
     expect(terrainCounts(terrain)).toEqual({ liftsOpen: 1, lifts: 2, trailsOpen: 1, trails: 2, groomed: 1 });
   });
 
+  it("leaves trail counts unknown when there's no list and no count", () => {
+    const reported = { liftsOpen: 10, lifts: null, trailsOpen: null, trails: null };
+    expect(terrainCounts({ ...terrain, trails: [], reported })).toEqual({
+      liftsOpen: 10,
+      lifts: null,
+      trailsOpen: null,
+      trails: null,
+      groomed: 0,
+    });
+  });
+
   it("prefers the resort's own counts", () => {
     const reported = { liftsOpen: 4, lifts: 20, trailsOpen: 9, trails: 98 };
     expect(terrainCounts({ ...terrain, reported })).toEqual({ ...reported, groomed: 1 });
