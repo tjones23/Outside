@@ -82,7 +82,7 @@ function IssueRow({ issue }: { issue: RoadIssue }) {
     <li>
       <details className="group">
         <summary className="cursor-pointer list-none py-2 hover:bg-surface-2 [&::-webkit-details-marker]:hidden">{summary}</summary>
-        <p className="pb-3 pl-5 text-xs leading-relaxed text-muted">{issue.message}</p>
+        <p className="whitespace-pre-line pb-3 pl-5 text-xs leading-relaxed text-muted">{issue.message}</p>
       </details>
     </li>
   );

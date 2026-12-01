@@ -44,7 +44,8 @@ describe("buildStyle", () => {
   });
 
   it("puts the last slot's overlays on top", () => {
-    expect(slotEnd("alerts")).toBe(slotMarker("perimeters"));
+    expect(slotEnd("alerts")).toBe(slotMarker("roads"));
+    expect(slotEnd("roads")).toBe(slotMarker("perimeters"));
     expect(slotEnd("you")).toBeUndefined();
   });
 });
@@ -65,7 +66,7 @@ describe("keepOverlays", () => {
 
     const after = keepOverlays(before, buildStyle(options({ theme: "dark", terrain: true })));
     const layers = ids(after.layers);
-    expect(layers.indexOf(alerts.id)).toBe(layers.indexOf(slotMarker("perimeters")) - 1);
+    expect(layers.indexOf(alerts.id)).toBe(layers.indexOf(slotMarker("roads")) - 1);
     expect(layers.indexOf(reports.id)).toBe(layers.indexOf(slotMarker("you")) - 1);
     expect(after.sources).toHaveProperty(`${OVERLAY_PREFIX}alerts`);
     expect(after.terrain).toBeDefined();

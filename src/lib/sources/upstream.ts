@@ -850,11 +850,11 @@ function settledValue<T>(result: PromiseSettledResult<T>): T | null {
 }
 
 /**
- * Road conditions, incidents, planned events and travel times, matched to
- * each Colorado resort's drive. A feed that fails is left out and named in
- * `missing`; only all four failing is an error.
+ * Road conditions (with their lines, simplified), incidents, planned events
+ * and travel times, parsed. A feed that fails comes back null and the rest
+ * still do; only all four failing is an error.
  */
-export async function fetchRoads(apiKey: string, now: number): Promise<RoadsData> {
+export async function fetchRoadFeeds(apiKey: string, now: number): Promise<RoadFeeds> {
   const [conditions, incidents, planned, destinations] = await Promise.allSettled([
     fetchCotripFeed("roadConditions", apiKey).then(parseRoadConditions),
     fetchCotripFeed("incidents", apiKey).then(parseRoadIncidents),
@@ -866,11 +866,15 @@ export async function fetchRoads(apiKey: string, now: number): Promise<RoadsData
   for (const r of settled) {
     if (r.status === "rejected") console.error(`[outside] COtrip feed failed: ${(r.reason as Error).message}`);
   }
-  const feeds: RoadFeeds = {
+  return {
     segments: settledValue(conditions),
     incidents: settledValue(incidents),
     planned: settledValue(planned),
     travel: settledValue(destinations),
   };
-  return buildRoads(feeds);
+}
+
+/** Each Colorado resort's drive — uncached, for `check:sources`. */
+export async function fetchRoads(apiKey: string, now: number): Promise<RoadsData> {
+  return buildRoads(await fetchRoadFeeds(apiKey, now));
 }

@@ -146,6 +146,14 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
         onChange={(v) => update({ showAirQuality: v })}
       />
 
+      <SectionTitle>Roads</SectionTitle>
+      <Switch
+        label="Colorado road conditions"
+        description="CDOT's state highways colored by what plow drivers report and where chain or traction laws are in force, with closures, crashes and lane closures — from COtrip, every 5 minutes."
+        checked={f.showRoads}
+        onChange={(v) => update({ showRoads: v })}
+      />
+
       <SectionTitle>Radar &amp; forecast</SectionTitle>
       <div className="flex flex-wrap gap-2">
         <Chip on={imagery === "off"} onClick={() => selectImagery("off")}>

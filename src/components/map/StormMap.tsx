@@ -28,6 +28,8 @@ import { FireLayer, HotspotLayer, PerimeterLayer, SmokeLayer } from "./fires";
 import { ForecastLegend } from "./ForecastLegend";
 import { AirQualityLayer } from "./air";
 import { AirQualityLegend } from "./AirQualityLegend";
+import { RoadLayer } from "./roads";
+import { RoadsLegend } from "./RoadsLegend";
 import { GLProvider, useGL } from "./gl";
 import { provideIcons } from "./icons";
 import { AlertLayer, AlertPickPopup, DamageLayer, OutlookLayer, ReportLayer, UserLocationMarker } from "./layers";
@@ -69,6 +71,7 @@ export default function StormMap({ active }: { active: boolean }) {
     hotspots,
     smoke,
     air,
+    roads,
     alerts: alertFeed,
     reports: reportFeed,
   } = useStormData();
@@ -107,6 +110,7 @@ export default function StormMap({ active }: { active: boolean }) {
   const hotspotsAt = hotspots.updatedAt ?? 0;
   const smokeData = filters.showSmoke ? smoke.data : null;
   const airData = filters.showAirQuality ? air.data : null;
+  const roadData = filters.showRoads ? roads.data : null;
   const showWildfireLegend = filters.showFires || filters.showHotspots || filters.showSmoke;
 
   // Every alert under a tap, most important first — the polygons stack.
@@ -133,6 +137,7 @@ export default function StormMap({ active }: { active: boolean }) {
     hotspots.error && "hotspots",
     smoke.error && "smoke",
     air.error && "air quality",
+    roads.error && "roads",
   ].filter(Boolean);
 
   const locate = async () => {
@@ -170,6 +175,7 @@ export default function StormMap({ active }: { active: boolean }) {
           <DamageLayer areas={damageAreas} />
           {tropicalData && <TropicalAreas data={tropicalData} theme={theme} />}
           <AlertLayer alerts={alerts} onPick={pickAt} />
+          {roadData?.enabled && <RoadLayer segments={roadData.segments} issues={roadData.issues} />}
           {fireData && (
             <PerimeterLayer perimeters={fireData.perimeters} incidents={fireData.incidents} onSelect={setSelectedFire} />
           )}
@@ -241,6 +247,11 @@ export default function StormMap({ active }: { active: boolean }) {
         {filters.showAirQuality && (
           <div className="pointer-events-auto">
             <AirQualityLegend hour={airData?.hour ?? null} />
+          </div>
+        )}
+        {filters.showRoads && (
+          <div className="pointer-events-auto">
+            <RoadsLegend data={roadData} />
           </div>
         )}
         {outlookProduct && (
