@@ -1,34 +1,156 @@
 /**
- * A resort's own snow report and lift and trail status, read from its website.
+ * A resort's own snow report and lift and trail status, read from what its
+ * website reads.
  *
- * Keystone runs on Vail Resorts' site platform, which renders each conditions
- * page with its data inlined as `FR.<name> = {...};` in a script tag — the
- * snow report page carries `FR.snowReportData`, the terrain page
- * `FR.TerrainStatusFeed`. Reading those is far steadier than scraping the
- * markup they're drawn into. Every Vail resort site has the same two pages at
- * the same paths, so another one is a single entry in `CONDITIONS_SITES`.
+ * Resorts run on a handful of platforms, each with its own source; every
+ * source is read into the same `ResortConditions`. The parsers live beside
+ * this file, one per platform (`conditions-*.ts`):
+ *
+ * - **vail** — Vail Resorts sites inline their data as `FR.<name> = {...};`
+ *   in the snow report and terrain pages.
+ * - **powdr** — Powdr resorts' sites read a JSON API at `api.<resort>.com`.
+ * - **mtnpowder** — Alterra and other resorts' pages load a MountainNews feed
+ *   with a read-only token from a public config on `v4.mtnfeed.com`.
+ * - **aspen** — Aspen Snowmass's own per-mountain JSON feeds.
+ * - **telluride** — Telluride's server-rendered snow report page.
+ * - **loveland** — Loveland's server-rendered snow report and trail report pages.
+ *
+ * Adding a resort on a known platform is one entry in `CONDITIONS_SITES`.
  */
+
+export type ConditionsSource =
+  | {
+      kind: "vail";
+      /** Site root, no trailing slash. */
+      origin: string;
+      /** Page paths, where a resort's differ from Vail's usual ones. */
+      snowPath?: string;
+      terrainPath?: string;
+    }
+  | { kind: "powdr"; /** API root, e.g. "https://api.eldora.com". */ api: string }
+  | { kind: "mtnpowder"; /** The resort's config name on v4.mtnfeed.com, e.g. "winter-park". */ feed: string }
+  | { kind: "aspen"; /** Aspen Snowmass's name for the mountain in its feeds. */ mountain: string }
+  | { kind: "telluride" }
+  | { kind: "loveland" };
 
 export interface ConditionsSite {
   /** The resort's id in `public/resorts.json`. */
   resortId: string;
   name: string;
-  /** Site root, no trailing slash. */
-  origin: string;
+  /** IANA zone the resort writes its times in. */
+  timeZone: string;
+  source: ConditionsSource;
+  /** The resort's own pages, for people: its snow report, and lift and trail status when separate. */
+  snowReportUrl: string;
+  terrainUrl: string;
+}
+
+const DENVER = "America/Denver";
+const VAIL_SNOW = "/the-mountain/mountain-conditions/snow-and-weather-report.aspx";
+const VAIL_TERRAIN = "/the-mountain/mountain-conditions/terrain-and-lift-status.aspx";
+
+function vail(resortId: string, name: string, origin: string, snowPath = VAIL_SNOW, terrainPath = VAIL_TERRAIN): ConditionsSite {
+  return {
+    resortId,
+    name,
+    timeZone: DENVER,
+    source: { kind: "vail", origin, snowPath, terrainPath },
+    snowReportUrl: `${origin}${snowPath}`,
+    terrainUrl: `${origin}${terrainPath}`,
+  };
+}
+
+function powdr(resortId: string, name: string, domain: string, snowPath: string, terrainPath: string): ConditionsSite {
+  return {
+    resortId,
+    name,
+    timeZone: DENVER,
+    source: { kind: "powdr", api: `https://api.${domain}` },
+    snowReportUrl: `https://www.${domain}${snowPath}`,
+    terrainUrl: `https://www.${domain}${terrainPath}`,
+  };
+}
+
+function mtnpowder(resortId: string, name: string, feed: string, page: string): ConditionsSite {
+  return { resortId, name, timeZone: DENVER, source: { kind: "mtnpowder", feed }, snowReportUrl: page, terrainUrl: page };
+}
+
+function aspen(resortId: string, name: string, mountain: string, slug: string): ConditionsSite {
+  const page = `https://www.aspensnowmass.com/four-mountains/${slug}/snow-and-grooming-report`;
+  return { resortId, name, timeZone: DENVER, source: { kind: "aspen", mountain }, snowReportUrl: page, terrainUrl: page };
 }
 
 export const CONDITIONS_SITES: ConditionsSite[] = [
-  { resortId: "7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67", name: "Keystone", origin: "https://www.keystoneresort.com" },
+  vail("7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67", "Keystone", "https://www.keystoneresort.com"),
+  vail("e1eb4ed2f10fc217647fa66ff48d640814d0c4f7", "Breckenridge", "https://www.breckenridge.com"),
+  vail("88a22ba23468cf120025366ef40f004c9043546e", "Vail", "https://www.vail.com"),
+  vail("7017f6efbc9eec1b154159dc64b3c62edad86e57", "Beaver Creek", "https://www.beavercreek.com"),
+  vail(
+    "c7ba44969ddc615ea94968125fc96d9b584c388f",
+    "Crested Butte",
+    "https://www.skicb.com",
+    "/the-mountain/mountain-conditions/weather-report.aspx",
+    "/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+  ),
+  powdr(
+    "0bab3102857cf4c7243d3db844c283a24413fa28",
+    "Copper Mountain",
+    "coppercolorado.com",
+    "/the-mountain/conditions-weather/snow-report/",
+    "/the-mountain/trail-lift-info/winter-trail-report/",
+  ),
+  powdr(
+    "1f25a1eacb8cc9814282d91ae00fd9af7a533d0e",
+    "Eldora",
+    "eldora.com",
+    "/the-mountain/current-conditions/snow-report-weather/",
+    "/the-mountain/current-conditions/trail-lift-status/",
+  ),
+  mtnpowder(
+    "eac3283b22abc1d56081b11e2c4867209961f982",
+    "Winter Park",
+    "winter-park",
+    "https://www.winterparkresort.com/the-mountain/mountain-report",
+  ),
+  mtnpowder(
+    "1b452491f464540026e80e10ab6d7290b414c1f6",
+    "Steamboat",
+    "steamboat",
+    "https://www.steamboat.com/the-mountain/mountain-report",
+  ),
+  mtnpowder(
+    "1e281ff389476a82150ad7ef7be5f1ea48edd5e5",
+    "Arapahoe Basin",
+    "arapahoe-basin",
+    "https://www.arapahoebasin.com/snow-report/",
+  ),
+  aspen("2a2d5ad1138c3aac0abe644e073bee96589412d4", "Aspen Mountain", "AspenMountain", "aspen-mountain"),
+  aspen("ab35349ba4e03d734a486561e99d5be0b772449f", "Snowmass", "Snowmass", "snowmass"),
+  {
+    resortId: "c036edc54d4fe7d4c6f93de5b9f3dcaff34a5a64",
+    name: "Telluride",
+    timeZone: DENVER,
+    source: { kind: "telluride" },
+    snowReportUrl: "https://tellurideskiresort.com/snow-report/",
+    terrainUrl: "https://tellurideskiresort.com/snow-report/",
+  },
+  // Loveland Valley is Loveland's beginner area, listed apart in the resort
+  // list; one report covers both.
+  ...["1dd2321e1ddaeaba8ad3d040cd145bd2ad08c028", "e0538ef0f9aa7a9d8b5f5efbb289419018cb0ebc"].map(
+    (resortId): ConditionsSite => ({
+      resortId,
+      name: "Loveland",
+      timeZone: DENVER,
+      source: { kind: "loveland" },
+      snowReportUrl: "https://skiloveland.com/snow-report/",
+      terrainUrl: "https://skiloveland.com/trail-lift-report/",
+    }),
+  ),
 ];
 
 export function conditionsSite(resortId: string): ConditionsSite | null {
   return CONDITIONS_SITES.find((s) => s.resortId === resortId) ?? null;
 }
-
-export const snowReportUrl = (site: ConditionsSite) =>
-  `${site.origin}/the-mountain/mountain-conditions/snow-and-weather-report.aspx`;
-export const terrainUrl = (site: ConditionsSite) =>
-  `${site.origin}/the-mountain/mountain-conditions/terrain-and-lift-status.aspx`;
 
 export interface SnowReport {
   /** The resort's one-phrase summary: "Packed Powder", "Early Season"… */
@@ -37,12 +159,13 @@ export interface SnowReport {
   day1In: number | null;
   day2In: number | null;
   day7In: number | null;
+  /** Base depth; the low end where the resort reports a range. */
   baseIn: number | null;
+  /** The high end of a base range ("9 - 18"), else null. */
+  baseHighIn: number | null;
   seasonIn: number | null;
   /** When the resort last updated the report, epoch ms, if its stamp could be read. */
   updatedAt: number | null;
-  /** The stamp as the resort wrote it. */
-  updatedText: string | null;
 }
 
 export type LiftStatus = "open" | "hold" | "scheduled" | "closed";
@@ -54,13 +177,12 @@ export interface Lift {
   type: string | null;
   /** Its mountain or area. */
   area: string | null;
-  /** "09:00", local time. */
-  opens: string | null;
-  closes: string | null;
+  /** Today's hours as the resort gives them, resort-local: "9:00 AM–4:00 PM". */
+  hours: string | null;
   waitMinutes: number | null;
 }
 
-export type Difficulty = "green" | "blue" | "black" | "double-black" | "park" | "other";
+export type Difficulty = "green" | "blue" | "blue-black" | "black" | "double-black" | "park" | "other";
 
 export interface Trail {
   name: string;
@@ -71,10 +193,13 @@ export interface Trail {
 }
 
 export interface TerrainStatus {
-  /** When the resort's feed was generated, epoch ms. */
+  /** When the resort's status was generated, epoch ms. */
   asOf: number | null;
+  /** Empty where the resort only publishes counts (Aspen). */
   lifts: Lift[];
   trails: Trail[];
+  /** The resort's own open/total counts, where it publishes them; preferred over counting the lists. */
+  reported: { liftsOpen: number; lifts: number; trailsOpen: number; trails: number } | null;
 }
 
 export interface ResortConditions {
@@ -82,185 +207,18 @@ export interface ResortConditions {
   name: string;
   snowReportUrl: string;
   terrainUrl: string;
-  /** Null when that page couldn't be loaded or read this time; the other may still be here. */
+  /** Null when that half couldn't be loaded or read this time; the other may still be here. */
   snow: SnowReport | null;
   terrain: TerrainStatus | null;
   /** What went wrong with a missing half. */
   errors: string[];
 }
 
-/**
- * The value of every `FR.<name> = <json>` in a page, in order. Walks the
- * braces rather than matching to `;`, since the JSON holds semicolons.
- */
-export function inlineData(html: string, name: string): unknown[] {
-  const out: unknown[] = [];
-  const re = new RegExp(`FR\\.${name}\\s*=\\s*(?=[{[])`, "g");
-  for (let m = re.exec(html); m; m = re.exec(html)) {
-    const start = re.lastIndex;
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    let end = -1;
-    for (let i = start; i < html.length; i++) {
-      const c = html[i];
-      if (inString) {
-        if (escaped) escaped = false;
-        else if (c === "\\") escaped = true;
-        else if (c === '"') inString = false;
-      } else if (c === '"') inString = true;
-      else if (c === "{" || c === "[") depth++;
-      else if (c === "}" || c === "]") {
-        depth--;
-        if (depth === 0) {
-          end = i + 1;
-          break;
-        }
-      }
-    }
-    if (end < 0) break;
-    try {
-      out.push(JSON.parse(html.slice(start, end)));
-    } catch {
-      // A script that only looks like data; skip it.
-    }
-    re.lastIndex = end;
-  }
-  return out;
-}
-
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-
-/** "18" → 18; "", "--", missing → null. */
-function inches(v: unknown): number | null {
-  const raw = isObj(v) ? v.Inches : v;
-  const n = typeof raw === "number" ? raw : typeof raw === "string" ? Number.parseFloat(raw) : Number.NaN;
-  return Number.isFinite(n) ? n : null;
-}
-
-const US_ZONES: Record<string, number> = {
-  EST: -5, EDT: -4, CST: -6, CDT: -5, MST: -7, MDT: -6, PST: -8, PDT: -7, AKST: -9, AKDT: -8, HST: -10,
-};
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-
-/** "Updated December 01, 2026 at 5:58 AM MST" → epoch ms, or null. */
-export function parseUpdatedText(text: string): number | null {
-  const m = /([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\s+at\s+(\d{1,2}):(\d{2})\s*([AP]M)\s+([A-Z]{3,4})/i.exec(text);
-  if (!m) return null;
-  const month = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase());
-  const offset = US_ZONES[m[7].toUpperCase()];
-  if (month < 0 || offset === undefined) return null;
-  let hour = Number(m[4]) % 12;
-  if (m[6].toUpperCase() === "PM") hour += 12;
-  return Date.UTC(Number(m[3]), month, Number(m[2]), hour - offset, Number(m[5]));
-}
-
-/** The snow report page → its report. Throws when the page doesn't carry one. */
-export function parseSnowReport(html: string): SnowReport {
-  const data = inlineData(html, "snowReportData").find(isObj);
-  if (!data) throw new Error("no snow report data on the page");
-  const updatedText = str(data.LastUpdatedText);
-  return {
-    conditions: str(data.OverallSnowConditions),
-    overnightIn: inches(data.OvernightSnowfall),
-    day1In: inches(data.TwentyFourHourSnowfall),
-    day2In: inches(data.FortyEightHourSnowfall),
-    day7In: inches(data.SevenDaySnowfall),
-    baseIn: inches(data.BaseDepth),
-    seasonIn: inches(data.CurrentSeason),
-    updatedAt: updatedText ? parseUpdatedText(updatedText) : null,
-    updatedText,
-  };
-}
-
-// The page inlines the feed twice: once with enums as numbers, once as names.
-// Both are understood, so it doesn't matter which survives a redesign. The
-// numbers follow the order of the page's own `FR.LiftStatusFilters` and
-// `FR.RunFilters`.
-const LIFT_STATUS: Record<string, LiftStatus> = {
-  open: "open",
-  onhold: "hold",
-  hold: "hold",
-  scheduled: "scheduled",
-  closed: "closed",
-  "0": "closed",
-  "1": "open",
-  "2": "hold",
-  "3": "scheduled",
-};
-const DIFFICULTY: Record<string, Difficulty> = {
-  green: "green",
-  blue: "blue",
-  black: "black",
-  doubleblack: "double-black",
-  terrainpark: "park",
-  "1": "green",
-  "2": "blue",
-  "3": "black",
-  "4": "double-black",
-  "5": "park",
-};
-const key = (v: unknown) => String(v ?? "").replace(/[\s_-]/g, "").toLowerCase();
-
-/** "2026-12-01T08:37:15.9765632-07:00" or "/Date(1796139435976)/" → epoch ms. */
-function feedDate(v: unknown): number | null {
-  if (typeof v !== "string") return null;
-  const ms = /\/Date\((-?\d+)/.exec(v);
-  if (ms) return Number(ms[1]);
-  // Trim .NET's seven fractional digits to the three Date.parse is sure to take.
-  const t = Date.parse(v.replace(/(\.\d{3})\d+/, "$1"));
-  return Number.isFinite(t) ? t : null;
-}
-
-function parseLift(v: unknown): Lift | null {
-  if (!isObj(v)) return null;
-  const name = str(v.Name);
-  if (!name) return null;
-  const wait = v.WaitTimeInMinutes;
-  return {
-    name,
-    // An unknown status is shown as closed rather than guessed open.
-    status: LIFT_STATUS[key(v.Status)] ?? "closed",
-    type: str(v.Type),
-    area: str(v.Mountain),
-    opens: str(v.OpenTime),
-    closes: str(v.CloseTime),
-    waitMinutes: typeof wait === "number" && Number.isFinite(wait) ? wait : null,
-  };
-}
-
-/** The terrain page → every lift and trail. Throws when the page doesn't carry the feed. */
-export function parseTerrainStatus(html: string): TerrainStatus {
-  const feeds = inlineData(html, "TerrainStatusFeed").filter(
-    (f): f is Obj => isObj(f) && Array.isArray(f.GroomingAreas) && f.IsSuccessful !== false,
-  );
-  // Prefer the copy with named enums: it's the one the page itself draws from.
-  const feed = feeds.find((f) => typeof f.Date === "string" && !f.Date.startsWith("/Date")) ?? feeds[0];
-  if (!feed) throw new Error("no terrain status feed on the page");
-
-  const areas = (feed.GroomingAreas as unknown[]).filter(isObj);
-  const trails: Trail[] = [];
-  for (const area of areas) {
-    const areaName = str(area.Name) ?? "";
-    for (const t of Array.isArray(area.Trails) ? area.Trails : []) {
-      if (!isObj(t) || !str(t.Name)) continue;
-      trails.push({
-        name: str(t.Name)!,
-        area: areaName,
-        difficulty: DIFFICULTY[key(t.Difficulty)] ?? "other",
-        open: t.IsOpen === true,
-        groomed: t.IsGroomed === true,
-      });
-    }
-  }
-
-  // The feed lists lifts once at the top, and again under their areas.
-  const topLifts = Array.isArray(feed.Lifts) ? feed.Lifts : areas.flatMap((a) => (Array.isArray(a.Lifts) ? a.Lifts : []));
-  const lifts = topLifts.map(parseLift).filter((l): l is Lift => l !== null);
-
-  return { asOf: feedDate(feed.Date), lifts, trails };
+/** "18″", or "9–18″" for a range; "—" when there's no base. */
+export function baseText(snow: SnowReport): string {
+  if (snow.baseIn === null) return "—";
+  const lo = Math.round(snow.baseIn);
+  return snow.baseHighIn !== null && snow.baseHighIn !== snow.baseIn ? `${lo}–${Math.round(snow.baseHighIn)}″` : `${lo}″`;
 }
 
 export interface TerrainCounts {
@@ -272,11 +230,145 @@ export interface TerrainCounts {
 }
 
 export function terrainCounts(t: TerrainStatus): TerrainCounts {
+  const groomed = t.trails.filter((r) => r.open && r.groomed).length;
+  if (t.reported) return { ...t.reported, groomed };
   return {
     liftsOpen: t.lifts.filter((l) => l.status === "open").length,
     lifts: t.lifts.length,
     trailsOpen: t.trails.filter((r) => r.open).length,
     trails: t.trails.length,
-    groomed: t.trails.filter((r) => r.open && r.groomed).length,
+    groomed,
   };
+}
+
+// ---- Helpers the platform parsers share ----
+
+export type Obj = Record<string, unknown>;
+export const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+export const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+
+/** A trimmed, non-empty string; resorts' "--" placeholders count as empty. */
+export function str(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  return s && s !== "--" ? s : null;
+}
+
+/** 18, "18", "18\"" → 18; "", "--", missing → null. */
+export function num(v: unknown): number | null {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v !== "string") return null;
+  const n = Number.parseFloat(v.replace(/[^\d.-]/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
+/** "9 - 18" → [9, 18]; "18" → [18, null]. */
+export function range(v: unknown): [number | null, number | null] {
+  if (typeof v === "string") {
+    const m = /(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/.exec(v);
+    if (m) return [Number(m[1]), Number(m[2])];
+  }
+  return [num(v), null];
+}
+
+/** The UTC offset of `timeZone` at `ms`, in ms. */
+function zoneOffset(ms: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(ms);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second")) - (ms - (ms % 1000));
+}
+
+/** A wall-clock time in `timeZone` → epoch ms, daylight time and all. */
+export function zonedTime(
+  year: number,
+  monthIndex: number,
+  day: number,
+  hour: number,
+  minute: number,
+  timeZone: string,
+): number {
+  const wall = Date.UTC(year, monthIndex, day, hour, minute);
+  const first = wall - zoneOffset(wall, timeZone);
+  return wall - zoneOffset(first, timeZone);
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+export const monthIndex = (name: string) => MONTHS.indexOf(name.slice(0, 3).toLowerCase());
+
+/** "5:58", "PM" → 17, 58. */
+export function hour24(h: string, m: string, ampm: string): [number, number] {
+  let hour = Number(h) % 12;
+  if (ampm.toLowerCase().startsWith("p")) hour += 12;
+  return [hour, Number(m)];
+}
+
+/** "2026-12-01T09:14:22-0700", "2026-12-01T08:37:15.9765632-07:00" → epoch ms. */
+export function isoTime(v: unknown): number | null {
+  if (typeof v !== "string") return null;
+  const fixed = v.replace(/(\.\d{3})\d+/, "$1").replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
+  const t = Date.parse(fixed);
+  return Number.isFinite(t) ? t : null;
+}
+
+/** "9:00am", "9:00 AM", "09:00" → "9:00 AM"; anything else as given. */
+export function clockText(v: string): string {
+  const m = /^(\d{1,2}):(\d{2})\s*([ap])\.?m?\.?$/i.exec(v.trim());
+  if (m) return `${Number(m[1])}:${m[2]} ${m[3].toUpperCase()}M`;
+  const h24 = /^(\d{1,2}):(\d{2})$/.exec(v.trim());
+  if (h24) {
+    const h = Number(h24[1]);
+    return `${h % 12 || 12}:${h24[2]} ${h < 12 ? "AM" : "PM"}`;
+  }
+  return v.trim();
+}
+
+/** Open and close → "9:00 AM–4:00 PM", or null when either is missing or says closed. */
+export function hoursText(open: unknown, close: unknown): string | null {
+  const o = str(open);
+  const c = str(close);
+  if (!o || !c || /closed/i.test(o) || /closed/i.test(c)) return null;
+  return `${clockText(o)}–${clockText(c)}`;
+}
+
+/**
+ * A status word → a lift status. Ski-school-only counts as closed (not open
+ * to the public); anything unknown is shown closed rather than guessed open.
+ */
+export function liftStatus(v: unknown): LiftStatus {
+  const s = String(v ?? "").toLowerCase().replace(/[\s-]/g, "_");
+  if (s.includes("school")) return "closed";
+  if (s.includes("hold")) return "hold";
+  if (s.startsWith("open") || s.endsWith("_open")) return "open";
+  if (s.includes("schedul") || s.includes("expected") || s.includes("delayed")) return "scheduled";
+  return "closed";
+}
+
+/** The weekday name ("Tuesday") in `timeZone` at `ms`. */
+export function weekday(ms: number, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone, weekday: "long" }).format(ms);
+}
+
+/** Basic HTML entities and tags out of a scraped string. */
+export function htmlText(s: string): string {
+  return s
+    .replace(/<[^>]*>/g, "")
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n: string) => String.fromCodePoint(Number.parseInt(n, 16)))
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
 }

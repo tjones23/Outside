@@ -1,143 +1,142 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fixture } from "./__fixtures__/load";
 import {
+  baseText,
+  clockText,
+  CONDITIONS_SITES,
   conditionsSite,
-  inlineData,
-  parseSnowReport,
-  parseTerrainStatus,
-  parseUpdatedText,
-  snowReportUrl,
+  hoursText,
+  htmlText,
+  isoTime,
+  liftStatus,
+  num,
+  range,
   terrainCounts,
-  terrainUrl,
+  weekday,
+  zonedTime,
+  type SnowReport,
+  type TerrainStatus,
 } from "./resort-conditions";
 
-const KEYSTONE_ID = "7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67";
+const DENVER = "America/Denver";
 
-describe("conditionsSite", () => {
-  it("knows Keystone by its resort id, and its two pages", () => {
-    const site = conditionsSite(KEYSTONE_ID)!;
-    expect(site.name).toBe("Keystone");
-    expect(snowReportUrl(site)).toBe(
+describe("CONDITIONS_SITES", () => {
+  const resorts: { id: string; name: string }[] = JSON.parse(
+    readFileSync(new URL("../../public/resorts.json", import.meta.url), "utf8"),
+  ).resorts;
+
+  it("names only resorts the list has, once each", () => {
+    const ids = new Set(resorts.map((r) => r.id));
+    for (const site of CONDITIONS_SITES) expect(ids.has(site.resortId), site.name).toBe(true);
+    expect(new Set(CONDITIONS_SITES.map((s) => s.resortId)).size).toBe(CONDITIONS_SITES.length);
+  });
+
+  it("finds a site by resort id", () => {
+    const keystone = conditionsSite("7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67")!;
+    expect(keystone.name).toBe("Keystone");
+    expect(keystone.snowReportUrl).toBe(
       "https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
     );
-    expect(terrainUrl(site)).toBe(
-      "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
-    );
-  });
-
-  it("has nothing for other resorts", () => {
     expect(conditionsSite("nope")).toBeNull();
   });
-});
 
-describe("inlineData", () => {
-  it("reads each assignment, with semicolons and braces inside strings", () => {
-    const html = `<script>FR.x = {"a":"b; }","c":[1,{"d":"\\"}"}]}; FR.y = 3; FR.x = [{"e":1}];</script>`;
-    expect(inlineData(html, "x")).toEqual([{ a: "b; }", c: [1, { d: '"}' }] }, [{ e: 1 }]]);
-    expect(inlineData(html, "y")).toEqual([]);
-    expect(inlineData(html, "z")).toEqual([]);
-  });
-
-  it("skips one that isn't JSON and keeps going", () => {
-    expect(inlineData(`FR.x = {a: 1}; FR.x = {"a":2};`, "x")).toEqual([{ a: 2 }]);
+  it("uses Crested Butte's own page names", () => {
+    const cb = CONDITIONS_SITES.find((s) => s.name === "Crested Butte")!;
+    expect(cb.snowReportUrl).toBe("https://www.skicb.com/the-mountain/mountain-conditions/weather-report.aspx");
+    expect(cb.terrainUrl).toBe("https://www.skicb.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx");
   });
 });
 
-describe("parseUpdatedText", () => {
-  it("reads the resort's stamp in its own time zone", () => {
-    expect(parseUpdatedText("Updated December 01, 2026 at 5:58 AM MST")).toBe(Date.parse("2026-12-01T12:58:00Z"));
-    expect(parseUpdatedText("Updated March 9, 2026 at 12:05 PM MDT")).toBe(Date.parse("2026-03-09T18:05:00Z"));
-    expect(parseUpdatedText("Updated March 9, 2026 at 12:05 AM PST")).toBe(Date.parse("2026-03-09T08:05:00Z"));
-  });
-
-  it("gives up on what it can't read", () => {
-    expect(parseUpdatedText("Updated recently")).toBeNull();
-    expect(parseUpdatedText("Updated December 01, 2026 at 5:58 AM CET")).toBeNull();
+describe("zonedTime", () => {
+  it("reads a wall-clock time in the resort's zone, standard and daylight", () => {
+    expect(zonedTime(2026, 11, 1, 9, 17, DENVER)).toBe(Date.parse("2026-12-01T16:17:00Z"));
+    expect(zonedTime(2026, 6, 4, 9, 0, DENVER)).toBe(Date.parse("2026-07-04T15:00:00Z"));
   });
 });
 
-describe("parseSnowReport (Keystone)", () => {
-  it("reads the report", () => {
-    expect(parseSnowReport(fixture("keystone-snow-report.html"))).toEqual({
-      conditions: "Early Season",
-      overnightIn: 0,
-      day1In: 0,
-      day2In: 0,
-      day7In: 11,
-      baseIn: 18,
-      seasonIn: 30,
-      updatedAt: Date.parse("2026-12-01T12:58:00Z"),
-      updatedText: "Updated December 01, 2026 at 5:58 AM MST",
-    });
+describe("value helpers", () => {
+  it("reads numbers, and treats placeholders as missing", () => {
+    expect(num("18")).toBe(18);
+    expect(num('20"')).toBe(20);
+    expect(num(0)).toBe(0);
+    expect(num("--")).toBeNull();
+    expect(num("")).toBeNull();
+    expect(num(null)).toBeNull();
   });
 
-  it("leaves out what the resort left blank", () => {
-    const html = `FR.snowReportData = {"BaseDepth":{"Inches":"","Centimeters":""},"CurrentSeason":{"Inches":"--"}};`;
-    const report = parseSnowReport(html);
-    expect(report.baseIn).toBeNull();
-    expect(report.seasonIn).toBeNull();
-    expect(report.conditions).toBeNull();
-    expect(report.updatedAt).toBeNull();
+  it("reads a base range", () => {
+    expect(range("9 - 18")).toEqual([9, 18]);
+    expect(range("18")).toEqual([18, null]);
+    expect(range("--")).toEqual([null, null]);
   });
 
-  it("throws on a page without the report, rather than reporting no snow", () => {
-    expect(() => parseSnowReport("<html>The system cannot process your request.</html>")).toThrow(/no snow report/);
+  it("reads offsets with and without a colon, and .NET's long fractions", () => {
+    expect(isoTime("2026-12-01T09:14:22-0700")).toBe(Date.parse("2026-12-01T16:14:22Z"));
+    expect(isoTime("2026-12-01T08:37:15.9765632-07:00")).toBe(Date.parse("2026-12-01T15:37:15.976Z"));
+    expect(isoTime("soon")).toBeNull();
+  });
+
+  it("writes hours one way", () => {
+    expect(clockText("09:00")).toBe("9:00 AM");
+    expect(clockText("16:00")).toBe("4:00 PM");
+    expect(clockText("8:30 AM")).toBe("8:30 AM");
+    expect(clockText("9:00am")).toBe("9:00 AM");
+    expect(hoursText("09:15", "15:15")).toBe("9:15 AM–3:15 PM");
+    expect(hoursText("Closed", "Closed")).toBeNull();
+    expect(hoursText("--", "4:00 PM")).toBeNull();
+  });
+
+  it("reads lift statuses, keeping ski-school-only and unknowns closed", () => {
+    expect(liftStatus("open")).toBe("open");
+    expect(liftStatus("lower_open")).toBe("open");
+    expect(liftStatus("On-Hold")).toBe("hold");
+    expect(liftStatus("Scheduled")).toBe("scheduled");
+    expect(liftStatus("open_ski_ride_school_only")).toBe("closed");
+    expect(liftStatus("mystery")).toBe("closed");
+    expect(liftStatus(undefined)).toBe("closed");
+  });
+
+  it("knows the weekday at the resort", () => {
+    // 1 AM UTC Wednesday is still Tuesday evening in Colorado.
+    expect(weekday(Date.parse("2026-12-02T01:00:00Z"), DENVER)).toBe("Tuesday");
+  });
+
+  it("strips tags and entities", () => {
+    expect(htmlText("Free Gondola &#8211; Town to MV")).toBe("Free Gondola – Town to MV");
+    expect(htmlText("<b>Children&#8217;s</b>  Magic&nbsp;Carpet")).toBe("Children’s Magic Carpet");
   });
 });
 
-describe("parseTerrainStatus (Keystone)", () => {
-  const terrain = parseTerrainStatus(fixture("keystone-terrain.html"));
+describe("baseText", () => {
+  const snow = (baseIn: number | null, baseHighIn: number | null) => ({ baseIn, baseHighIn }) as SnowReport;
+  it("shows one depth, a range, or nothing", () => {
+    expect(baseText(snow(18, null))).toBe("18″");
+    expect(baseText(snow(9, 18))).toBe("9–18″");
+    expect(baseText(snow(18, 18))).toBe("18″");
+    expect(baseText(snow(null, null))).toBe("—");
+  });
+});
 
-  it("reads every lift once, with its hours", () => {
-    expect(terrain.lifts).toHaveLength(21);
-    expect(terrain.lifts[1]).toEqual({
-      name: "River Run Gondola",
-      status: "scheduled",
-      type: "gondola",
-      area: "Dercum Mountain",
-      opens: "09:00",
-      closes: "16:00",
-      waitMinutes: 0,
-    });
-    expect(terrain.lifts[0]).toMatchObject({ name: "Bergman Express", status: "closed", waitMinutes: null });
+describe("terrainCounts", () => {
+  const terrain: TerrainStatus = {
+    asOf: null,
+    lifts: [
+      { name: "A", status: "open", type: null, area: null, hours: null, waitMinutes: null },
+      { name: "B", status: "hold", type: null, area: null, hours: null, waitMinutes: null },
+    ],
+    trails: [
+      { name: "x", area: "", difficulty: "green", open: true, groomed: true },
+      { name: "y", area: "", difficulty: "blue", open: false, groomed: true },
+    ],
+    reported: null,
+  };
+
+  it("counts the lists", () => {
+    expect(terrainCounts(terrain)).toEqual({ liftsOpen: 1, lifts: 2, trailsOpen: 1, trails: 2, groomed: 1 });
   });
 
-  it("reads every trail under its area", () => {
-    expect(terrain.trails).toHaveLength(144);
-    expect(terrain.trails[0]).toEqual({ name: "Miners", area: "Bergman", difficulty: "green", open: false, groomed: false });
-    expect(terrain.trails.find((t) => t.name === "The Edge")).toMatchObject({ difficulty: "black", open: true, groomed: true });
-    expect(new Set(terrain.trails.map((t) => t.difficulty))).toEqual(
-      new Set(["green", "blue", "black", "double-black", "park"]),
-    );
-  });
-
-  it("takes the feed's own time", () => {
-    expect(terrain.asOf).toBe(Date.parse("2026-12-01T15:37:15.976Z"));
-  });
-
-  it("counts what's open", () => {
-    expect(terrainCounts(terrain)).toEqual({ liftsOpen: 0, lifts: 21, trailsOpen: 14, trails: 144, groomed: 14 });
-  });
-
-  it("reads the numeric copy of the feed the same way", () => {
-    const html = fixture("keystone-terrain.html");
-    const numericOnly = html.slice(0, html.lastIndexOf("FR.TerrainStatusFeed"));
-    const numeric = parseTerrainStatus(numericOnly);
-    expect(numeric.asOf).toBe(1796139435976);
-    expect(numeric.lifts.map((l) => l.status)).toEqual(terrain.lifts.map((l) => l.status));
-    expect(numeric.trails).toEqual(terrain.trails);
-  });
-
-  it("knows On-Hold and Open, and doesn't guess an unknown status open", () => {
-    const html = `FR.TerrainStatusFeed = {"Date":"2026-12-01T10:00:00-07:00","GroomingAreas":[],"Lifts":[
-      {"Name":"A","Status":"Open"},{"Name":"B","Status":"On-Hold"},{"Name":"C","Status":"Unknown"},{"Name":"D","Status":1}]};`;
-    expect(parseTerrainStatus(html).lifts.map((l) => l.status)).toEqual(["open", "hold", "closed", "open"]);
-  });
-
-  it("throws on a page without the feed, or one that says it failed", () => {
-    expect(() => parseTerrainStatus("<html></html>")).toThrow(/no terrain status/);
-    expect(() =>
-      parseTerrainStatus(`FR.TerrainStatusFeed = {"GroomingAreas":[],"Lifts":[],"IsSuccessful":false};`),
-    ).toThrow(/no terrain status/);
+  it("prefers the resort's own counts", () => {
+    const reported = { liftsOpen: 4, lifts: 20, trailsOpen: 9, trails: 98 };
+    expect(terrainCounts({ ...terrain, reported })).toEqual({ ...reported, groomed: 1 });
   });
 });

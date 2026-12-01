@@ -65,14 +65,24 @@ import {
   type RoadsData,
 } from "../roads";
 import { parseSpcCsv, reportsUrl } from "../reports";
+import { aspenGroomingUrl, aspenSnowUrl, parseAspenSnow, parseAspenTerrain } from "../conditions-aspen";
 import {
-  parseSnowReport,
-  parseTerrainStatus,
-  snowReportUrl,
-  terrainUrl,
-  type ConditionsSite,
-  type ResortConditions,
-} from "../resort-conditions";
+  mtnfeedConfigUrl,
+  mtnpowderFeedUrl,
+  parseMtnfeedConfig,
+  parseMtnpowderSnow,
+  parseMtnpowderTerrain,
+} from "../conditions-mtnpowder";
+import {
+  LOVELAND_SNOW_URL,
+  LOVELAND_TERRAIN_URL,
+  parseLovelandSnow,
+  parseLovelandTerrain,
+} from "../conditions-loveland";
+import { parsePowdrSnow, parsePowdrTerrain, powdrLiftsUrl, powdrSnowUrl, powdrTrailsUrl } from "../conditions-powdr";
+import { parseTellurideSnow, parseTellurideTerrain, TELLURIDE_URL } from "../conditions-telluride";
+import { parseSnowReport, parseTerrainStatus } from "../conditions-vail";
+import type { ConditionsSite, ResortConditions, SnowReport, TerrainStatus } from "../resort-conditions";
 import { buildBlend, type BandRequest } from "../snow-blend";
 import { buildPast } from "../snow-past";
 import { verify } from "../snow-verify";
@@ -710,30 +720,94 @@ export async function fetchSnotelStations(): Promise<SnotelStation[]> {
 }
 
 /**
- * A resort's snow report and lift and trail status, from its own two pages.
- * Each half stands alone — a resort that's mid-deploy on one page still
- * shows the other — but both failing is an error.
+ * A resort's snow report and lift and trail status, from whatever its own
+ * site reads (see `resort-conditions.ts`). Each half stands alone — a resort
+ * mid-deploy on one page still shows the other — but both failing is an
+ * error. Within one call each URL is fetched once, since several platforms
+ * serve both halves from the same response.
  */
-export async function fetchResortConditions(site: ConditionsSite): Promise<ResortConditions> {
-  const read = async <T>(url: string, parse: (html: string) => T): Promise<T> => {
-    const html = await (await get(url, "text/html")).text();
+export async function fetchResortConditions(site: ConditionsSite, now = Date.now()): Promise<ResortConditions> {
+  const responses = new Map<string, Promise<string>>();
+  const text = (url: string, accept: string) => {
+    let p = responses.get(url);
+    if (!p) {
+      p = get(url, accept).then((r) => r.text());
+      responses.set(url, p);
+    }
+    return p;
+  };
+  const html = (url: string) => text(url, "text/html");
+  const json = async (url: string): Promise<unknown> => {
+    const body = await text(url, "application/json");
     try {
-      return parse(html);
-    } catch (error) {
-      throw new UpstreamError(url, null, `${new URL(url).host}: ${(error as Error).message}`);
+      return JSON.parse(body);
+    } catch {
+      throw new UpstreamError(url, null, `${new URL(url).host}: answered with something other than JSON`);
     }
   };
-  const [snow, terrain] = await Promise.allSettled([
-    read(snowReportUrl(site), parseSnowReport),
-    read(terrainUrl(site), parseTerrainStatus),
-  ]);
+  // A parse failure names the host, like a fetch failure does.
+  const parsed = async <T>(host: string, run: () => Promise<T>): Promise<T> => {
+    try {
+      return await run();
+    } catch (error) {
+      if (error instanceof UpstreamError) throw error;
+      throw new UpstreamError(host, null, `${new URL(host).host}: ${(error as Error).message}`);
+    }
+  };
+
+  const src = site.source;
+  const tz = site.timeZone;
+  let snowP: Promise<SnowReport>;
+  let terrainP: Promise<TerrainStatus>;
+  switch (src.kind) {
+    case "vail":
+      snowP = parsed(site.snowReportUrl, async () => parseSnowReport(await html(site.snowReportUrl)));
+      terrainP = parsed(site.terrainUrl, async () => parseTerrainStatus(await html(site.terrainUrl)));
+      break;
+    case "powdr":
+      snowP = parsed(src.api, async () => parsePowdrSnow(await json(powdrSnowUrl(src.api))));
+      terrainP = parsed(src.api, async () => {
+        const [lifts, trails] = await Promise.all([json(powdrLiftsUrl(src.api)), json(powdrTrailsUrl(src.api))]);
+        return parsePowdrTerrain(lifts, trails);
+      });
+      break;
+    case "mtnpowder": {
+      const configUrl = mtnfeedConfigUrl(src.feed);
+      const feed = parsed(configUrl, async () => json(mtnpowderFeedUrl(parseMtnfeedConfig(await json(configUrl)))));
+      snowP = parsed("https://mtnpowder.com", async () => parseMtnpowderSnow(await feed));
+      terrainP = parsed("https://mtnpowder.com", async () => parseMtnpowderTerrain(await feed, now, tz));
+      break;
+    }
+    case "aspen": {
+      const snowUrl = aspenSnowUrl(src.mountain);
+      snowP = parsed(snowUrl, async () => parseAspenSnow(await json(snowUrl), tz));
+      terrainP = parsed(snowUrl, async () => {
+        const [snow, grooming] = await Promise.all([json(snowUrl), json(aspenGroomingUrl(src.mountain))]);
+        return parseAspenTerrain(snow, grooming, tz);
+      });
+      break;
+    }
+    case "telluride":
+      snowP = parsed(TELLURIDE_URL, async () => parseTellurideSnow(await html(TELLURIDE_URL), tz));
+      terrainP = parsed(TELLURIDE_URL, async () => parseTellurideTerrain(await html(TELLURIDE_URL), tz));
+      break;
+    case "loveland":
+      snowP = parsed(LOVELAND_SNOW_URL, async () => parseLovelandSnow(await html(LOVELAND_SNOW_URL), tz));
+      terrainP = parsed(LOVELAND_TERRAIN_URL, async () => {
+        const [terrain, snow] = await Promise.all([html(LOVELAND_TERRAIN_URL), html(LOVELAND_SNOW_URL)]);
+        return parseLovelandTerrain(terrain, snow, tz);
+      });
+      break;
+  }
+
+  const [snow, terrain] = await Promise.allSettled([snowP, terrainP]);
   if (snow.status === "rejected" && terrain.status === "rejected") throw snow.reason;
   const errors = [snow, terrain].flatMap((r) => (r.status === "rejected" ? [String((r.reason as Error).message)] : []));
   return {
     resortId: site.resortId,
     name: site.name,
-    snowReportUrl: snowReportUrl(site),
-    terrainUrl: terrainUrl(site),
+    snowReportUrl: site.snowReportUrl,
+    terrainUrl: site.terrainUrl,
     snow: snow.status === "fulfilled" ? snow.value : null,
     terrain: terrain.status === "fulfilled" ? terrain.value : null,
     errors,

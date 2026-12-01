@@ -1,0 +1,48 @@
+{
+ "lastUpdated": "09:06 AM Dec 01, 2026",
+ "status": "Open",
+ "todayInsider": null,
+ "todaySafety": null,
+ "snow24Hours": {
+  "centimeters": "0",
+  "inches": "0"
+ },
+ "snow48Hours": {
+  "centimeters": "0",
+  "inches": "0"
+ },
+ "snow72Hours": {
+  "centimeters": "3",
+  "inches": "1"
+ },
+ "snow7Days": {
+  "centimeters": "8",
+  "inches": "3"
+ },
+ "snowBase": {
+  "centimeters": "38",
+  "inches": "15"
+ },
+ "trails": {
+  "open": "6",
+  "total": "104",
+  "openCount": 6,
+  "totalCount": 104
+ },
+ "lifts": {
+  "open": "2",
+  "total": "6",
+  "openCount": 2,
+  "totalCount": 6
+ },
+ "acres": {
+  "open": "104",
+  "total": "828",
+  "openCount": 104,
+  "totalCount": 828
+ },
+ "percentBeginnerTerrainOpen": "0",
+ "percentIntermediateTerrainOpen": "15",
+ "percentAdvancedTerrainOpen": "0",
+ "percentExpertTerrainOpen": "0"
+}

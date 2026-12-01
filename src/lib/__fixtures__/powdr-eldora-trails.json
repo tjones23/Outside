@@ -1,0 +1,1185 @@
+[
+ {
+  "name": "Powderhorn Glades",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme"
+ },
+ {
+  "name": "Sidewinder",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Placer Glades",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme_terrain"
+ },
+ {
+  "name": "Lower Diamondback",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Lower Ambush",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Liftline",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme_terrain"
+ },
+ {
+  "name": "City Lights",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Ambush",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme"
+ },
+ {
+  "name": "Windmill",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "open",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Sunset",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Summer Road",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Psychopath",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Upper Around the Horn",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Powderhorn",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Mary's Way",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "La Belle Dame",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Klondike",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "open",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Jolly Jug Glades",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme"
+ },
+ {
+  "name": "Jolly Jug",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "International",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "open",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Hot Dog Alley",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Hornblower",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "open",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Dream & Scream",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Pipeline",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Early Morning Route",
+  "sector": {
+   "id": "8782ef37-ada1-49a5-9bcf-5abb4f083e86",
+   "name": "Uphill"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "uphill_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Backside Route",
+  "sector": {
+   "id": "8782ef37-ada1-49a5-9bcf-5abb4f083e86",
+   "name": "Uphill"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "uphill_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Frontside Route",
+  "sector": {
+   "id": "8782ef37-ada1-49a5-9bcf-5abb4f083e86",
+   "name": "Uphill"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "uphill_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Caribou Crossing",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Tenderfoot",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Reel It In",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Wolf Tongue",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "West Ridge",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme_terrain"
+ },
+ {
+  "name": "Wayback",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Salto Glades",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme_terrain"
+ },
+ {
+  "name": "Red Tail",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Crewcut",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Muleshoe",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Moose Glades",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme_terrain"
+ },
+ {
+  "name": "Lower Around the Horn",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Gully Glades",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme"
+ },
+ {
+  "name": "Corona Road",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Corona",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Cascade",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Brian's Glades",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "extreme"
+ },
+ {
+  "name": "Alpenhorn",
+  "sector": {
+   "id": "bc1c8bce-ef1f-45bd-bd2a-694498d66793",
+   "name": "Corona"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Upper Diamondback",
+  "sector": {
+   "id": "c7e9ddc3-a606-4d0c-8838-2fc01209b532",
+   "name": "Indian Peaks"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Ja Sure",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Twin Twisted Tree",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Stadium",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Snowcat",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Sawmill",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Roller Coaster",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Porcupine Park Loop",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Phoebe Snow Loop",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Peterson's Return",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Mill Iron",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Meadows Loop",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Jenny Creek Loop",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Woodcutter",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Gandy Dancer",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "For Pete's Sake",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Dixie",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Deadman's Gulch",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Cheaters Corner",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Buckeye Basin Loop",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Bogwaun",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Beaver's Revenge",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Antelope Creek",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Annie B",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Ryder's",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Corona Traverse",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Challenge",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Cannonball Run",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "most_difficult"
+ },
+ {
+  "name": "Bonanza",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "4 O'Clock",
+  "sector": {
+   "id": "3f6b9fd4-07b0-4e7d-ac22-68ede9438b73",
+   "name": "Challenge Mountain"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Upper Bunnyfair",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Uncle Bob's",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Trick Ditch",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Sunkid",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Sundance",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "17th Avenue",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Little Hawk",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Gabor's",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Fun Zone",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Fun Gully",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Foxtail",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Easyway",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "EZ Liftline",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Chute",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ },
+ {
+  "name": "Bunnyfair",
+  "sector": {
+   "id": "ab84198a-9f9f-4996-9a0b-21b4191bc68b",
+   "name": "Little Hawk"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "alpine_trail",
+  "include": true,
+  "groom_status": "not_groomed",
+  "difficulty": "easiest"
+ },
+ {
+  "name": "Zarlengo Loop",
+  "sector": {
+   "id": "e9f19e05-5ba2-4e7e-a620-3a84032fea3d",
+   "name": "Nordic"
+  },
+  "status": "closed",
+  "season": "winter",
+  "type": "cross_country_trail",
+  "include": false,
+  "groom_status": "not_groomed",
+  "difficulty": "more_difficult"
+ }
+]

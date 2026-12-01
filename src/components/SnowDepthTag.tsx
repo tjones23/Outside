@@ -1,16 +1,16 @@
 "use client";
 
 import { formatDateTime } from "@/lib/format";
-import { conditionsSite, type ResortConditions } from "@/lib/resort-conditions";
+import { baseText, conditionsSite, type ResortConditions } from "@/lib/resort-conditions";
 import { nearestStation, type SnotelDepth } from "@/lib/snotel";
 import { usePoll } from "./providers/usePoll";
 
 const MINUTE = 60 * 1000;
 
-function Tag({ inches, label, title }: { inches: number; label: string; title: string }) {
+function Tag({ value, label, title }: { value: string; label: string; title: string }) {
   return (
     <span className="shrink-0 text-right leading-tight" title={title}>
-      <span className="block text-sm font-semibold tabular-nums">{Math.round(inches)}″</span>
+      <span className="block text-sm font-semibold tabular-nums">{value}</span>
       <span className="block text-[11px] text-muted-dim">{label}</span>
     </span>
   );
@@ -45,7 +45,7 @@ export function SnowDepthTag({
   const snow = feed.data?.snow;
   if (site && snow && snow.baseIn !== null) {
     const when = snow.updatedAt !== null ? `, updated ${formatDateTime(new Date(snow.updatedAt).toISOString())}` : "";
-    return <Tag inches={snow.baseIn} label="base" title={`Base depth from ${site.name}'s snow report${when}`} />;
+    return <Tag value={baseText(snow)} label="base" title={`Base depth from ${site.name}'s snow report${when}`} />;
   }
   // Hold the spot while the resort's report loads, rather than flashing SNOTEL's number first.
   if (site && !feed.data && !feed.error) {
@@ -57,7 +57,7 @@ export function SnowDepthTag({
   const { station, miles } = near;
   return (
     <Tag
-      inches={station.depthIn}
+      value={`${Math.round(station.depthIn)}″`}
       label="depth"
       title={`Snow depth at ${station.name} SNOTEL, ${station.elevationFt.toLocaleString()} ft, ${miles.toFixed(1)} mi away`}
     />
