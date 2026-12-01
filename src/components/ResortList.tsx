@@ -13,10 +13,12 @@ import {
   type Resort,
   type ResortSort,
 } from "@/lib/resorts";
+import type { ResortRoads } from "@/lib/roads";
 import { SNOTEL_RADIUS_MILES, type SnotelDepth } from "@/lib/snotel";
 import type { LatLng } from "@/lib/types";
 import { stateName } from "@/lib/us-states";
 import { PassBadge } from "./PassBadge";
+import { RoadLine } from "./ResortRoads";
 import { SnowDepthTag } from "./SnowDepthTag";
 import type { LocationState } from "./providers/LocationProvider";
 import type { ResortData } from "./providers/useResortData";
@@ -35,6 +37,7 @@ export function ResortList({
   location,
   depths,
   depthsError,
+  roads,
   favorites,
   onOpen,
   onToggleFavorite,
@@ -44,6 +47,8 @@ export function ResortList({
   location: LocationState;
   depths: SnotelDepth[];
   depthsError: string | null;
+  /** Colorado resorts' drives by resort id; empty without COtrip. */
+  roads: Record<string, ResortRoads>;
   /** Saved place id by resort id. */
   favorites: Map<string, string>;
   onOpen: (resortId: string) => void;
@@ -183,6 +188,7 @@ export function ResortList({
                     resort={resort}
                     miles={miles}
                     depths={depths}
+                    roads={roads[resort.id]}
                     reordering={reordering}
                     onOpen={() => onOpen(resort.id)}
                   />
@@ -245,12 +251,14 @@ function ResortRowBody({
   resort,
   miles,
   depths,
+  roads,
   reordering,
   onOpen,
 }: {
   resort: Resort;
   miles: number | null;
   depths: SnotelDepth[];
+  roads: ResortRoads | undefined;
   reordering: boolean;
   onOpen: () => void;
 }) {
@@ -269,6 +277,7 @@ function ResortRowBody({
             .filter(Boolean)
             .join(" · ") || " "}
         </span>
+        <RoadLine roads={roads} />
       </span>
       <SnowDepthTag depths={depths} lat={resort.lat} lon={resort.lon} elevationFt={midFt(resort)} />
     </>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { useHydrated, usePlacesView, useSavedLocations, type PlacesView } from "@/lib/client-store";
 import { relinkFavorites, type Resort } from "@/lib/resorts";
+import type { ResortRoads, RoadsData } from "@/lib/roads";
 import type { SnotelDepth } from "@/lib/snotel";
 import type { LatLng, SnowDepths } from "@/lib/types";
 import { AddLocationForm } from "./AddLocationForm";
@@ -19,6 +20,7 @@ import { Button } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
 const EMPTY_DEPTHS: SnotelDepth[] = [];
+const NO_ROADS: Record<string, ResortRoads> = {};
 
 type Open = { kind: "saved"; id: string } | { kind: "here" } | { kind: "resort"; id: string };
 
@@ -56,6 +58,12 @@ export function Places() {
     refreshToken: 0,
   });
   const depths = depthsFeed.data?.stations ?? EMPTY_DEPTHS;
+  // Colorado resorts' drives, from COtrip — only while resorts are on screen.
+  const roadsFeed = usePoll<RoadsData>(hydrated && needResorts ? "/api/roads" : null, 5 * MINUTE, {
+    whenHidden: false,
+    refreshToken: 0,
+  });
+  const roads = roadsFeed.data?.enabled ? roadsFeed.data.resorts : NO_ROADS;
 
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Open | null>(null);
@@ -149,6 +157,7 @@ export function Places() {
             reports={reports}
             resortsById={resortsById}
             depths={depths}
+            roads={roads}
             onOpen={(target) => setOpen(target === "here" ? { kind: "here" } : { kind: "saved", id: target })}
             onMove={move}
           />
@@ -162,6 +171,7 @@ export function Places() {
             location={location}
             depths={depths}
             depthsError={depthsFeed.error}
+            roads={roads}
             favorites={favoriteOf}
             onOpen={(id) => setOpen({ kind: "resort", id })}
             onToggleFavorite={toggleFavorite}
@@ -177,6 +187,7 @@ export function Places() {
           resort={sheet.resort}
           alerts={allAlerts}
           reports={reports}
+          roads={roadsFeed}
           actions={sheet.actions}
           onClose={close}
         />

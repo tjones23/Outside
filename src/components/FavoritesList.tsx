@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { savedLocationStatus, type LocationStatus } from "@/lib/nearby";
 import { midFt, type Resort } from "@/lib/resorts";
+import type { ResortRoads } from "@/lib/roads";
 import type { SnotelDepth } from "@/lib/snotel";
 import type { LatLng, SavedLocation, StormAlert, StormReport } from "@/lib/types";
 import { PassBadge } from "./PassBadge";
+import { RoadLine } from "./ResortRoads";
 import { SnowDepthTag } from "./SnowDepthTag";
 import type { LocationState } from "./providers/LocationProvider";
 import { Button, EmptyState } from "./ui/controls";
@@ -35,6 +37,7 @@ export function FavoritesList({
   reports,
   resortsById,
   depths,
+  roads,
   onOpen,
   onMove,
 }: {
@@ -45,6 +48,8 @@ export function FavoritesList({
   reports: StormReport[];
   resortsById: Map<string, Resort>;
   depths: SnotelDepth[];
+  /** Colorado resorts' drives by resort id; empty without COtrip. */
+  roads: Record<string, ResortRoads>;
   /** A saved place's id, or "here". */
   onOpen: (target: string) => void;
   onMove: (id: string, delta: -1 | 1) => void;
@@ -106,6 +111,7 @@ export function FavoritesList({
                   {resort && <PassBadge pass={resort.pass} />}
                 </span>
                 <StatusLine status={status} />
+                <RoadLine roads={resort ? roads[resort.id] : undefined} />
               </span>
               <SnowDepthTag depths={depths} lat={loc.lat} lon={loc.lon} elevationFt={resort ? midFt(resort) : null} />
             </>

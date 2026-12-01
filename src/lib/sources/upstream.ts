@@ -51,6 +51,19 @@ import {
   type PointInfo,
 } from "../point-forecast";
 import { createRateLimiterState, recordHit } from "../rate-limit";
+import {
+  buildRoads,
+  COTRIP_BASE,
+  cotripUrl,
+  nextOffset,
+  parseDestinations,
+  parseRoadIncidents,
+  parsePlannedEvents,
+  parseRoadConditions,
+  type CotripFeed,
+  type RoadFeeds,
+  type RoadsData,
+} from "../roads";
 import { parseSpcCsv, reportsUrl } from "../reports";
 import { buildBlend, type BandRequest } from "../snow-blend";
 import { buildPast } from "../snow-past";
@@ -791,4 +804,73 @@ export function fetchGeocode(query: string): Promise<GeocodeResult[]> {
   const result = geocodeChain.then(run, run);
   geocodeChain = result.catch(() => undefined);
   return result;
+}
+
+/**
+ * CDOT's COtrip key (`COTRIP_API_KEY`), or null. The road feeds are the one
+ * upstream that needs a key, so they're optional: without one, `/api/roads`
+ * says so and the resort pages leave the section out. Read on the server
+ * only — the key rides in the query string and must never reach a browser.
+ */
+export function cotripKey(): string | null {
+  return process.env.COTRIP_API_KEY?.trim() || null;
+}
+
+const COTRIP_TIMEOUT_MS = 30_000;
+/** COtrip pages at 100 records; the biggest feed is a few pages. This only stops a runaway. */
+const COTRIP_MAX_PAGES = 20;
+
+/** Every page of one COtrip feed, as one FeatureCollection. */
+export async function fetchCotripFeed(feed: CotripFeed, apiKey: string): Promise<{ type: "FeatureCollection"; features: unknown[] }> {
+  const features: unknown[] = [];
+  let offset: string | null = null;
+  for (let page = 0; page < COTRIP_MAX_PAGES; page++) {
+    let response: Response;
+    try {
+      response = await get(cotripUrl(feed, apiKey, offset), "application/json", COTRIP_TIMEOUT_MS);
+    } catch (error) {
+      // Keep the key out of anything that might be logged.
+      if (error instanceof UpstreamError) throw new UpstreamError(`${COTRIP_BASE}/${feed}`, error.status, error.message);
+      throw error;
+    }
+    const list = ((await response.json()) as { features?: unknown })?.features;
+    if (!Array.isArray(list)) {
+      throw new UpstreamError(`${COTRIP_BASE}/${feed}`, response.status, `COtrip ${feed}: not a feature collection`);
+    }
+    features.push(...list);
+    const next = nextOffset(response.headers.get("next-offset"));
+    if (!next || next === offset || list.length === 0) break;
+    offset = next;
+  }
+  return { type: "FeatureCollection", features };
+}
+
+function settledValue<T>(result: PromiseSettledResult<T>): T | null {
+  return result.status === "fulfilled" ? result.value : null;
+}
+
+/**
+ * Road conditions, incidents, planned events and travel times, matched to
+ * each Colorado resort's drive. A feed that fails is left out and named in
+ * `missing`; only all four failing is an error.
+ */
+export async function fetchRoads(apiKey: string, now: number): Promise<RoadsData> {
+  const [conditions, incidents, planned, destinations] = await Promise.allSettled([
+    fetchCotripFeed("roadConditions", apiKey).then(parseRoadConditions),
+    fetchCotripFeed("incidents", apiKey).then(parseRoadIncidents),
+    fetchCotripFeed("plannedEvents", apiKey).then((json) => parsePlannedEvents(json, now)),
+    fetchCotripFeed("destinations", apiKey).then(parseDestinations),
+  ]);
+  const settled = [conditions, incidents, planned, destinations];
+  if (settled.every((r) => r.status === "rejected")) throw (conditions as PromiseRejectedResult).reason;
+  for (const r of settled) {
+    if (r.status === "rejected") console.error(`[outside] COtrip feed failed: ${(r.reason as Error).message}`);
+  }
+  const feeds: RoadFeeds = {
+    segments: settledValue(conditions),
+    incidents: settledValue(incidents),
+    planned: settledValue(planned),
+    travel: settledValue(destinations),
+  };
+  return buildRoads(feeds);
 }
