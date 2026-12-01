@@ -2,6 +2,7 @@
 
 import { formatDateTime, formatSnow } from "@/lib/format";
 import {
+  baseText,
   terrainCounts,
   type Difficulty,
   type Lift,
@@ -17,31 +18,28 @@ const MINUTE = 60 * 1000;
 const SYMBOL: Record<Difficulty, { glyph: string; color?: string; label: string }> = {
   green: { glyph: "●", color: "#2f9e44", label: "Green" },
   blue: { glyph: "■", color: "#1c7ed6", label: "Blue" },
+  "blue-black": { glyph: "■◆", label: "Blue-black" },
   black: { glyph: "◆", label: "Black" },
   "double-black": { glyph: "◆◆", label: "Double black" },
   park: { glyph: "▲", color: "#f08c00", label: "Terrain park" },
   other: { glyph: "○", label: "Other" },
 };
 
-/** "16:00" → "4:00 PM", in the viewer's style. */
-function clock(hhmm: string | null): string | null {
-  const m = hhmm && /^(\d{1,2}):(\d{2})$/.exec(hhmm);
-  if (!m) return hhmm;
-  return new Date(2000, 0, 1, Number(m[1]), Number(m[2])).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-}
+const when = (ms: number) => formatDateTime(new Date(ms).toISOString());
 
 function liftState(lift: Lift): { text: string; className: string } {
-  const hours = lift.opens && lift.closes ? `${clock(lift.opens)}–${clock(lift.closes)}` : null;
   switch (lift.status) {
-    case "open":
+    case "open": {
+      const until = lift.hours?.split("–")[1];
       return {
-        text: lift.waitMinutes ? `Open · ${lift.waitMinutes} min wait` : hours ? `Open · until ${clock(lift.closes)}` : "Open",
+        text: lift.waitMinutes ? `Open · ${lift.waitMinutes} min wait` : until ? `Open · until ${until}` : "Open",
         className: "font-medium text-text",
       };
+    }
     case "hold":
       return { text: "On hold", className: "font-medium text-watch" };
     case "scheduled":
-      return { text: hours ? `Scheduled ${hours}` : "Scheduled", className: "text-muted" };
+      return { text: lift.hours ? `Scheduled ${lift.hours}` : "Scheduled", className: "text-muted" };
     default:
       return { text: "Closed", className: "text-muted-dim" };
   }
@@ -69,9 +67,11 @@ function TrailRow({ trail }: { trail: Trail }) {
   );
 }
 
+const link = "underline underline-offset-2";
+
 /**
  * The resort's own word on its snow and terrain: base depth and new snow from
- * its snow report, and every lift and open trail from its terrain page.
+ * its snow report, and its lifts and open trails.
  */
 export function ResortConditions({ resortId }: { resortId: string }) {
   const feed = usePoll<Conditions>(`/api/resort-conditions?id=${encodeURIComponent(resortId)}`, 10 * MINUTE, {
@@ -90,6 +90,18 @@ export function ResortConditions({ resortId }: { resortId: string }) {
   const counts = terrain ? terrainCounts(terrain) : null;
   const openTrails = terrain?.trails.filter((t) => t.open) ?? [];
   const areas = [...new Set(openTrails.map((t) => t.area))];
+  // Not every resort reports every figure; leave out the ones it doesn't.
+  const figures = snow
+    ? (
+        [
+          ["24 hours", snow.day1In],
+          ["48 hours", snow.day2In],
+          ["Overnight", snow.overnightIn],
+          ["7 days", snow.day7In],
+          ["Season", snow.seasonIn],
+        ] as const
+      ).filter(([, v]) => v !== null)
+    : [];
 
   return (
     <div className="mb-5 text-sm">
@@ -97,17 +109,15 @@ export function ResortConditions({ resortId }: { resortId: string }) {
       {snow ? (
         <>
           <div className="grid grid-cols-3 gap-2">
-            <Stat label="Base" value={formatSnow(snow.baseIn)} strong />
-            <Stat label="24 hours" value={formatSnow(snow.day1In)} />
-            <Stat label="48 hours" value={formatSnow(snow.day2In)} />
-            <Stat label="Overnight" value={formatSnow(snow.overnightIn)} />
-            <Stat label="7 days" value={formatSnow(snow.day7In)} />
-            <Stat label="Season" value={formatSnow(snow.seasonIn)} />
+            <Stat label="Base" value={baseText(snow)} strong />
+            {figures.map(([label, v]) => (
+              <Stat key={label} label={label} value={formatSnow(v)} />
+            ))}
           </div>
           <p className="mt-1.5 text-xs text-muted-dim">
             {snow.conditions && <span className="text-muted">{snow.conditions}</span>}
-            {snow.conditions && " · "}
-            {snow.updatedAt !== null ? `Updated ${formatDateTime(new Date(snow.updatedAt).toISOString())}` : (snow.updatedText ?? "")}
+            {snow.conditions && snow.updatedAt !== null && " · "}
+            {snow.updatedAt !== null && `Updated ${when(snow.updatedAt)}`}
           </p>
         </>
       ) : (
@@ -122,48 +132,51 @@ export function ResortConditions({ resortId }: { resortId: string }) {
             <Stat label="Trails open" value={`${counts.trailsOpen} / ${counts.trails}`} />
           </div>
 
-          <details className="mt-2">
-            <summary className="cursor-pointer py-1 text-xs text-muted hover:text-text">Every lift</summary>
-            <ul className="divide-y divide-line-soft border-y border-line-soft">
-              {terrain.lifts.map((lift) => {
-                const state = liftState(lift);
-                return (
-                  <li key={`${lift.area}:${lift.name}`} className="flex items-baseline gap-2 py-1.5">
-                    <span className="min-w-0 flex-1 leading-tight">
-                      <span className="block truncate">{lift.name}</span>
-                      {lift.area && <span className="block text-xs text-muted-dim">{lift.area}</span>}
-                    </span>
-                    <span className={`shrink-0 text-right text-xs ${state.className}`}>{state.text}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </details>
-
-          <details className="mt-1">
-            <summary className="cursor-pointer py-1 text-xs text-muted hover:text-text">
-              Open trails{openTrails.length > 0 ? ` (${openTrails.length})` : ""}
-            </summary>
-            {openTrails.length === 0 ? (
-              <p className="py-1 text-muted">None open right now.</p>
-            ) : (
-              areas.map((area) => (
-                <div key={area} className="mt-1">
-                  <p className="text-xs font-medium text-muted">{area}</p>
-                  <ul>
-                    {openTrails
-                      .filter((t) => t.area === area)
-                      .map((t) => (
-                        <TrailRow key={t.name} trail={t} />
-                      ))}
-                  </ul>
-                </div>
-              ))
-            )}
-          </details>
-          {terrain.asOf !== null && (
-            <p className="mt-1.5 text-xs text-muted-dim">Lift status as of {formatDateTime(new Date(terrain.asOf).toISOString())}</p>
+          {/* Some resorts (Aspen) publish only how many lifts are open, not which. */}
+          {terrain.lifts.length > 0 && (
+            <details className="mt-2">
+              <summary className="cursor-pointer py-1 text-xs text-muted hover:text-text">Every lift</summary>
+              <ul className="divide-y divide-line-soft border-y border-line-soft">
+                {terrain.lifts.map((lift, i) => {
+                  const state = liftState(lift);
+                  return (
+                    <li key={`${i}:${lift.name}`} className="flex items-baseline gap-2 py-1.5">
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block truncate">{lift.name}</span>
+                        {lift.area && <span className="block text-xs text-muted-dim">{lift.area}</span>}
+                      </span>
+                      <span className={`shrink-0 text-right text-xs ${state.className}`}>{state.text}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
           )}
+
+          {terrain.trails.length > 0 && (
+            <details className="mt-1">
+              {/* No count here: a resort's headline count can group runs its list splits
+                  (Aspen's upper and lower sections), and two numbers that disagree help no one. */}
+              <summary className="cursor-pointer py-1 text-xs text-muted hover:text-text">Open trails</summary>
+              {openTrails.length === 0 ? (
+                <p className="py-1 text-muted">None open right now.</p>
+              ) : (
+                areas.map((area) => (
+                  <div key={area} className="mt-1">
+                    {area && <p className="text-xs font-medium text-muted">{area}</p>}
+                    <ul>
+                      {openTrails
+                        .filter((t) => t.area === area)
+                        .map((t, i) => (
+                          <TrailRow key={`${i}:${t.name}`} trail={t} />
+                        ))}
+                    </ul>
+                  </div>
+                ))
+              )}
+            </details>
+          )}
+          {terrain.asOf !== null && <p className="mt-1.5 text-xs text-muted-dim">Lift status updated {when(terrain.asOf)}</p>}
         </>
       ) : (
         <p className="text-muted">Lift and trail status didn&rsquo;t load this time.</p>
@@ -171,13 +184,21 @@ export function ResortConditions({ resortId }: { resortId: string }) {
 
       <p className="mt-2 text-xs text-muted-dim">
         From {c.name}&rsquo;s{" "}
-        <a href={c.snowReportUrl} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
-          snow report
-        </a>{" "}
-        and{" "}
-        <a href={c.terrainUrl} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
-          terrain status
-        </a>
+        {c.terrainUrl === c.snowReportUrl ? (
+          <a href={c.snowReportUrl} target="_blank" rel="noreferrer noopener" className={link}>
+            mountain report
+          </a>
+        ) : (
+          <>
+            <a href={c.snowReportUrl} target="_blank" rel="noreferrer noopener" className={link}>
+              snow report
+            </a>{" "}
+            and{" "}
+            <a href={c.terrainUrl} target="_blank" rel="noreferrer noopener" className={link}>
+              terrain status
+            </a>
+          </>
+        )}
         .
       </p>
     </div>

@@ -1,0 +1,2771 @@
+{
+ "Resorts": [
+  {
+   "Name": "Steamboat",
+   "LastUpdate": "2026-12-01T09:14:22-0700",
+   "SnowReport": {
+    "LastUpdate": "2026-12-01T05:28:10-0700",
+    "BaseConditions": "Packed Powder / Machine Made",
+    "SnowBaseRangeIn": "9 - 18",
+    "SeasonTotalIn": "11",
+    "TotalOpenLifts": 6,
+    "TotalLifts": 23,
+    "TotalOpenTrails": 4,
+    "TotalTrails": 184,
+    "MidMountainArea": {
+     "Name": "Mid-Mountain",
+     "SinceLiftsClosedIn": "0",
+     "BaseIn": "9",
+     "BaseCm": "23",
+     "Last24HoursIn": "1",
+     "Last48HoursIn": "1",
+     "Last72HoursIn": "6",
+     "Last7DaysIn": "11",
+     "SinceLiftsClosedCm": "0",
+     "Last24HoursCm": "1",
+     "Last48HoursCm": "1",
+     "Last72HoursCm": "14",
+     "Last7DaysCm": "27"
+    },
+    "AllMountain": {
+     "Last24HoursIn": "1",
+     "Last48HoursIn": "1",
+     "Last72HoursIn": "6",
+     "Last7DaysIn": "13",
+     "Last24HoursCm": "1",
+     "Last48HoursCm": "1",
+     "Last72HoursCm": "15",
+     "Last7DaysCm": "33",
+     "SinceLiftsClosedIn": "1",
+     "SinceLiftsClosedCm": "1"
+    }
+   },
+   "MountainAreas": [
+    {
+     "Name": "Steamboat",
+     "Lifts": [
+      {
+       "Name": "Steamboat Gondola",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Gondola",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Monday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Tuesday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Wednesday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Thursday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Friday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Saturday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Wild Blue Gondola Lower",
+       "MountainAreaName": "Steamboat",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "LiftType": "Gondola",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Monday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Tuesday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Wednesday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Thursday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Friday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Saturday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Wild Blue Gondola Upper",
+       "MountainAreaName": "Steamboat",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "LiftType": "Gondola",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Monday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Tuesday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Wednesday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Thursday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Friday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        },
+        "Saturday": {
+         "Open": "8:30 AM",
+         "Close": "3:00 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Bar-UE",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Double",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Monday": {
+         "Open": "Closed",
+         "Close": "Closed"
+        },
+        "Tuesday": {
+         "Open": "Closed",
+         "Close": "Closed"
+        },
+        "Wednesday": {
+         "Open": "Closed",
+         "Close": "Closed"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Bashor",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Double",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Burgess Creek",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Triple Chair",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Monday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Tuesday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Wednesday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Thursday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Friday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Saturday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Christie Peak Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "High-Speed 6 Chair",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:30 AM",
+         "Close": "4:00 PM"
+        },
+        "Monday": {
+         "Open": "8:30 AM",
+         "Close": "4:00 PM"
+        },
+        "Tuesday": {
+         "Open": "8:30 AM",
+         "Close": "4:00 PM"
+        },
+        "Wednesday": {
+         "Open": "8:30 AM",
+         "Close": "4:00 PM"
+        },
+        "Thursday": {
+         "Open": "8:30 AM",
+         "Close": "4:00 PM"
+        },
+        "Friday": {
+         "Open": "8:30 AM",
+         "Close": "4:00 PM"
+        },
+        "Saturday": {
+         "Open": "8:30 AM",
+         "Close": "4:00 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Elkhead Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "High-Speed Quad",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Four Points",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Triple Chair",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Monday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Tuesday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Wednesday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Thursday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Friday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Saturday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Greenhorn Ranch Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "High-Speed Quad",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:45 AM",
+         "Close": "3:45 PM"
+        },
+        "Monday": {
+         "Open": "8:45 AM",
+         "Close": "3:45 PM"
+        },
+        "Tuesday": {
+         "Open": "8:45 AM",
+         "Close": "3:45 PM"
+        },
+        "Wednesday": {
+         "Open": "8:45 AM",
+         "Close": "3:45 PM"
+        },
+        "Thursday": {
+         "Open": "8:45 AM",
+         "Close": "3:45 PM"
+        },
+        "Friday": {
+         "Open": "8:45 AM",
+         "Close": "3:45 PM"
+        },
+        "Saturday": {
+         "Open": "8:45 AM",
+         "Close": "3:45 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Mahogany Ridge Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "High-Speed Quad",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Morningside",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Triple Chair",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:00 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Pony Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "High-Speed Quad",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Monday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Tuesday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Wednesday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Thursday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Friday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Saturday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "South Peak",
+       "MountainAreaName": "Steamboat",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "LiftType": "Triple Chair",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Storm Peak Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "High-Speed Quad",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Monday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Tuesday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Wednesday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Thursday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Friday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        },
+        "Saturday": {
+         "Open": "8:45 AM",
+         "Close": "3:15 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Sundown Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "High-Speed Quad",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Sunshine Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "LiftType": "High-Speed Quad",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:15 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Thunderhead Express",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "High-Speed Quad",
+       "Hours": {
+        "Sunday": {
+         "Open": "8:35 AM",
+         "Close": "4:00 PM"
+        },
+        "Monday": {
+         "Open": "8:35 AM",
+         "Close": "4:00 PM"
+        },
+        "Tuesday": {
+         "Open": "8:35 AM",
+         "Close": "4:00 PM"
+        },
+        "Wednesday": {
+         "Open": "8:35 AM",
+         "Close": "4:00 PM"
+        },
+        "Thursday": {
+         "Open": "8:35 AM",
+         "Close": "4:00 PM"
+        },
+        "Friday": {
+         "Open": "8:35 AM",
+         "Close": "4:00 PM"
+        },
+        "Saturday": {
+         "Open": "8:35 AM",
+         "Close": "4:00 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Bonanza",
+       "MountainAreaName": "Steamboat",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "LiftType": "Magic Carpet",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Buckaroo Carpet",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Magic Carpet",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Easy Rider",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Magic Carpet",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Two Whoops 1",
+       "MountainAreaName": "Steamboat",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "LiftType": "Magic Carpet",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Two Whoops 2",
+       "MountainAreaName": "Steamboat",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "LiftType": "Magic Carpet",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:45 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        }
+       },
+       "WaitTime": "--"
+      },
+      {
+       "Name": "Wrangler",
+       "MountainAreaName": "Steamboat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "LiftType": "Magic Carpet",
+       "Hours": {
+        "Sunday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Monday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Tuesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Wednesday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Thursday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Friday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        },
+        "Saturday": {
+         "Open": "9:00 AM",
+         "Close": "3:30 PM"
+        }
+       },
+       "WaitTime": "--"
+      }
+     ],
+     "Trails": [
+      {
+       "Name": "Alarm Clock",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Ambush",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Arc",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Baby Powder",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Bail Out",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Barrows' Bend",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Bashor",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "BC Lift Line",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "BC Ski Way",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Bear Claw",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Between",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Betwixt",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Big Foot",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Big Meadow",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Bird's Beak",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Biscuits",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Black Powder",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Blizzard",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Boulder Field",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Boulevard",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Broadway",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Buckshot",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Buddy's Run Lower",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Buddy's Run Upper",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Bugs' Run",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Cabin Fever",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Calf Roper",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Chaps",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Cheesy Grits",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Christmas Tree Bowl",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Chuckwagon",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Chute 1",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Chute 2",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Chute 3",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Closets",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Concentration",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Corridor",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Cowboy Coffee",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Crowtrack",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Cub",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Cyclone",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Dawn",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Daybreak",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Diamond Hitch",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Distraction",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Drop Out",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Dusk",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Eagles Nest",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "East Face",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Eclipse",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Edge of the World",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Ego",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Endless Gully",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Fairway",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Fawn",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Fetcher Glade",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "First Chance",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Flatout",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Flintlock",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Flying Z",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Flying Z Gulch",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Fools Gold",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Four Points Lift Line",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Frying Pan",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Giggle Gulch",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Granola Bowl",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Gravy",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Half Hitch",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Headwall",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Heavenly Daze",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Highline",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "High Noon",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Hot Cakes",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Huevos",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Huffman's",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Hurricane",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Jess' Cut-Off",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Jump Start",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Kit",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Kuus' Cruise",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Lariat",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Last Chance",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Legends Trees",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Lightning",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Lights Out",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Longhorn",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Lower Concentration ",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Lower High Noon",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Lower Valley View",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Mahogany Ridge Lift Line",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Meadow Lane",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Middle Rib",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Moonlight",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Morningside Liftline",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Mother Nature",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Nash Junction",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Nelson's Run",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "No Names",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Norther",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "North St. Pats",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Nostrils",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "One O'Clock",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Oops",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Outlaw",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Over Easy",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Park Lane",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Perry Park",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Pony Express Liftline",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Pressure Drop",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Pup",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Quickdraw",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rainbow Lower",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rainbow Upper",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Ramrod",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rendezvous Way",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Right-O-Way",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rolex",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rooster",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rough Rider",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rowel",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Royal Flush",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rudi's Run",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "See Me",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Shadows",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Short Cut",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sideburn",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sitz",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sitzback",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Skeeter's Run",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Skidaddle",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Skyline",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Snooze Bar",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "South Peak Flats",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "So What",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Spike",
+       "Status": "Open",
+       "StatusEnglish": "open",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Spur Run",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Stampede",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Storm Peak Catwalk",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Storm Peak North",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Storm Peak South",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sundial",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sundown Liftline",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sunnyside",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sunset",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sunshine Lift Line Lower",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Sunshine Lift Line Upper",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Surprise",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Swinger",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Ted's Ridge",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "The Gully",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "The Ridge",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Thick of It",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Three O'Clock",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Tomahawk",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Tomahawk Face",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Tornado",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Tornado Lane",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Tower",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Traverse",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Triangle 3",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Trick Roper",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Twilight",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Twister",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Two O'Clock",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced Intermediate",
+       "TrailIcon": "BlueBlackSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Two Step",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Typhoon",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Ultimate Glades",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Vagabond Lower",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Vagabond Upper",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Valley View ",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Velvet",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Vertigo",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Vogue",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Voo Doo",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Vortex",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Wake Up Call",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Wapiti",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Intermediate",
+       "TrailIcon": "BlueSquare",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "West Side",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "White Out",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Why Not Lower",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Why Not Upper",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Wild Blue Way",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "WJW",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Advanced",
+       "TrailIcon": "BlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Yoo Hoo",
+       "Status": "Lower Open",
+       "StatusEnglish": "lower_open",
+       "Difficulty": "Easy",
+       "TrailIcon": "GreenCircle",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      }
+     ]
+    },
+    {
+     "Name": "Terrain Parks",
+     "Lifts": [],
+     "Trails": [
+      {
+       "Name": "Lil' Rodeo Park",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Terrain Park",
+       "TrailIcon": "Park",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Maverick's Half Pipe",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Terrain Park",
+       "TrailIcon": "Park",
+       "Grooming": "Yes",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Rabbit Ears Terrain Park",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Terrain Park",
+       "TrailIcon": "Park",
+       "Grooming": "No",
+       "Nordic": "No"
+      }
+     ]
+    },
+    {
+     "Name": "Boundary Access Gates",
+     "Lifts": [],
+     "Trails": [
+      {
+       "Name": "Gate 1",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Gate 2",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Gate 3",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Gate 4",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Gate 5",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Gate 6",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Gate 7",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Gate 8",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Hogan Park",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Expert",
+       "TrailIcon": "DoubleBlackDiamond",
+       "Grooming": "No",
+       "Nordic": "No"
+      }
+     ]
+    },
+    {
+     "Name": "Snowshoe Trails",
+     "Lifts": [],
+     "Trails": [
+      {
+       "Name": "Chisholm Trail",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Snowshoe",
+       "TrailIcon": "Snowshoe",
+       "Grooming": "No",
+       "Nordic": "No"
+      },
+      {
+       "Name": "Duster",
+       "Status": "Closed",
+       "StatusEnglish": "closed",
+       "Difficulty": "Snowshoe",
+       "TrailIcon": "Snowshoe",
+       "Grooming": "No",
+       "Nordic": "No"
+      }
+     ]
+    },
+    {
+     "Name": "Activities",
+     "Lifts": [],
+     "Trails": []
+    }
+   ]
+  }
+ ]
+}

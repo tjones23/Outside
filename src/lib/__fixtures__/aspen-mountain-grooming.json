@@ -1,0 +1,1038 @@
+{
+ "areas": [
+  {
+   "name": "Ajax Express",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "Bellissimo (Lower)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Bellissimo (Upper)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Blazing Star",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Blondie's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Buckhorn (Lower)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Buckhorn (Upper)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Buckhorn Cutoff",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Deer Park",
+     "isOpen": true,
+     "isDayOpen": true,
+     "isGroomed": true,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Dipsy Doodle (Lower)",
+     "isOpen": true,
+     "isDayOpen": true,
+     "isGroomed": true,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Dipsy Doodle (Upper)",
+     "isOpen": true,
+     "isDayOpen": true,
+     "isGroomed": true,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Easy Chair",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Midnight",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Midnight Glades",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Midway Road",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "North American",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Pumphouse Hill",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Pussyfoot Flats",
+     "isOpen": true,
+     "isDayOpen": true,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Pussyfoot Steeps",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Silver Bell",
+     "isOpen": true,
+     "isDayOpen": true,
+     "isGroomed": true,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Silver Dip",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Summit",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    }
+   ]
+  },
+  {
+   "name": "F.I.S.",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "Bear Paw",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Cone 1",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Cone 2",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "FIS Trail",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "International (Lower)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "International (Upper)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Last Dollar",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Perry's Prowl",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Rayburn’s",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "S1",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Schiller Road",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Short Snort",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Silver Queen",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Zaugg Dump",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    }
+   ]
+  },
+  {
+   "name": "Gated Areas",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "Bingo Glades",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Bonnie Bell",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Silver Queen Ridge",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Traynor Ridge",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    }
+   ]
+  },
+  {
+   "name": "Hero's",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "Buddy System (Lower)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Buddy System (Upper)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Cory-Bob",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "D'Kine Bowl",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "E.E.K.!",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "E=MSKI2 Glade",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "El Avalanchero Glade",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Elli's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Fat City",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "First Tracks",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Harris's Wall",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Here's to...",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Hero's Chutes #1",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Hero's Chutes #2",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Hodge Podge",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Hyrup's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Jim's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Jim's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Kristi",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Legal Tender",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Lens Cap",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Loushin's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Lower Kristi",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Lower Walsh’s",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Mike Drop",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Ollie's Yot",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Pancake House Glade",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Papa Bear",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Powerline",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Rewrite",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Rideout",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Starwalk",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Walsh's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    }
+   ]
+  },
+  {
+   "name": "Lower Mountain",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "Franklin Dump",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Kleenex Corner",
+     "isOpen": true,
+     "isDayOpen": true,
+     "isGroomed": true,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Little Nell",
+     "isOpen": true,
+     "isDayOpen": true,
+     "isGroomed": true,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Niagara",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    }
+   ]
+  },
+  {
+   "name": "Ruthie's",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "Aztec",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Gene Reardon's Run",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Gretl's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Percy",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Red's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Roch Run",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Roch Run (Upper)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Ruthie's Run",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Tourtelotte Park",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    }
+   ]
+  },
+  {
+   "name": "Shadow Mountain",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "1A Lift Line",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "5th Avenue (West)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Beattie Way",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Corkscrew",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Corkscrew Gully",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "FIS Slalom Hill",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Lazy 8 Gully",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Lower Corkscrew",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Magnifico",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Magnifico Road",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Normandy",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Norway",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Roch Run (Lower)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Schuss Gully",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Silver Rush",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Spring Pitch",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Strawpile",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Summer Road",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Super 8",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "T1",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "extreme"
+    },
+    {
+     "name": "T2",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "extreme"
+    },
+    {
+     "name": "T3",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "extreme"
+    },
+    {
+     "name": "T4",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "extreme"
+    },
+    {
+     "name": "T5",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "extreme"
+    },
+    {
+     "name": "T6",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "extreme"
+    },
+    {
+     "name": "Tower 7 Road",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Tower Ten Road",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    }
+   ]
+  },
+  {
+   "name": "Silver Queen",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "Back of Bell #1",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Back of Bell #2",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Bell Meadow",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Copper (Lower)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Copper (Upper)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Copper Bowl",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Copper Connector",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Face of Bell",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Gent's Flats",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Gentleman's Ridge",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Glade #1",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Glade #2",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Glade #3",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Jackpot",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Keith Glen",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Knowlton's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Lazy Boy",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Lud's Lane",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Northstar (Upper)",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Northstar Steeps",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Nose of Bell",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "One And Two Leaf",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Ridge of Bell",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Seibert's",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    },
+    {
+     "name": "Shoulder of Bell",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "expert"
+    },
+    {
+     "name": "Spar Gulch",
+     "isOpen": true,
+     "isDayOpen": true,
+     "isGroomed": true,
+     "difficulty": "intermediate"
+    },
+    {
+     "name": "Sunrise/Sunset",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "advanced"
+    }
+   ]
+  },
+  {
+   "name": "Uphill Routes",
+   "isOpen": false,
+   "trails": [
+    {
+     "name": "Aspen Mountain Uphill Route",
+     "isOpen": false,
+     "isDayOpen": false,
+     "isGroomed": false,
+     "difficulty": "intermediate"
+    }
+   ]
+  }
+ ]
+}

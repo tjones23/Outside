@@ -59,7 +59,11 @@ without it that section simply doesn't appear.
 | [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) (Mapzen terrarium) | The map's terrain shading, and its 3D terrain when tilted | — |
 | [Open-Meteo](https://open-meteo.com/) forecast API, `past_days` | A place's last 15 days of snow: HRRR, NBM, ECMWF IFS, GFS, through the blend's snow ratio | 1 h, on opening a place |
 | [USDA NRCS AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/swagger-ui/index.html) (SNOTEL) | Measured snow depth and water: every station's latest depth for the lists, and the nearest station's last 15 days for a place | 30 min (station list: 1 day) |
-| Keystone Resort's [snow report](https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx) and [terrain status](https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) pages | Base depth, overnight / 24 h / 48 h / 7-day / season snow, conditions; every lift's status and hours, every trail's difficulty, open and groomed — read from the JSON the pages inline (`FR.snowReportData`, `FR.TerrainStatusFeed`). Any Vail Resorts site has the same two pages, so another is one line in `CONDITIONS_SITES` | 10 min, on opening the resort's snow tab |
+| Resorts' own conditions — Vail Resorts pages (Keystone, Breckenridge, Vail, Crested Butte: `FR.snowReportData` and `FR.TerrainStatusFeed` inlined in the snow report and terrain pages) | Base depth, overnight / 24 h / 48 h / 7-day / season snow, conditions; every lift's status and hours, every trail's difficulty, open and groomed. A resort on one of these platforms is one line in `CONDITIONS_SITES` | 10 min, while a resort's snow tab or a list showing it is open |
+| Powdr's `api.<resort>.com/api/v1/dor/` JSON (Copper Mountain, Eldora) | The same, from the newest snow report and the lift and trail lists | 10 min |
+| [MountainNews](https://mtnpowder.com) feed (Winter Park, Steamboat, Arapahoe Basin) | The same. Read as each resort's own page does: its public config on `v4.mtnfeed.com` names the feed and a read-only token, then the feed | 10 min |
+| Aspen Snowmass's `SnowReport` and `GroomingReport` feeds (Aspen Mountain, Snowmass) | Snow, open lift and trail counts, every trail — Aspen doesn't list lifts one by one | 10 min |
+| Telluride's [snow report](https://tellurideskiresort.com/snow-report/) page | The same, from its server-rendered markup | 10 min |
 | [Nominatim](https://nominatim.org/) | Place search when saving a location | on submit only |
 | [CDOT COtrip](https://manage-api.cotrip.org/) (`data.cotrip.org`, optional, free key) | Colorado road conditions, incidents (closures, chain and traction laws, crashes), planned events and I-70 travel times, matched by route and mile point to each Colorado resort's usual drive, and drawn on the map: each stretch's line, simplified to about 20 m (`src/lib/roads.ts`) | 5 min, while resorts are on screen or the roads layer is on; one fetch serves both |
 
@@ -162,7 +166,8 @@ src/lib/               pure, framework-free, unit-tested
   snow-blend.ts        per-model snow → half-day totals → weighted blend and ranges, at each height
   snow-verify.ts       models' past forecasts vs SNOTEL gauges → per-model correction, weights, height gradient
   snow-past.ts         the models' last 15 days through the same snow ratio
-  resort-conditions.ts a resort's own snow report and lift/trail status, from its website's inlined data
+  resort-conditions.ts a resort's own snow report and lift/trail status: the sites, shared types and helpers
+  conditions-*.ts      one reader per resort platform: vail, powdr, mtnpowder, aspen, telluride
   snotel.ts            SNOTEL stations, depths, nearest station, measured new snow
   resorts.ts           ski resorts: which state you're in, filter, sort, custom order
   reports.ts           SPC CSV → StormReport; convective days (12Z–12Z)

@@ -1,0 +1,58 @@
+[
+ {
+  "id": "d07be32b-2aba-40c0-9d8a-1a3bec0d0d77",
+  "name": "Snow Report 2026-12-01 05:13:53",
+  "date": "2026-12-01 05:13:53",
+  "location": {
+   "uuid": "4e83fa50-f14e-4235-b3a4-9684034f43be",
+   "name": "Primary"
+  },
+  "amount": 0,
+  "overnight_amount": 0,
+  "base_depth": 20,
+  "unit_of_measurement": "in",
+  "author": {
+   "name": "",
+   "image": ""
+  },
+  "created": 1796128830,
+  "updated": 1796128830,
+  "computed": {
+   "24_hour": 0,
+   "48_hour": 0,
+   "72_hour": 6,
+   "7_day": 8,
+   "30_day": 10,
+   "month": 0,
+   "total": 10
+  }
+ },
+ {
+  "id": "c675d32a-d6be-44ab-bf0d-365c53c15a3c",
+  "name": "Snow Report 2026-11-30 05:33:07",
+  "date": "2026-11-30 05:33:07",
+  "location": {
+   "uuid": "4e83fa50-f14e-4235-b3a4-9684034f43be",
+   "name": "Primary"
+  },
+  "amount": 0,
+  "overnight_amount": 0,
+  "base_depth": 20,
+  "unit_of_measurement": "in",
+  "author": {
+   "name": "",
+   "image": ""
+  },
+  "created": 1796042183,
+  "updated": 1796042183,
+  "computed": {
+   "24_hour": 0,
+   "48_hour": 0,
+   "72_hour": 6,
+   "7_day": 8,
+   "30_day": 10,
+   "month": 0,
+   "total": 10
+  }
+ }
+]

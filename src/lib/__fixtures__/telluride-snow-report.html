@@ -1,0 +1,2066 @@
+<!doctype html>
+<html><body>
+<p>Last Updated: December 1, 2026 at 9:17am&nbsp;<a href="/snow-report/" title="Click to refresh">Click to refresh</a></p>
+
+		
+
+		</div>
+	</div>  <div class="blank_spacer col-sm-3  " style="height:30px;"></div>
+</section>
+ </div><!-- .spb-row-no-cols-wrapper -->                </div>
+                
+                
+            </div><!-- .spb-row -->
+
+            </section>
+
+            <div class="spb-row-sizer"></div>
+
+         <section data-header-style="" class="row fw-row  dynamic-header-change">
+            <div class="spb-row   spb-row-col-spacing" data-row-type="color" data-wrap="standard-width" data-image-movement="fixed" data-content-stretch="false" data-row-height="content-height" data-col-spacing="30" data-col-v-pos="default" style="margin-top: 0px;margin-bottom: 0px;">
+
+                
+                
+                
+                <div class="spb_content_element clearfix" style="">
+                     <section  class="row ">
+	<div class="spb-column-container col-sm-8   sizeOverride "   style="z-index: 0; ">
+		<div class="spb-column-inner row clearfix" style="margin-top: 0px;margin-bottom: 0px;">
+		 <section  class="row ">
+	<div class="spb_content_element col-sm-12 spb_text_column">
+		<div class="spb-asset-content" style="margin-top: 0px;margin-bottom: 0px;">
+			
+<div id="tsr-report-app" class="tsr-report-app">
+	<div id="tsr-report-app-tab-buttons">
+        <button type="button" data-tab="one" class="active">
+            <span class="title">Snow Report</span>
+            <div class="tsr-report-snow-bg">
+                <div class="tsr-report-icon-wrap">
+                    <svg></svg>
+                    <span>0"<br /><span>last 24 hr</span</span>
+                    
+                </div>
+            </div>
+            <div class="tsr-report-details">
+                Details <svg></svg>
+            </div>
+        </button>
+
+		
+        <button type="button" data-tab="two">
+            <span class="title">Lifts Status</span>
+            <div class="tsr-report-lifts-bg">
+                <div class="tsr-report-icon-wrap">
+                    <svg></svg>
+                    <span>1<span>/17</span>
+                    <p>lifts open</p>
+                </div>
+            </div>
+            <div class="tsr-report-details">
+                Details <svg></svg>
+            </div>
+        </button>
+        
+		<button type="button" data-tab="three">
+            <span class="title">Trail Status</span>
+            <div class="tsr-report-trail-bg">
+                <div class="tsr-report-icon-wrap">
+                    <svg></svg>
+                    <span>0<span>/149</span>
+                    <p>trails open</p>
+                </div>
+            </div>
+            <div class="tsr-report-details">
+                Details <svg></svg>
+            </div>
+        </button>
+	</div>
+	<div id="tsr-report-app-tab-tabs">
+		<!-- Tab One -->
+		<div data-tab="one" class="active">
+        
+			<div class="tsr-report-app-snow-totals">
+				
+                <div class="tsr-report-snow-conditions">
+                    <div class="tsr-report-snow-depths">
+                        <div class="tsr-report-snow-depth">
+                            <p>
+                                <span>Snow depth</span>
+                                <span><strong>20"</strong></span>
+                            </p>
+                        </div>
+                        <div class="tsr-report-snow-depth">
+                            <p>
+                                <span>Season total</span>
+                                <span><strong>24"</strong></span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <p class="tsr-report-snow-condition">
+                        <span><strong>Current snow condition</strong></span><br />
+                        <span>Variable</span>
+                    </p>
+                </div>
+                
+				<div class="tsr-report-app-snow-totals-total">
+					<p>
+						<span>Snow overnight</span>
+						<span><strong>3"</strong></span>
+					</p>
+					<p>
+						<span>Last 24 hours</span>
+						<span><strong>0"</strong></span>
+					</p>
+					<p>
+						<span>Last 48 hours</span>
+						<span><strong>0"</strong></span>
+					</p>
+					<p>
+						<span>Last 7 days</span>
+						<span><strong>0"</strong></span>
+					</p>
+					
+				</div>
+				
+			</div>
+		</div>
+		<!-- Tab Two -->
+		<div data-tab="two">
+			<div class="tsr-report-app-lift-status">
+                <div class="tsr-report-app-lifts">
+                    <div class="tsr-report-app-lifts-wrapper">
+                        <p>Open                        <span>1/17</span></p>
+					
+                        <p>On hold                        <span>0/17</span></p>
+                    </div>
+                    
+                    <!--<a href="#" class="tsr-report-app-view-map">View trail map</a>-->
+                </div>
+				<div class="tsr-report-app-lift-status-header">
+                    
+                    <h3>LIFTS</h3>
+					<div class="tsr-report-app-trail-legend">
+						<p>
+							<span class="tsr-report-app-icon-open"></span>
+							<span>Open</span>
+						</p>
+						<p>
+							<span class="tsr-report-app-icon-hold"></span>
+							<span>On Hold</span>
+						</p>
+                        <p>
+							<span class="tsr-report-app-icon-closed"></span>
+							<span>Closed</span>
+						</p>
+					</div>
+				</div>
+				<table id="tsr-report-app-lift-table">
+					<thead>
+						<tr>
+                            <th id="header1" class="sortHeaders" onclick="sortTable(0, this.id)">Status</th>
+							<th id="header2" class="sortHeaders" onclick="sortTable(1, this.id)">Name</th>
+							<th id="header3" class="sortHeaders" onclick="sortTable(2, this.id)">Area</th>
+							<th>Hours</th>
+                            <!--<th>Wait time</th>-->
+						</tr>
+					</thead>
+					<tbody><tr>
+								<td><span class="tsr-report-app-icon-open"></span></td>
+								<td>Free Gondola &#8211; Town to MV</td>
+								<td>Village</td>
+								<td>6:30am - 11:59pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Chondola</td>
+								<td>Meadows</td>
+								<td>9:00am - 4:00pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Childrens Magic Carpet</td>
+								<td>Village</td>
+								<td>9:00am - 3:45pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Adult Magic Carpet</td>
+								<td>Meadows</td>
+								<td>9:00am - 4:00pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Village Express</td>
+								<td>Village</td>
+								<td>9:00am - 4:00pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Polar Queen Express</td>
+								<td>Polar Queen</td>
+								<td>9:00am - 3:30pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Apex Lift</td>
+								<td>Apex</td>
+								<td>9:15am - 3:30pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Lift 7</td>
+								<td>Front Side</td>
+								<td>9:00am - 4:00pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Oak Street Lift</td>
+								<td>Front Side</td>
+								<td>9:00am - 1:30pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Plunge Lift</td>
+								<td>Plunge</td>
+								<td>9:00am - 3:30pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Sunshine Express</td>
+								<td>Sunshine</td>
+								<td>9:00am - 4:00pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>UTE Park</td>
+								<td>Sunshine</td>
+								<td>9:15am - 3:15pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Prospect Express</td>
+								<td>Prospect Bowl</td>
+								<td>9:15am - 3:15pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Lynx</td>
+								<td>Prospect Bowl</td>
+								<td>9:15am - 3:15pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Gold Hill Express</td>
+								<td>Gold Hill</td>
+								<td>9:15am - 3:15pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>Revelation Lift</td>
+								<td>Revelation Bowl</td>
+								<td>9:15am - 3:15pm</td>
+							</tr><tr>
+								<td><span class="tsr-report-app-icon-closed"></span></td>
+								<td>North Meadows Carpet</td>
+								<td>Meadows</td>
+								<td>9:00am - 4:00pm</td>
+							</tr></tbody>
+				</table>
+
+			</div>
+			<div class="tsr-report-app-terrain-areas">
+				<h3>TERRAIN</h3>
+				<div class="tsr-report-app-terrain-areas-list">
+                <p>
+                                <span class="tsr-report-app-icon-closed"></span>
+                                <span>Bald Mountain</span>
+                            </p><p>
+                                <span class="tsr-report-app-icon-closed"></span>
+                                <span>Black Iron Bowl</span>
+                            </p><p>
+                                <span class="tsr-report-app-icon-closed"></span>
+                                <span>Gold Hill Ridge</span>
+                            </p><p>
+                                <span class="tsr-report-app-icon-closed"></span>
+                                <span>Palmyra Peak</span>
+                            </p>                </div>
+			</div>
+			
+		</div>
+		<!-- Tab Three -->
+		<div data-tab="three">
+            <div class="tsr-report-app-lifts">
+                <div class="tsr-report-app-lifts-wrapper">
+                    <p>Open                    <span>0/149</span></p>
+                
+                    <p>Groomed                    <span>0/149</span></p>
+                </div>
+                
+                <!--<a href="#" class="tsr-report-app-view-map">View trail map</a>-->
+            </div>
+			<div class="tsr-report-app-trail-status-header">
+				<div class="tsr-report-app-trail-status-buttons">
+					<div>
+                        <p>Difficulty</p>
+                        <button title="Novice" class="tsr-report-app-level" data-level="novice"></button>
+                        <button title="Advanced Novice" class="tsr-report-app-level" data-level="advanced_novice"></button>
+                        <button title="Intermediate" class="tsr-report-app-level" data-level="intermediate"></button>
+                        <button title="Advanced intermediate" class="tsr-report-app-level" data-level="advanced_intermediate"></button>
+                        <button title="Expert" class="tsr-report-app-level" data-level="expert"></button>
+                        <button title="Extreme" class="tsr-report-app-level" data-level="extreme"></button>
+                    </div>
+                    
+                    <div>
+                        <p>Trail Status</p>
+                        <button title="Groomed" class="tsr-report-app-groomed"></button>
+                        <button title="On Hold" class="tsr-report-app-hold"></button>
+                        <button title="Closed" class="tsr-report-app-icon-closed"></button>
+                    </div>
+                    
+                    <div>
+                        <p>&nbsp;</p>
+                        <button title="reset" class="tsr-report-app-reset">RESET</button>
+                    </div>
+				</div>
+			</div>
+			<div class="tsr-report-app-trail-list">
+			<div class="tsr-report-app-trail-list-lift">
+                            <h4>Chondola <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>Meadows &#8211; South</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>Meadows &#8211; North</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>The Peaks</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Childrens Magic Carpet <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>Children&#8217;s Magic Carpet</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Adult Magic Carpet <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>Adult Magic Carpet</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Village Express <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Hermit</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Hoot Brown Terrain Park &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Hoot Brown Hike Park</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>NASTAR</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Humboldt Draw</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Misty Maiden &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Sheridan Headwall</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Smuggler</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Misty Maiden &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Misty Maiden &#8211; Middle</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Butterfly</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Boomerang &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Boomerang &#8211; Middle</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Boomerang &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Village Bypass &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Village Bypass</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Pick &#8216;n Gad</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Peek-a-boo</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Hoot Brown Terrain Park &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Polar Queen Express <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Lower Ophir Loop</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Gold Rush</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Henry&#8217;s &#8211; South</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Henry&#8217;s &#8211; North</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Silver Tip</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Silver Tip Trees</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Stormin&#8217; Norman</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Dew Drop &#8211; Drain</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Dew Drop</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Cake Walk &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Cake Walk &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Alta</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Ophir Loop</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Polar Queen</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Apex Lift <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Happy Thought</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>See Forever (Lift 6 to Lift 7)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Silver Glade</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Sully&#8217;s</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Giant Steps</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Chongo&#8217;s</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Apex</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Allais Alley</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Zulu Queen</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Woozley&#8217;s Way</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Lift 7 <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Cimarron &#8211; Middle</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Kids Hill</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Milk Run</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>North Chute</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Pandora</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Stumper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Cimarron &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Telluride Trail &#8211; Lower (below Easy Out)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Telluride Trail &#8211; Upper (above Easy Out)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>O&#8217;Riley&#8217;s</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Oak Street Lift <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Mine Shaft (below Bail Out)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Lower Bail Out</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Jaws</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Mine Shaft</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Cats Paw</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Bail Out</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Plunge Lift <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Joint Point</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Kant-Mak-M</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Last Chance</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Log Pile</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Lookout &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Mammoth</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Satisfaction</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Spiral Stairs</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Lookout &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Easy Out</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>East Drain</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Captain Jack&#8217;s</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Bushwacker &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Bushwacker &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>West Drain</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Power Line</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Plunge &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Plunge</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Sunshine Express <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Heritage Trail</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>Grouse Glade</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Holy Cow</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Lower Galloping Goose (Upper)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Marmot</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Runaway Train</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Lower Galloping Goose (Lower)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Lower Galloping Goose (Middle)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Enchanted Forest</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Double Cabin (Upper)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Double Cabin (Lower)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Bridges</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Sundance</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Teddy&#8217;s Way</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>UTE Park <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Little Maude</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>Nellie</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>UTE Park</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>Beginner Park</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Prospect Express <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Madison</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Magnolia</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>May Girl</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Prospect Woods</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Rock &#038; Roll</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Rockslide</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Sandia</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_intermediate"></span>
+							<span>Stella</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Galloping Goose &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="advanced_novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="advanced_novice"></span>
+							<span>Galloping Goose &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>The Roll</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Prospect Creek</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+							<h4>Prospect Express (Hike-To Terrain)</span></h4>
+							<div class="tsr-report-app-trail-list-trails">
+								<p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Jackpot</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Jello&#8217;s Bowl</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Lakeview</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Mountain Quail</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Nice Chute</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Review</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Roy Boy</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Senior&#8217;s</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>La Rosa</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Genevieve</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Electric Shock</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Dihedral Face</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Dihedral Chute</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Crystal</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="expert"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="expert"></span>
+								<span>Confidence</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Audrey</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Sunrise</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="expert"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="expert"></span>
+								<span>Sweet Martha</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="expert"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="expert"></span>
+								<span>Palmyra Basin</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Zipper</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Wildcat</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Westlake</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Tram Shot</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p>
+							</div>
+						</div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Gold Hill Express <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Little Rose</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Millions</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>See Forever (Lift 14 to Lift 6)</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Electra</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Dynamo</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Buzz&#8217;s Glade</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Andy&#8217;s Gold</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>Woozley&#8217;s Way &#8211; Lower</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+							<h4>Gold Hill Express (Hike-To Terrain)</span></h4>
+							<div class="tsr-report-app-trail-list-trails">
+								<p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>The Fans</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p>
+							</div>
+						</div><div class="tsr-report-app-trail-list-lift">
+                            <h4>Revelation Lift <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="intermediate"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="intermediate"></span>
+							<span>See Forever &#8211; Upper</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Liberty Bell</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Majestic</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Silvercloud</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="extreme"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="extreme"></span>
+							<span>Gold Hill 1</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p><p
+							class="tsr-report-app-trail-list-trail"
+							data-level="expert"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="expert"></span>
+							<span>Bee&#8217;s Run</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div><div class="tsr-report-app-trail-list-lift">
+							<h4>Revelation Lift (Hike-To Terrain)</span></h4>
+							<div class="tsr-report-app-trail-list-trails">
+								<p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Gold Hill 2</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Gold Hill 6</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Gold Hill 7</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Gold Hill 8</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Gold Hill 9</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p><p
+								class="tsr-report-app-trail-list-trail"
+								data-level="extreme"
+								data-groomed="0"
+								data-hold="0"
+                                data-closed="1"
+								data-hike="1"
+							>
+								<span class="tsr-report-app-level" data-level="extreme"></span>
+								<span>Gold Hill 10</span>
+								<span><span class="tsr-report-app-icon-closed"></span><span class="tsr-report-app-icon-hike"></span></span>
+							</p>
+							</div>
+						</div><div class="tsr-report-app-trail-list-lift">
+                            <h4>North Meadows Carpet <span><span class="tsr-report-app-icon-closed"></span></span></h4>
+                            <div class="tsr-report-app-trail-list-trails">
+                                <p
+							class="tsr-report-app-trail-list-trail"
+							data-level="novice"
+							data-groomed="0"
+							data-hold="0"
+                            data-closed="1"
+						>
+							<span class="tsr-report-app-level" data-level="novice"></span>
+							<span>North Meadows Carpet</span>
+							<span><span class="tsr-report-app-icon-closed"></span></span>
+						</p>
+                            </div>
+                        </div>			</div>
+		</div>
+	</div>
+  <style type="text/css">
+    #tsr-opensnow-daily .os-branding {
+        margin-bottom: 1em;
+    }
+
+    #tsr-opensnow-daily .os-branding--logo {
+        display: flex;
+        flex-flow: column nowrap;
+        margin-bottom: 0.4em;
+    }
+
+    #tsr-opensnow-daily .os-bio {
+        display: flex;
+        flex-flow: row nowrap;
+    }
+
+    #tsr-opensnow-daily .os-bio--photo {
+        width: 50%;
+        margin-right: 0.5em;
+    }
+
+    #tsr-opensnow-daily .os-bio--posted-small {
+        display: flex;
+        flex-flow: column nowrap;
+    }
+
+    @media only screen and (min-width : 768px) {
+        #tsr-opensnow-daily .os-branding--logo {
+            width: 26%;
+        }
+
+        #tsr-opensnow-daily .os-bio--photo {
+            width: 15%;
+        }
+    }
+
+    @media only screen and (min-width : 1200px) {
+        #tsr-opensnow-daily .os-branding--logo {
+            width: 18%;
+        }
+        #tsr-opensnow-daily .os-bio--photo {
+            width: 10%;
+        }
+    }
+</style>
+<div id="tsr-opensnow-daily">
+    <div class="os-row">
+                <div class="os-branding">
+			<div style="font-family:Arial, sans-serif;font-size:20px;line-height:1;text-align:left;color:#000000;font-weight:bold;padding-bottom:10px"><span>Telluride Daily Snow Report is made available by the Colorado Flights Alliance and the Telluride Tourism Board.</span></div>
+            <div class="os-branding--logo">
+                <span>Powered by OpenSnow</span>
+                <img decoding="async" 
+                    src="https://blizzard.opensnow.com/logos/logo-opensnow-app-text-light.png" 
+                    alt="Powered by OpenSnow"
+                />
+            </div>
+            <div class="os-branding--linkback">
+                <a 
+                    href="https://opensnow.com/dailysnow/telluride/post/44554?utm_source=telluride-ski-resort&#038;utm_medium=external-api&#038;utm_campaign=2026-2027" 
+                    titl
+</body></html>
