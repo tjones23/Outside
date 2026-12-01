@@ -107,7 +107,13 @@ export function FavoritesList({
                 </span>
                 <StatusLine status={status} />
               </span>
-              <SnowDepthTag depths={depths} lat={loc.lat} lon={loc.lon} elevationFt={resort ? midFt(resort) : null} />
+              <SnowDepthTag
+                depths={depths}
+                lat={loc.lat}
+                lon={loc.lon}
+                elevationFt={resort ? midFt(resort) : null}
+                resortId={resort?.id}
+              />
             </>
           );
           return (
