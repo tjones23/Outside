@@ -1,27 +1,65 @@
-import { nearestStation, type SnotelDepth } from "@/lib/snotel";
+"use client";
 
-/** The nearest SNOTEL's depth for a list row, or nothing when there's no station near. */
+import { formatDateTime } from "@/lib/format";
+import { conditionsSite, type ResortConditions } from "@/lib/resort-conditions";
+import { nearestStation, type SnotelDepth } from "@/lib/snotel";
+import { usePoll } from "./providers/usePoll";
+
+const MINUTE = 60 * 1000;
+
+function Tag({ inches, label, title }: { inches: number; label: string; title: string }) {
+  return (
+    <span className="shrink-0 text-right leading-tight" title={title}>
+      <span className="block text-sm font-semibold tabular-nums">{Math.round(inches)}″</span>
+      <span className="block text-[11px] text-muted-dim">{label}</span>
+    </span>
+  );
+}
+
+/**
+ * Depth for a list row: the resort's own reported base where we read one,
+ * otherwise the nearest SNOTEL's depth, or nothing when there's no station near.
+ */
 export function SnowDepthTag({
   depths,
   lat,
   lon,
   elevationFt,
+  resortId,
 }: {
   depths: SnotelDepth[];
   lat: number;
   lon: number;
   elevationFt: number | null;
+  /** Set for a ski resort, so its own snow report can be used. */
+  resortId?: string;
 }) {
+  const site = resortId ? conditionsSite(resortId) : null;
+  // Same URL as the place sheet's panel, so both share one server cache entry.
+  const feed = usePoll<ResortConditions>(
+    site ? `/api/resort-conditions?id=${encodeURIComponent(site.resortId)}` : null,
+    10 * MINUTE,
+    { whenHidden: false, refreshToken: 0 },
+  );
+
+  const snow = feed.data?.snow;
+  if (site && snow && snow.baseIn !== null) {
+    const when = snow.updatedAt !== null ? `, updated ${formatDateTime(new Date(snow.updatedAt).toISOString())}` : "";
+    return <Tag inches={snow.baseIn} label="base" title={`Base depth from ${site.name}'s snow report${when}`} />;
+  }
+  // Hold the spot while the resort's report loads, rather than flashing SNOTEL's number first.
+  if (site && !feed.data && !feed.error) {
+    return <span className="w-8 shrink-0" aria-hidden="true" />;
+  }
+
   const near = nearestStation(depths, lat, lon, elevationFt);
   if (!near) return null;
   const { station, miles } = near;
   return (
-    <span
-      className="shrink-0 text-right leading-tight"
+    <Tag
+      inches={station.depthIn}
+      label="depth"
       title={`Snow depth at ${station.name} SNOTEL, ${station.elevationFt.toLocaleString()} ft, ${miles.toFixed(1)} mi away`}
-    >
-      <span className="block text-sm font-semibold tabular-nums">{Math.round(station.depthIn)}″</span>
-      <span className="block text-[11px] text-muted-dim">depth</span>
-    </span>
+    />
   );
 }

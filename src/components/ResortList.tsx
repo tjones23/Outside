@@ -270,7 +270,7 @@ function ResortRowBody({
             .join(" · ") || " "}
         </span>
       </span>
-      <SnowDepthTag depths={depths} lat={resort.lat} lon={resort.lon} elevationFt={midFt(resort)} />
+      <SnowDepthTag depths={depths} lat={resort.lat} lon={resort.lon} elevationFt={midFt(resort)} resortId={resort.id} />
     </>
   );
   if (reordering) return <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-2 pr-1">{content}</div>;
