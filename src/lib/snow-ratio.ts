@@ -59,12 +59,14 @@ export function snowShare(input: {
   rh: number | null;
   warmestAloftC: number | null;
   modelShare: number | null;
+  /** Moves the rain/snow line, °C: positive keeps snow going in warmer air. Learned per spot (`type-verify.ts`). */
+  shiftC?: number;
 }): number {
-  const { tempC, rh, warmestAloftC, modelShare } = input;
+  const { tempC, rh, warmestAloftC, modelShare, shiftC = 0 } = input;
   let share: number;
-  if (tempC !== null && rh !== null) share = ramp(wetBulb(tempC, rh), SNOW_WET_BULB, RAIN_WET_BULB);
+  if (tempC !== null && rh !== null) share = ramp(wetBulb(tempC, rh), SNOW_WET_BULB + shiftC, RAIN_WET_BULB + shiftC);
   else if (modelShare !== null) share = modelShare;
-  else if (tempC !== null) share = ramp(tempC, SNOW_WET_BULB + 0.5, RAIN_WET_BULB + 1);
+  else if (tempC !== null) share = ramp(tempC, SNOW_WET_BULB + 0.5 + shiftC, RAIN_WET_BULB + 1 + shiftC);
   else return 0;
   if (warmestAloftC !== null) share *= ramp(warmestAloftC, MELT_START, MELT_FULL);
   return share;

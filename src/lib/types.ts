@@ -307,6 +307,23 @@ export interface BlendSpan {
   models: BlendModelTotal[];
 }
 
+/** Light, dry snow; wet, heavy snow; or snow mixed with rain, sleet or freezing rain. */
+export type SnowKind = "powder" | "heavy" | "mix";
+
+/** One hour of the snow blend. */
+export interface BlendHour {
+  /** Unix ms, the hour's start. */
+  time: number;
+  /** Local hour at the spot, 0–23. */
+  hour: number;
+  snowIn: number;
+  /** Liquid precipitation, rain and melted snow, inches. */
+  precipIn: number;
+  /** Null when too little snow falls to call. */
+  kind: SnowKind | null;
+  tempF: number | null;
+}
+
 /** A 6 AM–6 AM day of the snow blend; the first may be a night alone. */
 export interface BlendDay extends BlendSpan {
   /** The local date it starts on. */
@@ -315,6 +332,9 @@ export interface BlendDay extends BlendSpan {
   /** Blended snow, 6 AM–6 PM and 6 PM–6 AM. */
   dayIn: number | null;
   nightIn: number | null;
+  /** The snow type of each half; null for a half with too little snow (or none, the first day's day). */
+  dayKind: SnowKind | null;
+  nightKind: SnowKind | null;
   /** Liquid precipitation, rain and melted snow, inches. */
   precipIn: number | null;
   /** Snow-to-liquid ratio of the blend (15 means 15:1), when there's snow to speak of. */
@@ -322,7 +342,12 @@ export interface BlendDay extends BlendSpan {
   /** Blended °F. */
   high: number | null;
   low: number | null;
+  /** Hour by hour from 6 AM (or now, the first day), adding up to the day's halves. */
+  hours: BlendHour[];
 }
+
+/** A stretch of days' snow: "Next 5 days" and so on. */
+export type BlendPeriod = BlendSpan & { label: string };
 
 /** The `/api/snow-blend` payload. */
 export interface SnowBlend {
@@ -333,7 +358,7 @@ export interface SnowBlend {
   /** Up to 15. */
   days: BlendDay[];
   /** "Next 5 days", "Days 6–10", "Days 11–15". */
-  periods: (BlendSpan & { label: string })[];
+  periods: BlendPeriod[];
   /** `BLEND_MODELS` keys that answered, and that didn't. */
   loaded: string[];
   failed: string[];
@@ -347,10 +372,9 @@ export interface SnowBlend {
 export interface ElevationBand {
   label: string;
   elevationFt: number;
-  /** Blended snow, one per `SnowBlend.days` entry. */
-  days: (number | null)[];
-  /** One per `SnowBlend.periods` entry. */
-  periods: (number | null)[];
+  /** The whole blend worked out at this height, matching `SnowBlend.days` and `periods`. */
+  days: BlendDay[];
+  periods: BlendPeriod[];
 }
 
 /** A SNOTEL gauge that checked the models. */
@@ -392,6 +416,35 @@ export interface BlendVerification {
    */
   gradient: number;
   models: VerifiedModel[];
+  /** What the gauges said about rain against snow and how fluffy it was; null or absent without enough to learn from. */
+  type?: TypeVerification | null;
+}
+
+/**
+ * The rain/snow line checked against the gauges: each wet day's rain or snow
+ * as measured, against what the blend's own physics makes of a model's
+ * temperatures for the same day there (`type-verify.ts`).
+ */
+export interface TypeVerification {
+  /** Wet days the rain/snow line was checked on, and how many of them the gauges said rained. */
+  wetDays: number;
+  rainDays: number;
+  /** Snowy days with a measured snow ratio. */
+  snowDays: number;
+  /** °C the rain/snow line moves: positive keeps snow going in warmer air than the default. */
+  phaseShiftC: number;
+  /**
+   * Over the snowy days: the ratio the gauges measured (new depth ÷ new
+   * water) and what the physics gave. Shown, not applied: depth sensors run
+   * denser than the snowboards the physics is fitted to.
+   */
+  measuredRatio: number | null;
+  modelRatio: number | null;
+  /** Of the wet days, how many came out the same (rain, snow or a mix) before and after the shift. */
+  matchedBefore: number;
+  matchedAfter: number;
+  /** The model whose temperatures were used. */
+  model: string;
 }
 
 /** The models' snow over some stretch of the past, inches. */

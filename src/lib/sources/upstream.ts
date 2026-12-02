@@ -26,15 +26,19 @@ import { mrmsFileUrl, type MrmsProduct } from "../mrms";
 import { windFileUrl, windRunCheckUrl } from "../wind";
 import {
   BLEND_MODELS,
+  gaugeHindcastUrl,
   modelUrl,
+  parseGaugeHindcasts,
   parseModelRun,
   parsePreviousRuns,
   PAST_MODEL_KEYS,
   pastModelUrl,
   previousRunsUrl,
+  TYPE_MODEL_KEY,
   VERIFY_DAYS,
   VERIFY_MODEL_KEYS,
   type BlendModel,
+  type DeterministicRun,
   type ModelRun,
   type PreviousRuns,
 } from "../openmeteo";
@@ -89,9 +93,11 @@ import type { ConditionsSite, ResortConditions, SnowReport, TerrainStatus } from
 import { buildBlend, type BandRequest } from "../snow-blend";
 import { buildPast } from "../snow-past";
 import { verify } from "../snow-verify";
+import { learnType } from "../type-verify";
 import {
   buildDepths,
   buildReport,
+  dailyChanges,
   dailyWater,
   latestDepthsUrl,
   nearestStation,
@@ -100,6 +106,7 @@ import {
   stationDataUrl,
   stationsUrl,
   verificationDataUrl,
+  verificationDepthUrl,
   verificationStations,
   type SnotelDepth,
   type SnotelStation,
@@ -634,6 +641,19 @@ export async function fetchPreviousRuns(model: BlendModel, points: GaugePoint[])
   return parsePreviousRuns(await openMeteo(previousRunsUrl(model, points)), points.length);
 }
 
+export const TYPE_MODEL = BLEND_MODELS.find((m) => m.key === TYPE_MODEL_KEY)!;
+
+/** The snow-type model's last month of hours at every gauge, in their order. */
+export async function fetchGaugeHindcasts(points: GaugePoint[]): Promise<DeterministicRun[]> {
+  return parseGaugeHindcasts(TYPE_MODEL, await openMeteo(gaugeHindcastUrl(TYPE_MODEL, points)), points.length);
+}
+
+/** The gauges' hourly depth over the verification window, by station id. Slower than the daily readings, so its own request. */
+export async function fetchGaugeDepths(ids: string[], now: number): Promise<Map<string, StationSeries>> {
+  const response = await get(verificationDepthUrl(ids, now, VERIFY_DAYS), "application/json", SNOTEL_TIMEOUT_MS);
+  return parseData(await response.json());
+}
+
 /** The gauges' midnight readings over the verification window, by station id. */
 export async function fetchGaugeData(ids: string[], now: number): Promise<Map<string, StationSeries>> {
   const response = await get(verificationDataUrl(ids, now, VERIFY_DAYS), "application/json", SNOTEL_TIMEOUT_MS);
@@ -645,8 +665,16 @@ export async function fetchVerification(lat: number, lon: number, targetFt: numb
   const near = verificationStations(await fetchSnotelStations(), lat, lon, targetFt);
   if (near.length === 0) return null;
   const points = near.map((n) => gaugePoint(n.station));
-  const [data, runs] = await Promise.all([
+  const [data, depths, hindcasts, runs] = await Promise.all([
     fetchGaugeData(near.map((n) => n.station.id), now),
+    fetchGaugeDepths(near.map((n) => n.station.id), now).catch((error: unknown) => {
+      console.error(`[outside] hourly gauge depth failed: ${error instanceof Error ? error.message : String(error)}`);
+      return null;
+    }),
+    fetchGaugeHindcasts(points).catch((error: unknown) => {
+      console.error(`[outside] ${TYPE_MODEL.key} gauge hindcast failed: ${error instanceof Error ? error.message : String(error)}`);
+      return null;
+    }),
     Promise.all(
       VERIFY_MODELS.map((m) =>
         fetchPreviousRuns(m, points).catch((error: unknown) => {
@@ -656,12 +684,18 @@ export async function fetchVerification(lat: number, lon: number, targetFt: numb
       ),
     ),
   ]);
-  return verify(
+  const verification = verify(
     near.map((n) => ({ ...n, water: dailyWater(data.get(n.station.id)) })),
     VERIFY_MODELS.map((m, i) => ({ key: m.key, runs: near.map((_, s) => runs[i]?.[s] ?? null) })),
     targetFt,
     now,
   );
+  const type = learnType(
+    near.map((n, s) => ({ station: n.station, changes: dailyChanges(data.get(n.station.id), depths?.get(n.station.id)?.get("SNWD"), n.station.utcOffset), hindcast: hindcasts?.[s] ?? null })),
+    now,
+    TYPE_MODEL.key,
+  );
+  return verification && { ...verification, type };
 }
 
 /** Per-visitor and site-wide ceilings on blend lookups; each is up to 11 upstream requests, plus verification's. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { jsonFixture } from "./__fixtures__/load";
 import { BLEND_MODELS, modelUrl, parseDeterministic, parseEnsemble, weightAt, type BlendModel } from "./openmeteo";
-import { buildBlend, buildBuckets, localParts } from "./snow-blend";
+import { buildBlend, buildBuckets, localParts, snowKind, spreadSteps } from "./snow-blend";
 import type { BlendVerification, VerifiedModel } from "./types";
 
 const model = (key: string): BlendModel => BLEND_MODELS.find((m) => m.key === key)!;
@@ -286,9 +286,14 @@ describe("buildBlend, learning from verification and height", () => {
     // 12 mm of water at about 10:1, wet snow near freezing.
     const mid = blend.days[1].snowIn!;
     expect(mid).toBeGreaterThan(4);
-    expect(base.days[1]).toBe(0);
+    expect(base.days[1].snowIn).toBe(0);
     // Colder (a fluffier ratio) and wetter (the prior gradient) at the top.
-    expect(summit.days[1]!).toBeGreaterThan(mid * Math.exp(2 * 0.08));
+    expect(summit.days[1].snowIn!).toBeGreaterThan(mid * Math.exp(2 * 0.08));
+    // Wet snow mid-mountain, drier at the summit; each height has its own hours.
+    expect(blend.days[1].dayKind).toBe("heavy");
+    expect(summit.days[1].dayKind).toBe("powder");
+    expect(summit.days[1].hours.length).toBe(blend.days[1].hours.length);
+    expect(summit.periods[0].label).toBe("Next 5 days");
     expect(summit.elevationFt).toBe(Math.round(2655 * 3.2808 + 2000));
   });
 
@@ -297,12 +302,86 @@ describe("buildBlend, learning from verification and height", () => {
     const flat = buildBlend([ecmwf], NOW, [], { verification: verification([], 0), bands });
     const steep = buildBlend([ecmwf], NOW, [], { verification: verification([], 0.3), bands });
     // Same temperatures at the summit either way; only the precipitation differs, by e^(0.3 × 2).
-    expect(steep.bands[0].days[1]! / flat.bands[0].days[1]!).toBeCloseTo(Math.exp(0.6), 1);
+    expect(steep.bands[0].days[1].snowIn! / flat.bands[0].days[1].snowIn!).toBeCloseTo(Math.exp(0.6), 1);
     expect(steep.days[1].snowIn).toBe(flat.days[1].snowIn);
+  });
+
+  it("moves the rain/snow line by what the gauges taught it", () => {
+    const learned = (phaseShiftC: number) => ({
+      ...verification([]),
+      type: { wetDays: 8, rainDays: 0, snowDays: 6, phaseShiftC, measuredRatio: 9, modelRatio: 18, matchedBefore: 2, matchedAfter: 6, model: "ecmwf" },
+    });
+    // 1.5 °C and humid is mostly rain by default; with the line 1 °C warmer, all snow.
+    const marginal = parseDeterministic(model("ecmwf"), omResponse((t) => ({ ...alta(t), t2: 1.5, levels: { 700: -4, 600: -12, 500: -24 } })));
+    const plain = buildBlend([marginal], NOW).days[1];
+    const shifted = buildBlend([marginal], NOW, [], { verification: learned(1) }).days[1];
+    expect(shifted.snowIn!).toBeGreaterThan(plain.snowIn! * 1.4);
+    expect(plain.dayKind).toBe("mix");
+    expect(shifted.dayKind).not.toBe("mix");
+    // A cold storm is snow either way, at the ratio the physics gives.
+    expect(buildBlend([ecmwf], NOW, [], { verification: learned(1) }).days[1].snowIn).toBeCloseTo(8.5, 1);
   });
 
   it("has no bands unless asked", () => {
     expect(buildBlend([ecmwf], NOW).bands).toEqual([]);
     expect(buildBlend([ecmwf], NOW).verification).toBeNull();
+  });
+});
+
+describe("snow type", () => {
+  it("calls dry snow powder, wet snow heavy, and rain or ice in it a mix", () => {
+    expect(snowKind({ snow: 1.5, swe: 0.1, precip: 0.1, ice: 0 }, 0.1)).toBe("powder");
+    expect(snowKind({ snow: 0.8, swe: 0.1, precip: 0.1, ice: 0 }, 0.1)).toBe("heavy");
+    expect(snowKind({ snow: 0.8, swe: 0.07, precip: 0.1, ice: 0 }, 0.1)).toBe("mix");
+    expect(snowKind({ snow: 1.5, swe: 0.1, precip: 0.115, ice: 0.012 }, 0.1)).toBe("mix");
+    expect(snowKind({ snow: 0.05, swe: 0.005, precip: 0.3, ice: 0 }, 0.1)).toBeNull();
+    expect(snowKind({ snow: null, swe: 0.1, precip: 0.1, ice: 0 }, 0.1)).toBeNull();
+  });
+
+  it("finds a mix where a warm layer aloft melts some of it", () => {
+    // 2 °C at 700 hPa above 740 hPa ground: half the flakes melt into sleet at −3 °C.
+    const sleet = parseDeterministic(model("ecmwf"), omResponse((t) => ({ ...alta(t), t2: -3, levels: { 700: 2, 600: -8, 500: -20 } })));
+    const wednesday = buildBlend([sleet], NOW).days[1];
+    expect(wednesday.dayKind).toBe("mix");
+    expect(wednesday.hours.find((h) => h.hour === 9)!.kind).toBe("mix");
+  });
+
+  it("types each half-day and hour of a cold storm as powder", () => {
+    const ecmwf = parseDeterministic(model("ecmwf"), omResponse(alta));
+    const [today, wednesday] = buildBlend([ecmwf], NOW).days;
+    expect(today.nightKind).toBe("powder");
+    expect(today.dayKind).toBeNull();
+    expect(wednesday.dayKind).toBe("powder");
+    expect(wednesday.nightKind).toBeNull();
+    expect(wednesday.hours.filter((h) => h.kind === "powder").map((h) => h.hour)).toEqual([6, 7, 8, 9, 10, 11]);
+  });
+});
+
+describe("hours", () => {
+  const ecmwf = parseDeterministic(model("ecmwf"), omResponse(alta));
+
+  it("run from now, then 6 AM to 6 AM, and add up to the day", () => {
+    const [today, wednesday] = buildBlend([ecmwf], NOW).days;
+    expect(today.hours[0].hour).toBe(15);
+    expect(today.hours).toHaveLength(15);
+    expect(wednesday.hours).toHaveLength(24);
+    expect(wednesday.hours[0].hour).toBe(6);
+    const total = today.hours.reduce((a, h) => a + h.snowIn, 0);
+    expect(total).toBeCloseTo(today.snowIn!, 0);
+    // The storm: midnight to noon on the 14th, which is the first day's night.
+    const snowy = today.hours.filter((h) => h.snowIn > 0).map((h) => h.hour);
+    expect(snowy).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(today.hours.find((h) => h.hour === 2)!.kind).toBe("powder");
+    expect(today.hours[0].tempF).toBe(18);
+  });
+
+  it("spread a six-hourly model's steps over the hours between", () => {
+    expect(spreadSteps([1, null, null, 6, null, 3])).toEqual([1, 2, 2, 2, 1.5, 1.5]);
+    expect(spreadSteps([null, 2, 2])).toEqual([null, 2, 2]);
+    const aifs = parseDeterministic(model("aifs"), omResponse(alta, { every: 6 }));
+    const [today] = buildBlend([aifs], NOW).days;
+    const snowy = today.hours.filter((h) => h.snowIn > 0);
+    // Not one spike every six hours: every storm hour gets some.
+    expect(snowy.length).toBeGreaterThanOrEqual(6);
   });
 });

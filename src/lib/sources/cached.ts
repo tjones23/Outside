@@ -1,13 +1,15 @@
 import { cacheLife } from "next/cache";
 import { airNowHour, hourIso } from "../air-quality";
 import { buildNdfdFrames, forecastProduct, pickNdfdTimes } from "../forecast";
-import { BLEND_MODELS, type ModelRun, type PreviousRuns } from "../openmeteo";
+import { BLEND_MODELS, type DeterministicRun, type ModelRun, type PreviousRuns } from "../openmeteo";
 import { buildDays, type GridAmounts, type PeriodForecast, type PointInfo } from "../point-forecast";
 import { buildBlend, type BandRequest } from "../snow-blend";
 import { buildPast } from "../snow-past";
 import { verify } from "../snow-verify";
+import { learnType } from "../type-verify";
 import {
   buildReport,
+  dailyChanges,
   dailyWater,
   nearestStation,
   verificationStations,
@@ -49,8 +51,11 @@ import {
   fetchAirNowHour,
   fetchAlertFeed,
   fetchGaugeData,
+  fetchGaugeDepths,
+  fetchGaugeHindcasts,
   fetchPreviousRuns,
   gaugePoint,
+  TYPE_MODEL,
   VERIFY_MODELS,
   type GaugePoint,
   fetchFireIncidents,
@@ -475,6 +480,30 @@ async function getPreviousRuns(key: string, points: GaugePoint[]): Promise<Fetch
   }
 }
 
+/** The snow-type model's last month of hours at a set of gauges; the window moves daily. */
+async function getGaugeHindcasts(points: GaugePoint[]): Promise<Fetched<DeterministicRun[]>> {
+  "use cache";
+  try {
+    const value = await fetchGaugeHindcasts(points);
+    cacheLife("verification");
+    return { ok: true, value };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** A set of gauges' hourly depth over the verification window. */
+async function getGaugeDepths(ids: string[]): Promise<Fetched<Map<string, StationSeries>>> {
+  "use cache";
+  try {
+    const value = await fetchGaugeDepths(ids, Date.now());
+    cacheLife("verification");
+    return { ok: true, value };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
 /** A set of gauges' daily readings over the verification window. */
 async function getGaugeData(ids: string[]): Promise<Fetched<Map<string, StationSeries>>> {
   "use cache";
@@ -500,8 +529,10 @@ async function getVerification(lat: number, lon: number, targetFt: number, now: 
   const near = verificationStations(stations.value, lat, lon, targetFt);
   if (near.length === 0) return null;
   const points = near.map((n) => gaugePoint(n.station));
-  const [data, runs] = await Promise.all([
+  const [data, depths, hindcasts, runs] = await Promise.all([
     getGaugeData(near.map((n) => n.station.id)),
+    getGaugeDepths(near.map((n) => n.station.id)),
+    getGaugeHindcasts(points),
     Promise.all(VERIFY_MODELS.map((m) => getPreviousRuns(m.key, points))),
   ]);
   if (!data.ok) {
@@ -509,7 +540,22 @@ async function getVerification(lat: number, lon: number, targetFt: number, now: 
     return null;
   }
   for (const [i, r] of runs.entries()) if (!r.ok) console.error(`[outside] previous ${VERIFY_MODELS[i].key} runs failed: ${r.error}`);
-  return verify(
+  if (!depths.ok) console.error(`[outside] hourly gauge depth failed: ${depths.error}`);
+  if (!hindcasts.ok) console.error(`[outside] ${TYPE_MODEL.key} gauge hindcast failed: ${hindcasts.error}`);
+  const type = learnType(
+    near.map((n, s) => ({
+      station: n.station,
+      changes: dailyChanges(
+        data.value.get(n.station.id),
+        depths.ok ? depths.value.get(n.station.id)?.get("SNWD") : undefined,
+        n.station.utcOffset,
+      ),
+      hindcast: hindcasts.ok ? (hindcasts.value[s] ?? null) : null,
+    })),
+    now,
+    TYPE_MODEL.key,
+  );
+  const verification = verify(
     near.map((n) => ({ ...n, water: dailyWater(data.value.get(n.station.id)) })),
     VERIFY_MODELS.map((m, i) => {
       const r = runs[i];
@@ -518,6 +564,7 @@ async function getVerification(lat: number, lon: number, targetFt: number, now: 
     targetFt,
     now,
   );
+  return verification && { ...verification, type };
 }
 
 /**

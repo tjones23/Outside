@@ -1,7 +1,7 @@
 import { BLEND_MODELS, weightAt, type BlendModel, type DeterministicRun, type ModelRun, type SurfaceSeries } from "./openmeteo";
 import { columnMax, snowRatio, snowShare, standardPressure, warmestAloft, type Level } from "./snow-ratio";
 import { precipFactor, weightFactor } from "./snow-verify";
-import type { BlendDay, BlendModelTotal, BlendSpan, BlendVerification, ElevationBand, SnowBlend } from "./types";
+import type { BlendDay, BlendHour, BlendModelTotal, BlendSpan, BlendVerification, ElevationBand, SnowBlend, SnowKind } from "./types";
 
 /**
  * The snow blend: every model's precipitation turned into snow with
@@ -94,6 +94,8 @@ export interface Hourly {
   snow: Series;
   swe: Series;
   precip: Series;
+  /** Precipitation that isn't snow falling into air at or below freezing: sleet and freezing rain. */
+  ice: Series;
   tempC: Series;
 }
 
@@ -122,9 +124,11 @@ export interface Adjust {
   tempShiftC: number;
   pressureScale: number;
   precip: (key: string) => number;
+  /** The rain/snow line's shift, learned from what nearby gauges saw fall. */
+  phaseShiftC: number;
 }
 
-export const NO_ADJUST: Adjust = { tempShiftC: 0, pressureScale: 1, precip: () => 1 };
+export const NO_ADJUST: Adjust = { tempShiftC: 0, pressureScale: 1, precip: () => 1, phaseShiftC: 0 };
 
 /** The standard atmosphere's 6.5 °C per km. */
 const LAPSE_C_PER_M = 0.0065;
@@ -137,11 +141,19 @@ export function adjustFor(verification: BlendVerification | null, fromM: number,
     tempShiftC: -LAPSE_C_PER_M * dzM,
     pressureScale: standardPressure(fromM + dzM) / standardPressure(fromM),
     precip: (key) => precipFactor(verification, key, dzFt),
+    phaseShiftC: verification?.type?.phaseShiftC ?? 0,
   };
 }
 
 function surfaceAt(run: DeterministicRun, i: number, adjust: Adjust): number {
   return (run.surfaceHPa[i] ?? standardPressure(run.elevation ?? 0)) * adjust.pressureScale;
+}
+
+/** A run's own column at hour `i`: the warmest level the flakes fall through, and the warmest aloft. */
+export function columnAt(run: DeterministicRun, i: number): { col: number | null; aloft: number | null } {
+  const levels = levelsAt(run, i);
+  const surface = surfaceAt(run, i, NO_ADJUST);
+  return { col: columnMax(levels, surface, run.tempC[i]), aloft: warmestAloft(levels, surface) };
 }
 
 const shifted = (t: number | null, adjust: Adjust) => (t === null ? null : t + adjust.tempShiftC);
@@ -180,18 +192,19 @@ function hourSnow(
   column: { col: number | null; aloft: number | null },
   adjust: Adjust,
   factor: number,
-): { snow: number; swe: number; precip: number } | null {
+): { snow: number; swe: number; precip: number; ice: number } | null {
   const raw = s.precipMm[i];
   if (raw === null) return null;
   const precipMm = raw * factor;
   const tempC = shifted(s.tempC[i], adjust);
   const snowCm = s.snowfallCm[i] === null ? null : s.snowfallCm[i]! * factor;
   const modelShare = snowCm !== null && precipMm > 0 ? Math.min(1, snowCm / SNOW_CM_PER_MM / precipMm) : null;
-  const share = precipMm > 0 ? snowShare({ tempC, rh: s.rh[i], warmestAloftC: column.aloft, modelShare }) : 0;
+  const share = precipMm > 0 ? snowShare({ tempC, rh: s.rh[i], warmestAloftC: column.aloft, modelShare, shiftC: adjust.phaseShiftC }) : 0;
   const colMax = column.col !== null ? Math.max(column.col, tempC ?? -Infinity) : tempC;
   const ratio = colMax !== null ? snowRatio(colMax, s.windMs[i]) : 10;
   const sweMm = precipMm * share;
-  return { snow: (sweMm * ratio) / MM_PER_IN, swe: sweMm / MM_PER_IN, precip: precipMm / MM_PER_IN };
+  const iceMm = tempC !== null && tempC <= 0 ? precipMm - sweMm : 0;
+  return { snow: (sweMm * ratio) / MM_PER_IN, swe: sweMm / MM_PER_IN, precip: precipMm / MM_PER_IN, ice: iceMm / MM_PER_IN };
 }
 
 function hourly(
@@ -202,19 +215,23 @@ function hourly(
   adjust: Adjust,
   factor: number,
 ): Hourly {
-  const out: Hourly = { snow: [], swe: [], precip: [], tempC: [] };
+  const out: Hourly = { snow: [], swe: [], precip: [], ice: [], tempC: [] };
   axis.forEach((t, h) => {
     const i = index.get(t);
     const r = i === undefined ? null : hourSnow(s, i, column(h, i), adjust, factor);
     out.snow[h] = r?.snow ?? null;
     out.swe[h] = r?.swe ?? null;
     out.precip[h] = r?.precip ?? null;
+    out.ice[h] = r?.ice ?? null;
     out.tempC[h] = i === undefined ? null : shifted(s.tempC[i], adjust);
   });
   return out;
 }
 
 // --- Half-day totals ---------------------------------------------------------------
+
+type Amount = "snow" | "swe" | "precip" | "ice";
+const AMOUNTS: readonly Amount[] = ["snow", "swe", "precip", "ice"];
 
 /**
  * A run's total over a half-day, or null unless it covers it. Six-hourly
@@ -251,17 +268,18 @@ interface ModelBuckets {
   snow: (number | null)[][];
   swe: (number | null)[][];
   precip: (number | null)[][];
+  ice: (number | null)[][];
   /** Deterministic only: [max, min] °C in each half-day. */
   temp: ([number, number] | null)[];
 }
 
 function totals(runs: Hourly[], buckets: Bucket[]) {
-  const pick = (key: "snow" | "swe" | "precip") =>
+  const pick = (key: Amount) =>
     runs.map((r) => {
       const span = dataSpan(r[key]);
       return buckets.map((b) => bucketTotal(r[key], b, span));
     });
-  return { snow: pick("snow"), swe: pick("swe"), precip: pick("precip") };
+  return { snow: pick("snow"), swe: pick("swe"), precip: pick("precip"), ice: pick("ice") };
 }
 
 function tempRange(run: Hourly, b: Bucket): [number, number] | null {
@@ -304,7 +322,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 type Weigh = (model: BlendModel, leadHours: number) => number;
 
 /** Each model's (or ensemble's mean) value per half-day, and its weight there. */
-function blendBucket(models: ModelBuckets[], key: "snow" | "swe" | "precip", b: number, leadHours: number, weigh: Weigh): number | null {
+function blendBucket(models: ModelBuckets[], key: Amount, b: number, leadHours: number, weigh: Weigh): number | null {
   let sum = 0;
   let weights = 0;
   let plain = 0;
@@ -429,6 +447,117 @@ const PERIODS = [
   { label: "Days 11–15", from: 10, to: 15 },
 ];
 
+// --- Snow type -----------------------------------------------------------------------
+
+/** At least this share of the water falling as something other than snow makes it a mix… */
+export const MIX_SHARE = 0.25;
+/** …as does this share falling as sleet or freezing rain. */
+export const ICE_SHARE = 0.1;
+/** Snow below this ratio is wet and heavy (it rounds to 10:1 or less): Kuchera's column near −1 °C or warmer. */
+export const HEAVY_RATIO = 10.5;
+/** Less snow than this in a half-day, or an hour, has no type worth showing. */
+export const KIND_MIN_HALF_DAY_IN = 0.1;
+export const KIND_MIN_HOUR_IN = 0.01;
+
+/**
+ * What kind of snow some blended totals are: a mix when enough of the water
+ * comes as rain, sleet or freezing rain; otherwise heavy or powder by the
+ * snow ratio. Null without enough snow to call it anything.
+ */
+export function snowKind(a: Record<Amount, number | null>, minSnowIn: number): SnowKind | null {
+  const { snow, swe, precip, ice } = a;
+  if (snow === null || swe === null || precip === null || snow < minSnowIn || swe <= 0 || precip <= 0) return null;
+  const notSnow = Math.max(0, precip - swe) / precip;
+  if (notSnow >= MIX_SHARE || (ice ?? 0) / precip >= ICE_SHARE) return "mix";
+  return snow / swe < HEAVY_RATIO ? "heavy" : "powder";
+}
+
+// --- Hour by hour ----------------------------------------------------------------------
+
+/**
+ * A stepped series as hourly: each value is the total since the step before,
+ * so it is spread evenly over those hours (up to six). Hourly runs pass
+ * through unchanged; three- and six-hourly ones stop looking like spikes.
+ */
+export function spreadSteps(series: Series): Series {
+  const out: Series = series.map(() => null);
+  let prev = -1;
+  series.forEach((v, h) => {
+    if (v === null) return;
+    const from = prev < 0 ? h : Math.max(prev + 1, h - 5);
+    for (let k = from; k <= h; k++) out[k] = v / (h - from + 1);
+    prev = h;
+  });
+  return out;
+}
+
+function weightedMean(parts: { w: number; v: number }[]): number | null {
+  if (parts.length === 0) return null;
+  const weights = parts.reduce((a, p) => a + p.w, 0);
+  // Only zero-weight models here: a plain mean beats nothing, as for the half-days.
+  if (weights <= 0) return parts.reduce((a, p) => a + p.v, 0) / parts.length;
+  return parts.reduce((a, p) => a + p.w * p.v, 0) / weights;
+}
+
+/** The blend hour by hour: each model (an ensemble by its members' mean) weighted at that hour's lead. */
+function blendHours(hours: ModelHours["models"], axis: number[], now: number, weigh: Weigh) {
+  const spread = hours.map(({ model, series }) => ({
+    model,
+    members: series.map((s) => ({
+      snow: spreadSteps(s.snow),
+      swe: spreadSteps(s.swe),
+      precip: spreadSteps(s.precip),
+      ice: spreadSteps(s.ice),
+      tempC: s.tempC,
+    })),
+  }));
+  const out: Record<Amount | "tempC", Series> = { snow: [], swe: [], precip: [], ice: [], tempC: [] };
+  axis.forEach((t, h) => {
+    const lead = Math.max(0, (t - now) / HOUR);
+    for (const key of [...AMOUNTS, "tempC"] as const) {
+      const parts: { w: number; v: number }[] = [];
+      for (const m of spread) {
+        if (key === "tempC" && m.model.kind !== "deterministic") continue;
+        const values = m.members.map((s) => s[key][h]).filter((v): v is number => v !== null);
+        if (values.length === 0) continue;
+        parts.push({ w: weigh(m.model, lead), v: values.reduce((a, c) => a + c, 0) / values.length });
+      }
+      out[key][h] = weightedMean(parts);
+    }
+  });
+  return out;
+}
+
+/**
+ * A half-day's hours, scaled so they add up to the half-day's blend: the
+ * hours give the timing, the half-day the total, so the chart and the row
+ * above it always agree.
+ */
+function bucketHours(b: Bucket, bi: number, axis: number[], timezone: string, hourly: ReturnType<typeof blendHours>, halfDay: Record<Amount, (number | null)[]>): BlendHour[] {
+  const scaled = {} as Record<Amount, number[]>;
+  for (const key of AMOUNTS) {
+    const raw = b.hours.map((h) => hourly[key][h] ?? 0);
+    const sum = raw.reduce((a, c) => a + c, 0);
+    const target = halfDay[key][bi];
+    if (target === null) scaled[key] = raw;
+    else if (sum > 0) scaled[key] = raw.map((v) => (v * target) / sum);
+    else scaled[key] = raw.map(() => target / raw.length);
+  }
+  return b.hours.map((h, k) => {
+    const a = { snow: scaled.snow[k], swe: scaled.swe[k], precip: scaled.precip[k], ice: scaled.ice[k] };
+    return {
+      time: axis[h],
+      hour: localParts(axis[h], timezone).hour,
+      snowIn: round2(a.snow),
+      precipIn: round2(a.precip),
+      kind: snowKind(a, KIND_MIN_HOUR_IN),
+      tempF: toF(hourly.tempC[h]),
+    };
+  });
+}
+
+// --- At one height -------------------------------------------------------------------
+
 /** Every model's half-day totals and their weighted blend, at one height. */
 function blendAt(runs: ModelRun[], now: number, adjust: Adjust, weigh: Weigh) {
   const { axis, timezone, elevation, models: hours } = modelHours(runs, adjust);
@@ -440,7 +569,9 @@ function blendAt(runs: ModelRun[], now: number, adjust: Adjust, weigh: Weigh) {
   }));
 
   const lead = (b: Bucket) => Math.max(0, (b.mid - now) / HOUR);
-  const blendOf = (key: "snow" | "swe" | "precip") => buckets.map((b, i) => blendBucket(models, key, i, lead(b), weigh));
+  const blendOf = (key: Amount) => buckets.map((b, i) => blendBucket(models, key, i, lead(b), weigh));
+  const halfDay = { snow: blendOf("snow"), swe: blendOf("swe"), precip: blendOf("precip"), ice: blendOf("ice") };
+  const hourly = blendHours(hours, axis, now, weigh);
 
   // Rows: a day half-day and the night after it; the first may be a night alone.
   const rows: number[][] = [];
@@ -450,18 +581,40 @@ function blendAt(runs: ModelRun[], now: number, adjust: Adjust, weigh: Weigh) {
     else rows.push([i]);
   });
 
-  return {
-    timezone,
-    elevation,
-    buckets,
-    models,
-    rows,
-    lead,
-    snow: blendOf("snow"),
-    swe: blendOf("swe"),
-    precip: blendOf("precip"),
-    periods: PERIODS.filter((p) => rows.length >= p.to),
-  };
+  const kindOf = (b: number | undefined) =>
+    b === undefined
+      ? null
+      : snowKind({ snow: halfDay.snow[b], swe: halfDay.swe[b], precip: halfDay.precip[b], ice: halfDay.ice[b] }, KIND_MIN_HALF_DAY_IN);
+  const { snow, swe, precip } = halfDay;
+
+  const days: BlendDay[] = rows.slice(0, 15).map((idx) => {
+    const dayB = idx.find((b) => buckets[b].half === "day");
+    const nightB = idx.find((b) => buckets[b].half === "night");
+    const s = span(models, idx, snow);
+    const w = sumOf(swe, idx);
+    const p = sumOf(precip, idx);
+    return {
+      date: buckets[idx[0]].date,
+      nightOnly: dayB === undefined,
+      ...s,
+      dayIn: dayB === undefined || snow[dayB] === null ? null : round1(snow[dayB]!),
+      nightIn: nightB === undefined || snow[nightB] === null ? null : round1(snow[nightB]!),
+      dayKind: kindOf(dayB),
+      nightKind: kindOf(nightB),
+      precipIn: p === null ? null : round2(p),
+      ratio: s.snowIn !== null && w !== null && w >= 0.02 ? Math.round(s.snowIn / w) : null,
+      high: dayB === undefined ? null : toF(blendTemp(models, dayB, lead(buckets[dayB]), 0, weigh)),
+      low: nightB === undefined ? null : toF(blendTemp(models, nightB, lead(buckets[nightB]), 1, weigh)),
+      hours: idx.flatMap((b) => bucketHours(buckets[b], b, axis, timezone, hourly, halfDay)),
+    };
+  });
+
+  const periods = PERIODS.filter((p) => rows.length >= p.to).map((p) => ({
+    label: p.label,
+    ...span(models, rows.slice(p.from, p.to).flat(), snow),
+  }));
+
+  return { timezone, elevation, days, periods };
 }
 
 /** A resort's base or summit, to work the blend out at as well. */
@@ -491,53 +644,20 @@ export function buildBlend(runs: ModelRun[], now: number, failed: string[] = [],
   const offset = verification && here !== null ? here * FT_PER_M - verification.targetFt : 0;
   const atFt = (dzFt: number) => adjustFor(verification, here ?? 0, dzFt + offset);
 
-  const { timezone, elevation, buckets, models, rows, lead, snow, swe, precip, periods: stretches } = blendAt(runs, now, atFt(0), weigh);
+  const { timezone, elevation, days, periods } = blendAt(runs, now, atFt(0), weigh);
 
-  const days: BlendDay[] = rows.map((idx) => {
-    const dayB = idx.find((b) => buckets[b].half === "day");
-    const nightB = idx.find((b) => buckets[b].half === "night");
-    const s = span(models, idx, snow);
-    const w = sumOf(swe, idx);
-    return {
-      date: buckets[idx[0]].date,
-      nightOnly: dayB === undefined,
-      ...s,
-      dayIn: dayB === undefined || snow[dayB] === null ? null : round1(snow[dayB]!),
-      nightIn: nightB === undefined || snow[nightB] === null ? null : round1(snow[nightB]!),
-      precipIn: (() => {
-        const p = sumOf(precip, idx);
-        return p === null ? null : round2(p);
-      })(),
-      ratio: s.snowIn !== null && w !== null && w >= 0.02 ? Math.round(s.snowIn / w) : null,
-      high: dayB === undefined ? null : toF(blendTemp(models, dayB, lead(buckets[dayB]), 0, weigh)),
-      low: nightB === undefined ? null : toF(blendTemp(models, nightB, lead(buckets[nightB]), 1, weigh)),
-    };
-  });
-
-  const periods = stretches.map((p) => ({ label: p.label, ...span(models, rows.slice(p.from, p.to).flat(), snow) }));
-
-  const bandRows = rows.slice(0, 15);
   const bands: ElevationBand[] =
     here === null
       ? []
       : (options.bands ?? []).map((band) => {
           const at = blendAt(runs, now, atFt(band.elevationFt - here * FT_PER_M), weigh);
-          const total = (idx: number[]) => {
-            const s = sumOf(at.snow, idx);
-            return s === null ? null : round1(s);
-          };
-          return {
-            label: band.label,
-            elevationFt: Math.round(band.elevationFt),
-            days: bandRows.map(total),
-            periods: stretches.map((p) => total(rows.slice(p.from, p.to).flat())),
-          };
+          return { label: band.label, elevationFt: Math.round(band.elevationFt), days: at.days, periods: at.periods };
         });
 
   return {
     timezone,
     elevationM: elevation,
-    days: days.slice(0, 15),
+    days,
     periods,
     loaded: runs.map((r) => r.key),
     failed,

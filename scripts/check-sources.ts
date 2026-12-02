@@ -195,12 +195,16 @@ async function main(): Promise<void> {
     ]);
     const next5 = blend.periods[0];
     const failed = blend.failed.length > 0 ? `, failed: ${blend.failed.join(", ")}` : "";
-    const bands = blend.bands.map((b) => `${b.label.toLowerCase()} ${b.periods[0] ?? "?"}″`).join(", ");
+    const bands = blend.bands.map((b) => `${b.label.toLowerCase()} ${b.periods[0]?.snowIn ?? "?"}″`).join(", ");
     const v = blend.verification;
     const checked = v
       ? `; checked against ${v.stations.length} gauges, ${v.models.filter((m) => m.wetDays > 0).length} models scored`
       : "; no gauges";
-    return `${blend.loaded.length}/${blend.loaded.length + blend.failed.length} models, next 5 days ${next5?.snowIn ?? "?"}″ (${bands})${failed}${checked}`;
+    const t = v?.type;
+    const type = t
+      ? `; rain/snow from ${t.wetDays} wet days: line ${t.phaseShiftC >= 0 ? "+" : ""}${t.phaseShiftC} °C, matched ${t.matchedBefore}→${t.matchedAfter}, ratio measured ${t.measuredRatio ?? "?"}:1 vs ${t.modelRatio ?? "?"}:1`
+      : "; no rain/snow line learned";
+    return `${blend.loaded.length}/${blend.loaded.length + blend.failed.length} models, next 5 days ${next5?.snowIn ?? "?"}″ (${bands})${failed}${checked}${type}`;
   });
 
   await check("Open-Meteo past + SNOTEL (Alta)", async () => {
