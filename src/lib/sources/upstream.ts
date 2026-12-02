@@ -164,6 +164,16 @@ import {
   parsePerimeters,
   perimetersUrl,
 } from "../wildfire";
+import type { ResortWebcams, Webcam, WebcamFeed, WebcamImage } from "../webcams";
+import { hdrelayFrameUrl, hdrelayPosterUrl, hdrelayWatchUrl, parseHttpDate } from "../webcams-hdrelay";
+import { parseRoundshotLocation, roundshotLatestUrl } from "../webcams-roundshot";
+import {
+  camstreamerEmbedUrl,
+  parseCamstreamerLocation,
+  youtubeThumbUrl,
+  youtubeWatchUrl,
+  type YoutubeThumb,
+} from "../webcams-youtube";
 
 /**
  * Every upstream request, uncached and framework-free.
@@ -1084,4 +1094,107 @@ export async function fetchRoadWeather(apiKey: string, now: number): Promise<Roa
  */
 export async function fetchPlows(apiKey: string, now: number): Promise<Snowplow[]> {
   return parsePlows(await fetchCotripFeed("snowPlows", apiKey), now);
+}
+
+/**
+ * A GET whose status and headers the caller looks at itself, body unread: a
+ * redirect isn't followed, and any status comes back. Not HEAD, which
+ * HDRelay's image server answers with a 500.
+ */
+async function peek(url: string): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      redirect: "manual",
+      headers: { "User-Agent": userAgent() },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
+    });
+  } catch (error) {
+    throw new UpstreamError(url, null, `${new URL(url).host}: ${(error as Error).message}`);
+  }
+  await response.body?.cancel();
+  return response;
+}
+
+/** Where `url` redirects to. Throws when it answers anything but a redirect. */
+async function redirectTarget(url: string): Promise<string> {
+  const response = await peek(url);
+  const location = response.headers.get("location");
+  if (response.status < 300 || response.status >= 400 || !location) {
+    throw new UpstreamError(url, response.status, `${new URL(url).host} answered ${response.status}, not a redirect`);
+  }
+  return new URL(location, url).href;
+}
+
+/** The image at `url`, headers only; null when it's missing. Throws on anything else that isn't an image. */
+async function imageAt(url: string): Promise<Response | null> {
+  const response = await peek(url);
+  if (response.status === 404) return null;
+  const type = response.headers.get("content-type") ?? "";
+  if (!response.ok || !type.startsWith("image/")) {
+    throw new UpstreamError(url, response.status, `${new URL(url).host} answered ${response.status} ${type}`.trim());
+  }
+  return response;
+}
+
+/** A live stream's thumbnail: full size where YouTube has one. Throws when it has neither. */
+async function youtubeImage(video: string): Promise<string> {
+  for (const size of ["maxresdefault_live", "hqdefault_live"] satisfies YoutubeThumb[]) {
+    const url = youtubeThumbUrl(video, size);
+    if (await imageAt(url)) return url;
+  }
+  throw new UpstreamError(youtubeWatchUrl(video), 404, `YouTube has no live thumbnail for ${video}`);
+}
+
+async function readWebcam(cam: Webcam, timeZone: string): Promise<WebcamImage> {
+  const { name, source } = cam;
+  switch (source.kind) {
+    case "roundshot": {
+      const url = roundshotLatestUrl(source.cam);
+      const location = await redirectTarget(url);
+      let latest: { imageUrl: string; takenAt: number };
+      try {
+        latest = parseRoundshotLocation(location, timeZone);
+      } catch (error) {
+        throw new UpstreamError(url, null, `backend.roundshot.com: ${(error as Error).message}`);
+      }
+      return { name, provider: "roundshot", ...latest, watchUrl: source.page ?? null };
+    }
+    case "hdrelay": {
+      const url = hdrelayPosterUrl(source.cam);
+      if (!(await imageAt(url))) throw new UpstreamError(url, 404, `HDRelay has no ${source.cam}`);
+      return { name, provider: "hdrelay", imageUrl: url, takenAt: null, watchUrl: hdrelayWatchUrl(source.cam) };
+    }
+    case "hdrelay-frames": {
+      const url = hdrelayFrameUrl(source.camera, source.profile);
+      const image = await imageAt(url);
+      if (!image) throw new UpstreamError(url, 404, `HDRelay has no frames for ${source.camera}`);
+      return { name, provider: "hdrelay", imageUrl: url, takenAt: parseHttpDate(image.headers.get("last-modified")), watchUrl: null };
+    }
+    case "youtube":
+      return { name, provider: "youtube", imageUrl: await youtubeImage(source.video), takenAt: null, watchUrl: youtubeWatchUrl(source.video) };
+    case "camstreamer": {
+      const url = camstreamerEmbedUrl(source.embed);
+      const location = await redirectTarget(url);
+      let video: string;
+      try {
+        video = parseCamstreamerLocation(location);
+      } catch (error) {
+        throw new UpstreamError(url, null, `camstreamer.com: ${(error as Error).message}`);
+      }
+      return { name, provider: "youtube", imageUrl: await youtubeImage(video), takenAt: null, watchUrl: youtubeWatchUrl(video) };
+    }
+  }
+}
+
+/** Every cam's newest image. A cam that fails is left out and named in `errors`; all failing is an error. */
+export async function fetchWebcams(feed: WebcamFeed): Promise<ResortWebcams> {
+  const results = await Promise.allSettled(feed.cams.map((cam) => readWebcam(cam, feed.timeZone)));
+  const cams = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  const errors = results.flatMap((r, i) =>
+    r.status === "rejected" ? [`${feed.cams[i].name}: ${(r.reason as Error).message}`] : [],
+  );
+  if (cams.length === 0 && results[0]?.status === "rejected") throw results[0].reason;
+  return { resortId: feed.resortId, name: feed.name, cams, errors };
 }

@@ -23,6 +23,7 @@ import { convectiveDate } from "../reports";
 import type { ConditionsSite, ResortConditions } from "../resort-conditions";
 import { utcDate } from "../smoke";
 import type { SnowpackData } from "../snowpack";
+import type { ResortWebcams, WebcamFeed } from "../webcams";
 import type {
   AirQualityData,
   AirQualitySite,
@@ -71,6 +72,7 @@ import {
   fetchPoint,
   fetchReportDay,
   fetchResortConditions,
+  fetchWebcams,
   fetchSmokeDay,
   fetchSnotelDepths,
   fetchSnowpack,
@@ -754,6 +756,18 @@ export async function getResortConditions(site: ConditionsSite): Promise<Fetched
   try {
     const value = await fetchResortConditions(site);
     cacheLife("resortConditions");
+    return { ok: true, value };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** A resort's webcams' newest images: one entry per resort, shared by everyone. */
+export async function getWebcams(feed: WebcamFeed): Promise<Fetched<ResortWebcams>> {
+  "use cache";
+  try {
+    const value = await fetchWebcams(feed);
+    cacheLife("webcams");
     return { ok: true, value };
   } catch (error) {
     return failure(error);

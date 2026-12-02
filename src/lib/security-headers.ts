@@ -35,8 +35,19 @@ export const MAP_HOSTS = [
   ...EXPLORE_HOSTS,
 ] as const;
 
-/** Images the page shows itself: NWS's forecast color scales, under the legend. */
-export const IMAGE_HOSTS = ["https://digital.weather.gov"] as const;
+/**
+ * Images the page shows itself: NWS's forecast color scales, under the
+ * legend, and resorts' webcams, straight from the camera companies (the
+ * server only works out which image is newest; see `src/lib/webcams.ts`).
+ * Roundshot serves its captures from numbered `storageN` hosts.
+ */
+export const IMAGE_HOSTS = [
+  "https://digital.weather.gov",
+  "https://i.ytimg.com",
+  "https://watch.hdrelay.io",
+  "https://img.hdrelay.com",
+  "https://*.roundshot.com",
+] as const;
 
 /**
  * React's streaming renderer puts one fixed inline script in the prerendered
