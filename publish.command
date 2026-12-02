@@ -8,18 +8,28 @@
 # exactly one thing: pull main and run `./run-prod.command rebuild`. That
 # command is fixed on the server, in ~/.ssh/authorized_keys:
 #
-#   command="export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH; cd ~/Documents/Dev/Outside && git pull --ff-only && ./run-prod.command rebuild",restrict ssh-ed25519 AAAA... outside-publish
+#   command="export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH; cd /path/to/Outside && git pull --ff-only && ./run-prod.command rebuild",restrict ssh-ed25519 AAAA... outside-publish
 #
 # so nothing sent from here can change what runs there. The server deploys
 # whatever is on GitHub's main, which is why this pushes first and refuses to
 # run with uncommitted or unpushed-elsewhere work.
+#
+# Where to publish lives outside git, in .publish.local beside this file:
+#
+#   PUBLISH_SERVER="user@server-host"         # required
+#   PUBLISH_KEY="$HOME/.ssh/outside_publish"  # optional; this is the default
+#
+# Either can also come from the environment.
 
 set -uo pipefail
 
-SERVER="TonyJones@192.168.1.17"
-KEY="$HOME/.ssh/outside_publish"
-
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+
+# shellcheck source=/dev/null
+[ -f .publish.local ] && source .publish.local
+
+SERVER="${PUBLISH_SERVER:-}"
+KEY="${PUBLISH_KEY:-$HOME/.ssh/outside_publish}"
 
 finish() {
   echo
@@ -31,6 +41,8 @@ finish() {
 
 fail() { echo "✗ $*" >&2; finish 1; }
 
+[ -n "$SERVER" ] ||
+  fail "No server set. Create .publish.local here with PUBLISH_SERVER=\"user@server-host\"."
 [ -f "$KEY" ] || fail "No key at $KEY."
 
 branch="$(git rev-parse --abbrev-ref HEAD)" || fail "Not a git checkout."
