@@ -7,7 +7,6 @@ import { alertContains, byPriority } from "@/lib/alerts";
 import { useFilters, useSavedLocations } from "@/lib/client-store";
 import { selectedOutlook } from "@/lib/filters";
 import { forecastProduct } from "@/lib/forecast";
-import { US_BOUNDS } from "@/lib/geo";
 import { buildStyle, keepOverlays, type StyleOptions } from "@/lib/map-style";
 import {
   PRECIP_TYPE_ATTRIBUTION,
@@ -58,10 +57,22 @@ setWorkerUrl(`/map-worker?v=${getVersion()}`);
 
 const NO_FRAMES: RadarFrame[] = [];
 
-const US: [[number, number], [number, number]] = [
-  [US_BOUNDS[0][1], US_BOUNDS[0][0]],
-  [US_BOUNDS[1][1], US_BOUNDS[1][0]],
-];
+/** Where the map opens when the viewer's location isn't known: New York City. */
+const DEFAULT_CENTER: LatLng = [40.7128, -74.006];
+
+/**
+ * The opening scale: about 100 miles across a 2560-pixel-wide (1440p) screen,
+ * so narrower windows show proportionally less at the same scale.
+ */
+const OPEN_SPAN_METERS = 100 * 1609.344;
+const OPEN_SPAN_PIXELS = 2560;
+
+/** The zoom at which `OPEN_SPAN_METERS` fills `OPEN_SPAN_PIXELS` at latitude `lat` (512-px tiles). */
+function openingZoom(lat: number): number {
+  const metersPerPixel = OPEN_SPAN_METERS / OPEN_SPAN_PIXELS;
+  const equator = 40_075_016.686;
+  return Math.log2((equator * Math.cos((lat * Math.PI) / 180)) / (512 * metersPerPixel));
+}
 
 /** Tilted past this, the map raises its terrain. */
 const TERRAIN_PITCH = 5;
@@ -242,7 +253,7 @@ export default function StormMap({ active }: { active: boolean }) {
             />
           )}
           <MapLoadingIndicator busy={busy} />
-          <FitOnShow active={active} />
+          <FitOnShow active={active} home={location.coord} />
           {recenter && <Recenter key={recenter.n} to={recenter.to} zoom={recenter.zoom} />}
         </GLProvider>
       )}
@@ -417,8 +428,8 @@ function useGLMap(options: StyleOptions, onPitched: (pitched: boolean) => void) 
     const map = new GLMap({
       container: container.current!,
       style: buildStyle(latest.current),
-      center: [-96, 38],
-      zoom: 3,
+      center: [DEFAULT_CENTER[1], DEFAULT_CENTER[0]],
+      zoom: openingZoom(DEFAULT_CENTER[0]),
       minZoom: 2,
       maxZoom: 18,
       maxPitch: 70,
@@ -451,23 +462,44 @@ function useGLMap(options: StyleOptions, onPitched: (pitched: boolean) => void) 
 /**
  * The map sits in a container that may be hidden when it mounts (the first
  * page opened wasn't the map), so MapLibre can settle on a zero size.
- * Re-measure whenever it's shown, and frame the continental US the first time
- * it has real dimensions.
+ * Re-measure whenever it's shown, and the first time it has real dimensions
+ * open on the viewer's location (New York City if it isn't known yet).
+ * A location that turns up later still moves the map there, as long as the
+ * viewer hasn't panned or zoomed it themselves.
  */
-function FitOnShow({ active }: { active: boolean }) {
+function FitOnShow({ active, home }: { active: boolean; home: LatLng | null }) {
   const { map } = useGL();
   const framed = useRef(false);
+  const homed = useRef(false);
+  const touched = useRef(false);
+
+  useEffect(() => {
+    const onMove = (e: { originalEvent?: unknown }) => {
+      if (e.originalEvent) touched.current = true;
+    };
+    map.on("movestart", onMove);
+    return () => {
+      map.off("movestart", onMove);
+    };
+  }, [map]);
+
   useEffect(() => {
     if (!active) return;
     const id = window.setTimeout(() => {
       map.resize();
-      if (!framed.current && map.getContainer().clientHeight > 0) {
-        map.fitBounds(US, { animate: false });
+      if (map.getContainer().clientHeight === 0) return;
+      if (!framed.current) {
+        const at = home ?? DEFAULT_CENTER;
+        map.jumpTo({ center: [at[1], at[0]], zoom: openingZoom(at[0]) });
         framed.current = true;
+        homed.current = home !== null;
+      } else if (home && !homed.current && !touched.current) {
+        map.flyTo({ center: [home[1], home[0]], zoom: openingZoom(home[0]), duration: 800 });
+        homed.current = true;
       }
     }, 0);
     return () => window.clearTimeout(id);
-  }, [active, map]);
+  }, [active, map, home]);
   return null;
 }
 
