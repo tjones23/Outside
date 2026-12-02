@@ -122,7 +122,7 @@ function HourlyChart({ day }: { day: BlendDay }) {
   };
 
   return (
-    <div className="rounded-xl border border-line bg-surface-2 px-3 pb-2 pt-2">
+    <div className="relative rounded-xl border border-line bg-surface-2 px-3 pb-2 pt-2">
       <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
         <span className="font-medium text-text">Hour by hour</span>
         <span className="truncate tabular-nums text-muted">
@@ -184,16 +184,19 @@ function HourlyChart({ day }: { day: BlendDay }) {
         ))}
       </div>
       {anyRain && <p className="mt-1 text-[10px] text-muted-dim">Gray ticks: rain without snow.</p>}
-      <table className="sr-only">
-        <caption>Snow each hour</caption>
-        <tbody>
-          {hours.map((h) => (
-            <tr key={h.time}>
-              <td>{hourLine(h)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* Clip a wrapper, not the table: browsers don't reliably clip a table's caption. */}
+      <div className="sr-only">
+        <table>
+          <caption>Snow each hour</caption>
+          <tbody>
+            {hours.map((h) => (
+              <tr key={h.time}>
+                <td>{hourLine(h)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
