@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Resort } from "./resorts";
 import { WEBCAM_FEEDS, webcamFeed } from "./webcams";
+import { brownriceSnapshotUrl, brownriceWatchUrl } from "./webcams-brownrice";
 import { hdrelayFrameUrl, hdrelayPosterUrl, hdrelayWatchUrl, parseHttpDate } from "./webcams-hdrelay";
 import { parseRoundshotLocation, roundshotLatestUrl } from "./webcams-roundshot";
+import { snowcomStillUrl } from "./webcams-snowcom";
 import { camstreamerEmbedUrl, parseCamstreamerLocation, youtubeThumbUrl } from "./webcams-youtube";
 
 describe("Roundshot", () => {
@@ -79,6 +81,17 @@ describe("YouTube and CamStreamer", () => {
   });
 });
 
+describe("Brownrice and snow.com", () => {
+  it("builds a Brownrice snapshot and player URL", () => {
+    expect(brownriceSnapshotUrl("keystonedercum")).toBe("https://player.brownrice.com/snapshot/keystonedercum");
+    expect(brownriceWatchUrl("keystonedercum")).toBe("https://player.brownrice.com/embed/keystonedercum");
+  });
+
+  it("builds a snow.com still URL", () => {
+    expect(snowcomStillUrl("KeySnowStake.jpg")).toBe("https://cache.snow.com/Mtncams/KeySnowStake.jpg");
+  });
+});
+
 describe("WEBCAM_FEEDS", () => {
   const { resorts } = JSON.parse(readFileSync("public/resorts.json", "utf8")) as { resorts: Resort[] };
   const byId = new Map(resorts.map((r) => [r.id, r]));
@@ -106,6 +119,8 @@ describe("WEBCAM_FEEDS", () => {
           : source.kind === "hdrelay" ? source.cam
           : source.kind === "hdrelay-frames" ? source.camera
           : source.kind === "youtube" ? source.video
+          : source.kind === "brownrice" ? source.cam
+          : source.kind === "snowcom" ? source.file
           : source.embed;
         const shape = {
           roundshot: /^(\d+|[0-9a-f]{32})$/,
@@ -113,6 +128,8 @@ describe("WEBCAM_FEEDS", () => {
           "hdrelay-frames": /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
           youtube: /^[\w-]{11}$/,
           camstreamer: /^(embed\/[A-Za-z0-9]+(\/S-\d+)?|yt-embed\/[0-9a-f]+\/S-\d+)$/,
+          brownrice: /^[a-z0-9]+$/,
+          snowcom: /^[A-Za-z0-9_-]+\.jpg$/,
         }[source.kind];
         expect(id, name).toMatch(shape);
       }

@@ -47,6 +47,8 @@ export const IMAGE_HOSTS = [
   "https://watch.hdrelay.io",
   "https://img.hdrelay.com",
   "https://*.roundshot.com",
+  "https://player.brownrice.com",
+  "https://cache.snow.com",
 ] as const;
 
 /**

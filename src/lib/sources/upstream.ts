@@ -165,8 +165,10 @@ import {
   perimetersUrl,
 } from "../wildfire";
 import type { ResortWebcams, Webcam, WebcamFeed, WebcamImage } from "../webcams";
+import { brownriceSnapshotUrl, brownriceWatchUrl } from "../webcams-brownrice";
 import { hdrelayFrameUrl, hdrelayPosterUrl, hdrelayWatchUrl, parseHttpDate } from "../webcams-hdrelay";
 import { parseRoundshotLocation, roundshotLatestUrl } from "../webcams-roundshot";
+import { snowcomStillUrl } from "../webcams-snowcom";
 import {
   camstreamerEmbedUrl,
   parseCamstreamerLocation,
@@ -1184,6 +1186,17 @@ async function readWebcam(cam: Webcam, timeZone: string): Promise<WebcamImage> {
         throw new UpstreamError(url, null, `camstreamer.com: ${(error as Error).message}`);
       }
       return { name, provider: "youtube", imageUrl: await youtubeImage(video), takenAt: null, watchUrl: youtubeWatchUrl(video) };
+    }
+    case "brownrice": {
+      const url = brownriceSnapshotUrl(source.cam);
+      if (!(await imageAt(url))) throw new UpstreamError(url, 404, `Brownrice has no ${source.cam}`);
+      return { name, provider: "brownrice", imageUrl: url, takenAt: null, watchUrl: brownriceWatchUrl(source.cam) };
+    }
+    case "snowcom": {
+      const url = snowcomStillUrl(source.file);
+      const image = await imageAt(url);
+      if (!image) throw new UpstreamError(url, 404, `cache.snow.com has no ${source.file}`);
+      return { name, provider: "snowcom", imageUrl: url, takenAt: parseHttpDate(image.headers.get("last-modified")), watchUrl: null };
     }
   }
 }
