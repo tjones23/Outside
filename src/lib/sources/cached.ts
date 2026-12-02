@@ -20,6 +20,7 @@ import type { PlowsData, RoadWeatherData } from "../road-weather";
 import { convectiveDate } from "../reports";
 import type { ConditionsSite, ResortConditions } from "../resort-conditions";
 import { utcDate } from "../smoke";
+import type { SnowpackData } from "../snowpack";
 import type {
   AirQualityData,
   AirQualitySite,
@@ -67,6 +68,7 @@ import {
   fetchResortConditions,
   fetchSmokeDay,
   fetchSnotelDepths,
+  fetchSnowpack,
   cotripKey,
   fetchRoadFeeds,
   fetchRoadWeather,
@@ -706,6 +708,20 @@ export async function getResortConditions(site: ConditionsSite): Promise<Fetched
     const value = await fetchResortConditions(site);
     cacheLife("resortConditions");
     return { ok: true, value };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** Every SNOTEL station's snowpack against its median, for the map: one shared entry. */
+export async function getSnowpack(): Promise<Fetched<SnowpackData>> {
+  "use cache";
+  const stations = await getSnotelStations();
+  if (!stations.ok) return stations;
+  try {
+    const value = await fetchSnowpack(stations.value, Date.now());
+    cacheLife("snowpack");
+    return { ok: true, value: { stations: value } };
   } catch (error) {
     return failure(error);
   }

@@ -211,6 +211,8 @@ export interface FilterSettings {
   showRoadWeather: boolean;
   /** CDOT snowplows out working now. */
   showPlows: boolean;
+  /** SNOTEL snowpack: each station's snow water as a share of its median. */
+  showSnowpack: boolean;
 }
 
 export interface NotificationSettings {

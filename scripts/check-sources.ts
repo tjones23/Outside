@@ -30,6 +30,7 @@ import {
   fetchSnowBlend,
   fetchSnowPast,
   fetchSnotelDepths,
+  fetchSnowpack,
   fetchSnotelStations,
   fetchReportDay,
   fetchResortConditions,
@@ -224,6 +225,14 @@ async function main(): Promise<void> {
     const stations = await fetchSnotelStations();
     const depths = await fetchSnotelDepths(stations, Date.now());
     return `${depths.length}/${stations.length} stations reporting, ${depths.filter((d) => d.depthIn > 0).length} with snow`;
+  });
+
+  await check("SNOTEL snowpack vs. median", async () => {
+    const stations = await fetchSnotelStations();
+    const pack = await fetchSnowpack(stations, Date.now());
+    const pcts = pack.flatMap((s) => (s.pctMedian === null ? [] : [s.pctMedian])).sort((a, b) => a - b);
+    const typical = pcts.length > 0 ? `${pcts[pcts.length >> 1]}%` : "?";
+    return `${pack.length}/${stations.length} stations, ${pcts.length} with a median; typical ${typical} of median`;
   });
 
   for (const product of ["PrecipFlag", "SeamlessHSR"] as MrmsProduct[]) {

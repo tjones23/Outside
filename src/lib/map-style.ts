@@ -31,6 +31,7 @@ export const SLOTS = [
   "labels",
   "tropical",
   "roadIssues",
+  "snowpack",
   "roadWeather",
   "plows",
   "air",

@@ -106,6 +106,7 @@ import {
   type StationSeries,
 } from "../snotel";
 import { parseSmokeKml, smokeUrl, sortPlumes, utcDate } from "../smoke";
+import { buildSnowpack, parseSnowpack, snowpackUrl, type SnowpackStation } from "../snowpack";
 import {
   layerQueryUrl,
   NHC_CURRENT_STORMS_URL,
@@ -837,6 +838,23 @@ export async function fetchSnotelDepths(stations: SnotelStation[], now: number):
   const data = new Map(results.flatMap((r) => (r.status === "fulfilled" ? [...r.value] : [])));
   if (data.size === 0 && results.length > 0) throw (results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason;
   return buildDepths(stations, data);
+}
+
+/**
+ * Every station's latest snow water and that day's median, one request per
+ * state side by side. A state that fails is left out; all failing is an error.
+ */
+export async function fetchSnowpack(stations: SnotelStation[], now: number): Promise<SnowpackStation[]> {
+  const states = [...new Set(stations.map((s) => s.id.split(":")[1]))];
+  const results = await Promise.allSettled(
+    states.map(async (state) => {
+      const response = await get(snowpackUrl(state, now), "application/json", SNOTEL_TIMEOUT_MS);
+      return parseSnowpack(await response.json());
+    }),
+  );
+  const readings = new Map(results.flatMap((r) => (r.status === "fulfilled" ? [...r.value] : [])));
+  if (readings.size === 0 && results.length > 0) throw (results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason;
+  return buildSnowpack(stations, readings, now);
 }
 
 /** One station's last 17 midnight readings and last day of hourly ones, depth and water. */
