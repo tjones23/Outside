@@ -11,6 +11,9 @@ import { cleanPrefValues, type PrefValues } from "@/lib/synced-prefs";
  * database with a fixed clock.
  */
 
+/** The cookie holding a session's token. Read by server/auth.ts and the proxy (src/proxy.ts). */
+export const SESSION_COOKIE = "outside_session";
+
 /** A problem worth showing the person, as opposed to a bug. */
 export class AccountError extends Error {}
 

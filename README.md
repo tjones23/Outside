@@ -9,9 +9,8 @@ hotspots, smoke and air quality, on one map, plus your saved places, and a
 notification when a new warning covers one of them.
 
 Everything comes from free public feeds, all keyless except the optional
-Colorado road conditions. Accounts are optional and
-sign in with a passkey: signed out, your places and settings stay in your
-browser; signed in, they're kept in your account and follow you to every device.
+Colorado road conditions. Outside is sign-in only, with a passkey: your places
+and settings are kept in your account and follow you to every device.
 
 Outside is the web app from [DamageTracker](https://github.com/tjones23/DamageTracker)
 (an iOS/Android app), rebuilt as a standalone Next.js app in the style of
@@ -117,7 +116,7 @@ without it that section simply doesn't appear.
 
 ## Accounts
 
-Optional, and passkey-only: no password or authenticator code — a passkey is
+Required, and passkey-only: no password or authenticator code — a passkey is
 the device plus Face ID, Touch ID or its passcode, and can't be phished.
 Outside's accounts and passkeys are its own, made and stored by Outside; they
 have nothing to do with any other app on the tailnet. What an account holds is
@@ -125,18 +124,21 @@ the settings a browser would otherwise keep: saved places, filters (map,
 reports, alerts), notification choices, the ski-resort list's state and
 order, the place sheet's last tab, and the theme.
 
-- **Making one.** On the account screen (`/account` — "Sign in" in the
-  header, or Settings → Account), pick a name and your device makes a new
-  passkey for Outside. Allowed from the tailnet and from this Mac, but not
-  over Funnel, so a public link can't fill the database with strangers'
-  accounts. A tailnet visitor is known by the `Tailscale-User-Login` header
+- **Sign-in gate.** Without a live session the only thing reachable is
+  `/login` (and the icons it shows): every other page redirects there, and
+  `/api`, the map worker, files and other Server Actions answer 401
+  (`src/proxy.ts`, `src/lib/access.ts`). Because passkeys need HTTPS, the
+  plain-HTTP LAN address can only show the login page's "use the HTTPS
+  address" note.
+- **Making one.** On the login page, pick a name and your device makes a new
+  passkey for Outside. The form only appears from the tailnet and from this
+  Mac — the public (Funnel) address doesn't show or allow it, so a public
+  link can't fill the database with strangers' accounts. A tailnet visitor is known by the `Tailscale-User-Login` header
   `tailscale serve` adds when it can, or else by the Tailscale address
   (100.64.0.0/10, `fd7a:115c:a1e0::/48`) serve reports in `X-Forwarded-For`;
   Funnel visitors come from public addresses. Whatever that browser had
   saved becomes the account's.
 - **Signing in** works from anywhere Outside is on HTTPS, Funnel included.
-  Browsers only allow passkeys on a secure page, so the plain-HTTP LAN
-  address has no accounts.
 - **A passkey belongs to its address.** One made at
   `https://outside.<tailnet>.ts.net` doesn't work at `http://localhost:3001`,
   or the other way round. Settings says which passkeys work where, and adds
@@ -146,7 +148,7 @@ order, the place sheet's last tab, and the theme.
   wait on the server. Every change is sent up within half a second, and the
   account is fetched again when you come back to the tab, so a place saved on
   the phone shows up on the laptop. The account wins, except for a change still
-  on its way up. Signing out returns that browser to the defaults. Which
+  on its way up. Signing out returns that browser to the defaults and the login page. Which
   warnings a device has already announced stays per device and never syncs.
 - **Sessions** last 90 days without a visit, and a year at most.
 - **Storage.** A SQLite file at `.outside/accounts/production/outside.db`

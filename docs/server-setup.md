@@ -28,9 +28,10 @@ When you're done, all of this should be true on this machine:
 Decisions already made with the user. Don't reopen them:
 
 - **No Caddy.** LAN is plain HTTP; HTTPS comes only from Tailscale.
-- **No gate on the app itself.** It's reachable on the LAN and the tailnet. Since then it has
-  gained *optional* passkey accounts that hold preferences; see README → Accounts. They need
-  Node 24.7+ and nothing else to set up.
+- **Sign-in required.** Every page and API needs a passkey session; signed out, only `/login`
+  answers, and creating an account is offered there only from the tailnet (and this Mac). See
+  README → Accounts. Needs Node 24.7+ and nothing else to set up. The plain-HTTP LAN address
+  can't sign in (passkeys need HTTPS), so in practice Outside is used over the tailnet.
 - **A separate Tailscale node for Outside**, not Tailscale Services and not a second
   port on this machine's node. It stays within the free Personal plan: user-owned
   devices are unlimited. It must be a normal node, **not ephemeral**.

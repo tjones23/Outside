@@ -1,88 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
-import { browserSupportsWebAuthn, startAuthentication, startRegistration } from "@simplewebauthn/browser";
+import { useState } from "react";
+import { startRegistration } from "@simplewebauthn/browser";
 import {
   addPasskeyAction,
   addPasskeyOptionsAction,
   deleteAccountAction,
   removePasskeyAction,
-  signInAction,
-  signInOptionsAction,
   signOutAction,
   signOutOthersAction,
-  signUpAction,
-  signUpOptionsAction,
   type AccountState,
 } from "@/app/actions/account";
 import { releaseAccount } from "@/lib/account-sync";
+import { deviceName, inputClass, usePasskeyStep } from "./passkey";
 import { useAccount } from "./providers/AccountProvider";
 import { Button, ErrorNote, Loading, Spinner } from "./ui/controls";
 
 /**
- * Settings' account section: sign in with a passkey, make an account, and
- * once signed in, its passkeys. The browser half of server/passkeys.ts — the
- * OS's own passkey prompt, then the server checks what it returns.
+ * The account screen: who's signed in, signing out, and the account's
+ * passkeys. Signing in and making an account happen on the login page
+ * (LoginPanel) — every other page needs a session to load at all.
  */
-
-const noop = () => () => {};
-
-function cancelled(error: unknown) {
-  return error instanceof Error && (error.name === "NotAllowedError" || error.name === "AbortError");
-}
-
-/** A first guess at what to call a new passkey, so the list says where each one lives. */
-function deviceName(): string {
-  const ua = navigator.userAgent;
-  if (/iPhone/.test(ua)) return "iPhone";
-  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "iPad";
-  if (/Macintosh/.test(ua)) return "Mac";
-  if (/Android/.test(ua)) return "Android";
-  if (/Windows/.test(ua)) return "Windows";
-  return "Passkey";
-}
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-const inputClass =
-  "w-full min-w-0 rounded-xl border border-line bg-surface-2 px-3 py-2 text-text focus:border-accent/60 focus:outline-none";
-
-/** Runs one passkey step, turning the browser's errors into something to show. */
-function usePasskeyStep() {
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  function run(step: () => Promise<string | null>, failed: string) {
-    setError(null);
-    startTransition(async () => {
-      try {
-        setError(await step());
-      } catch (e) {
-        setError(cancelled(e) ? null : failed);
-      }
-    });
-  }
-  return { pending, error, setError, run };
-}
-
 export function AccountPanel() {
   const { state } = useAccount();
-  const supported = useSyncExternalStore(noop, browserSupportsWebAuthn, () => true);
-
   if (!state) {
     return <Loading className="rounded-2xl border border-line bg-surface px-4 py-3">Checking…</Loading>;
   }
-  if (state.signedIn) return <SignedIn state={state} />;
-  if (!state.secure || !supported) {
-    return (
-      <p className="rounded-xl border border-watch/30 bg-watch/10 px-4 py-3 text-sm text-text">
-        {state.secure
-          ? "This browser doesn't support passkeys, which Outside accounts sign in with."
-          : "Outside accounts sign in with passkeys, and browsers only allow passkeys over HTTPS. Open Outside at its tailnet address (https://outside.…ts.net) to make an account or sign in."}
-      </p>
-    );
-  }
-  return <SignedOut canSignUp={state.canSignUp} />;
+  // Signed out: AccountProvider is already on its way to the login page.
+  if (!state.signedIn) return <Loading className="rounded-2xl border border-line bg-surface px-4 py-3">Signing out…</Loading>;
+  return <SignedIn state={state} />;
 }
 
 /** Settings' account row: who's signed in, and the way to the account screen. */
@@ -101,107 +51,15 @@ export function AccountSummary() {
             Signed in to Outside as <span className="font-semibold">{state.username}</span>
           </>
         ) : (
-          <span className="text-muted">
-            Not signed in — places and settings are kept in this browser only.
-          </span>
+          <span className="text-muted">Signed out.</span>
         )}
       </p>
       <Link
         href="/account"
         className="shrink-0 rounded-full border border-line bg-surface-2 px-4 py-2 text-sm font-medium hover:border-muted-dim"
       >
-        {state?.signedIn ? "Manage" : "Create account or sign in"}
+        Manage
       </Link>
-    </div>
-  );
-}
-
-function SignedOut({ canSignUp }: { canSignUp: boolean }) {
-  const { refresh } = useAccount();
-  const signIn = usePasskeyStep();
-  const signUp = usePasskeyStep();
-  const [username, setUsername] = useState("");
-
-  function onSignIn() {
-    signIn.run(async () => {
-      const start = await signInOptionsAction();
-      if (!start.ok) return start.error;
-      const response = await startAuthentication({ optionsJSON: start.options });
-      await releaseAccount();
-      const result = await signInAction(start.challengeId, response);
-      if (!result.ok) return result.error;
-      await refresh();
-      return null;
-    }, "That passkey didn't work. Try again.");
-  }
-
-  function onSignUp(event: FormEvent) {
-    event.preventDefault();
-    signUp.run(async () => {
-      const start = await signUpOptionsAction(username);
-      if (!start.ok) return start.error;
-      const response = await startRegistration({ optionsJSON: start.options });
-      await releaseAccount();
-      const result = await signUpAction(start.challengeId, response, deviceName());
-      if (!result.ok) return result.error;
-      await refresh();
-      return null;
-    }, "This browser couldn't make a passkey.");
-  }
-
-  return (
-    <div className="space-y-4">
-      <form onSubmit={onSignUp} className="space-y-3 rounded-2xl border border-line bg-surface px-4 py-4">
-        <div>
-          <h2 className="text-base font-semibold">Create an Outside account</h2>
-          <p className="mt-1 text-sm text-muted">
-            Keep your places, filters and settings in an account instead of this browser, the same on every device
-            you sign in on. It&apos;s Outside&apos;s own account — separate from any other app.
-          </p>
-        </div>
-        {canSignUp ? (
-          <>
-            <label className="block text-sm">
-              <span className="mb-1 block text-muted">Pick a name</span>
-              <input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={32}
-                placeholder="e.g. alex"
-                className={inputClass}
-              />
-              <span className="mt-1 block text-xs text-muted-dim">3–32 letters, numbers, dots, dashes or underscores.</span>
-            </label>
-            <Button type="submit" variant="primary" disabled={signUp.pending || username.trim().length < 3} className="w-full">
-              {signUp.pending ? "Waiting for your passkey…" : "Create account"}
-            </Button>
-            {signUp.error && <ErrorNote>{signUp.error}</ErrorNote>}
-            <p className="text-xs text-muted-dim">
-              No password: your device makes a new passkey for Outside, unlocked with Face ID, Touch ID or its passcode.
-              What this browser has saved becomes the account&apos;s.
-            </p>
-          </>
-        ) : (
-          <p className="rounded-xl border border-watch/30 bg-watch/10 px-4 py-3 text-sm text-text">
-            New accounts can only be made from your tailnet, not the public link. Open Outside on a device signed in to
-            Tailscale to make one; you can then sign in here.
-          </p>
-        )}
-      </form>
-
-      <div className="space-y-3 rounded-2xl border border-line bg-surface px-4 py-4">
-        <div>
-          <h2 className="text-base font-semibold">Already have an Outside account?</h2>
-          <p className="mt-1 text-sm text-muted">Sign in with the passkey you made for Outside.</p>
-        </div>
-        <Button onClick={onSignIn} disabled={signIn.pending} className="w-full">
-          {signIn.pending ? "Waiting for your passkey…" : "Sign in with a passkey"}
-        </Button>
-        {signIn.error && <ErrorNote>{signIn.error}</ErrorNote>}
-      </div>
     </div>
   );
 }
