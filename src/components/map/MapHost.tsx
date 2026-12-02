@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
+import { Loading } from "../ui/controls";
 
 /**
  * The map lives in the root layout, not in the `/` page.
@@ -23,7 +24,9 @@ import { usePathname } from "next/navigation";
 const StormMap = dynamic(() => import("./StormMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center text-sm text-muted-dim">Loading map…</div>
+    <div className="flex h-full items-center justify-center">
+      <Loading>Loading map…</Loading>
+    </div>
   ),
 });
 

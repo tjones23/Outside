@@ -4,6 +4,7 @@ import { useState } from "react";
 import { availableDays, featureColors } from "@/lib/outlook";
 import type { Theme } from "@/lib/theme";
 import type { OutlookData, OutlookProduct } from "@/lib/types";
+import { Spinner } from "../ui/controls";
 
 /**
  * The active outlook: a day picker, then its distinct risk areas in the
@@ -87,7 +88,12 @@ export function OutlookLegend({
               );
             })}
             {data && items.length === 0 && <li className="text-muted-dim">No risk areas</li>}
-            {!data && <li className="text-muted-dim">Loading…</li>}
+            {!data && (
+              <li className="flex items-center gap-1.5 text-muted-dim">
+                <Spinner className="h-3 w-3" />
+                Loading…
+              </li>
+            )}
           </ul>
         </>
       )}

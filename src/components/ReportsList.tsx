@@ -14,7 +14,7 @@ import { useLocation } from "./providers/LocationProvider";
 import { useStormData } from "./providers/StormDataProvider";
 import { useFilteredData } from "./providers/useFilteredData";
 import { useNow } from "./providers/useNow";
-import { Button, Chip, EmptyState, ErrorNote } from "./ui/controls";
+import { Button, Chip, EmptyState, ErrorNote, Loading } from "./ui/controls";
 
 type Radius = (typeof REPORT_RADIUS_OPTIONS)[number];
 
@@ -105,7 +105,7 @@ export function ReportsList() {
 
       {rows.length === 0 ? (
         feed.loading && !feed.data ? (
-          <p className="py-12 text-center text-sm text-muted-dim">Loading reports…</p>
+          <Loading className="justify-center py-12">Loading reports…</Loading>
         ) : (
           <EmptyState title="No reports">
             {radius !== null ? `Nothing within ${radius} miles. ` : ""}Quiet weather, or your filters are hiding them.

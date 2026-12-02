@@ -4,6 +4,7 @@ import { formatDateTime } from "@/lib/format";
 import { baseText, conditionsSite, type ResortConditions } from "@/lib/resort-conditions";
 import { nearestStation, type SnotelDepth } from "@/lib/snotel";
 import { usePoll } from "./providers/usePoll";
+import { Spinner } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
 
@@ -27,7 +28,8 @@ export function SnowDepthTag({
   elevationFt,
   resortId,
 }: {
-  depths: SnotelDepth[];
+  /** `null` while the SNOTEL depths are still loading. */
+  depths: SnotelDepth[] | null;
   lat: number;
   lon: number;
   elevationFt: number | null;
@@ -47,9 +49,14 @@ export function SnowDepthTag({
     const when = snow.updatedAt !== null ? `, updated ${formatDateTime(new Date(snow.updatedAt).toISOString())}` : "";
     return <Tag value={baseText(snow)} label="base" title={`Base depth from ${site.name}'s snow report${when}`} />;
   }
-  // Hold the spot while the resort's report loads, rather than flashing SNOTEL's number first.
-  if (site && !feed.data && !feed.error) {
-    return <span className="w-8 shrink-0" aria-hidden="true" />;
+  // Spin in the spot while the resort's report (or SNOTEL) loads, rather than flashing SNOTEL's number first.
+  if ((site && !feed.data && !feed.error) || depths === null) {
+    return (
+      <span className="flex w-8 shrink-0 justify-end text-muted-dim" role="status" title="Loading snow depth">
+        <Spinner className="h-4 w-4" />
+        <span className="sr-only">Loading snow depth</span>
+      </span>
+    );
   }
 
   const near = nearestStation(depths, lat, lon, elevationFt);

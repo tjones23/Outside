@@ -4,7 +4,7 @@ import { formatInches, formatSnow, formatSnowRange } from "@/lib/format";
 import { BLEND_MODELS, OPEN_METEO_ATTRIBUTION } from "@/lib/openmeteo";
 import type { BlendDay, BlendModelTotal, BlendSpan, BlendVerification, SnowBlend as SnowBlendData } from "@/lib/types";
 import { usePoll } from "./providers/usePoll";
-import { ErrorNote } from "./ui/controls";
+import { ErrorNote, Loading } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
 const NAMES = new Map(BLEND_MODELS.map((m) => [m.key, m]));
@@ -158,7 +158,7 @@ export function SnowBlend({
 
   if (!blend) {
     if (feed.error) return <ErrorNote>{feed.error}</ErrorNote>;
-    return <p className="py-3 text-sm text-muted-dim">Blending the models…</p>;
+    return <Loading>Blending the snow models…</Loading>;
   }
 
   const max = Math.max(1, ...blend.days.map((d) => Math.max(d.highIn ?? 0, d.snowIn ?? 0)));

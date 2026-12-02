@@ -5,7 +5,7 @@ import { BLEND_MODELS } from "@/lib/openmeteo";
 import { SNOTEL_RADIUS_MILES, type SnotelReport } from "@/lib/snotel";
 import type { PastDay, SnowPast as SnowPastData } from "@/lib/types";
 import { usePoll } from "./providers/usePoll";
-import { ErrorNote, SectionTitle } from "./ui/controls";
+import { ErrorNote, Loading, SectionTitle } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
 const NAMES = new Map(BLEND_MODELS.map((m) => [m.key, m.name]));
@@ -42,7 +42,7 @@ export function SnowPast({ lat, lon, elevationFt }: { lat: number; lon: number; 
 
   if (!past) {
     if (feed.error) return <ErrorNote>{feed.error}</ErrorNote>;
-    return <p className="py-3 text-sm text-muted-dim">Looking back at the last 15 days…</p>;
+    return <Loading>Looking back at the last 15 days…</Loading>;
   }
 
   const snotel = past.snotel;

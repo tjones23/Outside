@@ -184,3 +184,23 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
     </dl>
   );
 }
+
+/** A small spinning ring in the current text color; size it with `className` (h-/w-). */
+export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={`shrink-0 animate-spin ${className}`} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.2" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Something on its way: a spinner beside what's being fetched, announced politely to screen readers. */
+export function Loading({ children, className = "py-3" }: { children: ReactNode; className?: string }) {
+  return (
+    <p role="status" className={`flex items-center gap-2 text-sm text-muted-dim ${className}`}>
+      <Spinner className="h-4 w-4 text-accent" />
+      <span>{children}</span>
+    </p>
+  );
+}

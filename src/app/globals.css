@@ -303,12 +303,3 @@ input[type="range"] {
     box-shadow: 0 0 0 14px rgb(59 130 246 / 0);
   }
 }
-
-@keyframes loading {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
-  }
-}
