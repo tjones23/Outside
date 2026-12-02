@@ -3,6 +3,19 @@
 import { useState } from "react";
 import { MIN_MEDIAN_IN, NO_MEDIAN, SNOWPACK_BANDS, type SnowpackData } from "@/lib/snowpack";
 import { stateName } from "@/lib/us-states";
+import { snowflakePath } from "./icons";
+
+const FLAKE = snowflakePath(8, 8, 6.5);
+
+/** A legend swatch: the map's snowflake, in a band's color. */
+function Flake({ color }: { color: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0">
+      <path d={FLAKE} fill="none" stroke="rgb(0 0 0 / 0.55)" strokeWidth="3" strokeLinecap="round" />
+      <path d={FLAKE} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 /** NRCS's snowpack bands, and the West-wide median of the stations' shares. */
 export function SnowpackLegend({ data }: { data: SnowpackData | null }) {
@@ -18,6 +31,7 @@ export function SnowpackLegend({ data }: { data: SnowpackData | null }) {
         aria-expanded={open}
         className="flex w-full items-center gap-2 font-medium text-text"
       >
+        <Flake color="#60a5fa" />
         Snowpack
         {typical !== null && <span className="font-normal text-muted-dim">typical station {typical}% of median</span>}
         <span className="ml-auto text-muted-dim">{open ? "▾" : "▸"}</span>
@@ -32,12 +46,12 @@ export function SnowpackLegend({ data }: { data: SnowpackData | null }) {
           <li className="text-muted">Snow water as a share of the 1991–2020 median for today:</li>
           {[...SNOWPACK_BANDS].reverse().map((b) => (
             <li key={b.band} className="flex items-center gap-2 text-muted">
-              <span aria-hidden="true" className="h-2.5 w-3.5 shrink-0 rounded-sm" style={{ background: b.color }} />
+              <Flake color={b.color} />
               {b.label}
             </li>
           ))}
           <li className="flex items-center gap-2 text-muted">
-            <span aria-hidden="true" className="h-2.5 w-3.5 shrink-0 rounded-sm" style={{ background: NO_MEDIAN.color }} />
+            <Flake color={NO_MEDIAN.color} />
             Water in inches — no median, or under {MIN_MEDIAN_IN}″
           </li>
           <li className="pt-1 text-muted-dim">

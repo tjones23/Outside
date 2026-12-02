@@ -7,8 +7,9 @@ import { CONTAINMENT_BANDS, type ContainmentBand } from "@/lib/wildfire";
 /**
  * Icons the map draws itself: a flame per containment band, an AQI dot
  * per value, a road weather station's temperature pill, a snowplow
- * arrow, a SNOTEL station's snowpack pill and a saved place's star. They're painted onto a canvas the first time a layer asks for
- * one (MapLibre's missing-image resolver), which also brings them back after
+ * arrow, a SNOTEL station's snowpack snowflake and a saved place's star.
+ * They're painted onto a canvas the first time a layer asks for one
+ * (MapLibre's missing-image resolver), which also brings them back after
  * a restyle (theme, tilt) clears the style's images.
  */
 
@@ -182,36 +183,70 @@ function drawPlow(withHeading: boolean, ratio: number) {
 }
 
 /**
- * A SNOTEL station: its snowpack's share of median on a pill in NRCS's band
- * color, or — without a median worth dividing by — its water in inches.
+ * A six-armed snowflake centered on (cx, cy), `r` to each arm's tip, as an
+ * SVG path to stroke: each arm with a pair of branches a little past its
+ * middle. Shared with the legend so its swatches match the map.
+ */
+export function snowflakePath(cx: number, cy: number, r: number): string {
+  const at = (len: number, deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `${(cx + len * Math.sin(a)).toFixed(2)} ${(cy - len * Math.cos(a)).toFixed(2)}`;
+  };
+  const parts: string[] = [];
+  for (let i = 0; i < 6; i++) {
+    const deg = i * 60;
+    // A branch leaves the arm at 55% of its length and reaches out about a third of it.
+    const fork = at(r * 0.55, deg);
+    parts.push(`M${cx} ${cy}L${at(r, deg)}`, `M${fork}L${at(r * 0.82, deg - 22)}`, `M${fork}L${at(r * 0.82, deg + 22)}`);
+  }
+  return parts.join("");
+}
+
+/**
+ * A SNOTEL station: a snowflake in NRCS's band color with its share of
+ * median on a tag at its heart, or — without a median worth dividing by —
+ * its water in inches.
  */
 export const snowpackIcon = (band: SnowpackBand, pct: number | null, sweIn: number) =>
   `swe:${band}:${pct === null ? `${Math.round(sweIn)}in` : pct}`;
 
 const SWE_BANDS = new Set<string>(["na", ...SNOWPACK_BANDS.map((b) => b.band)]);
+const FLAKE_SIZE = 36;
+const FLAKE_RADIUS = 15;
 
 function drawSnowpack(band: SnowpackBand, value: string, ratio: number) {
   const { color, text } = bandStyle(band);
-  const [el, ctx] = canvas(PILL_W + PILL_MARGIN * 2, ratio);
-  const x = PILL_MARGIN;
-  const y = (PILL_W + PILL_MARGIN * 2 - PILL_H) / 2;
+  const [el, ctx] = canvas(FLAKE_SIZE, ratio);
+  const c = FLAKE_SIZE / 2;
+  const flake = new Path2D(snowflakePath(c, c, FLAKE_RADIUS));
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  // A dark rim under the colored arms keeps pale bands (yellow, grey) visible on a light map.
+  ctx.strokeStyle = "rgb(0 0 0 / 0.6)";
+  ctx.lineWidth = 6;
+  ctx.stroke(flake);
   ctx.shadowColor = "rgb(0 0 0 / 0.45)";
   ctx.shadowBlur = 3 * ratio;
   ctx.shadowOffsetY = 1 * ratio;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 4;
+  ctx.stroke(flake);
+  ctx.shadowColor = "transparent";
+
+  const label = value.endsWith("in") ? `${value.slice(0, -2)}″` : `${value}%`;
+  ctx.font = "700 9px system-ui, sans-serif";
+  const w = Math.min(FLAKE_SIZE - 2, ctx.measureText(label).width + 6);
   ctx.beginPath();
-  ctx.roundRect(x, y, PILL_W, PILL_H, 4);
+  ctx.roundRect(c - w / 2, c - 6.5, w, 13, 4);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.shadowColor = "transparent";
   ctx.strokeStyle = "rgb(0 0 0 / 0.55)";
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.fillStyle = text;
-  const label = value.endsWith("in") ? `${value.slice(0, -2)}″` : `${value}%`;
-  ctx.font = `700 ${label.length > 4 ? 9 : 10}px system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, x + PILL_W / 2, y + PILL_H / 2 + 0.5);
+  ctx.fillText(label, c, c + 0.5);
   return el;
 }
 

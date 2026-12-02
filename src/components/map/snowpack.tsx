@@ -7,14 +7,15 @@ import { MapPopup, useOverlay, useOverlayClick, type OverlayLayer } from "./gl";
 import { snowpackIcon } from "./icons";
 
 /**
- * SNOTEL snowpack: a pill per station with its water's share of median, in
- * NRCS's colors. About 900 stations, so they collide at a West-wide zoom and
- * fill in closer; the high-country stations keep their place.
+ * SNOTEL snowpack: a snowflake per station in NRCS's colors, with its
+ * water's share of median at its heart. About 900 stations, so they
+ * collide at a West-wide zoom and fill in closer; the high-country stations
+ * keep their place.
  */
 
 const SNOWPACK_LAYERS: OverlayLayer[] = [
   {
-    id: "pills",
+    id: "flakes",
     type: "symbol",
     layout: {
       "icon-image": ["get", "icon"],
@@ -49,7 +50,7 @@ export const SnowpackLayer = memo(function SnowpackLayer({ stations }: { station
   useOverlay("snowpack", "snowpack", features, SNOWPACK_LAYERS);
 
   const [picked, setPicked] = useState<SnowpackStation | null>(null);
-  useOverlayClick("snowpack", ["pills"], (feature) => setPicked(stations[Number(feature.properties.i)] ?? null));
+  useOverlayClick("snowpack", ["flakes"], (feature) => setPicked(stations[Number(feature.properties.i)] ?? null));
   if (!picked) return null;
   const shown = picked;
   const band = bandStyle(snowpackBand(shown.pctMedian));
