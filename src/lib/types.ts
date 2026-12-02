@@ -213,6 +213,8 @@ export interface FilterSettings {
   showPlows: boolean;
   /** SNOTEL snowpack: each station's snow water as a share of its median. */
   showSnowpack: boolean;
+  /** The viewer's saved places (favorites), a star and name each. */
+  showSavedPlaces: boolean;
 }
 
 export interface NotificationSettings {

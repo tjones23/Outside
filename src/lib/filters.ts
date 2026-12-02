@@ -57,6 +57,8 @@ export const DEFAULT_FILTERS: FilterSettings = {
   showRoadWeather: false,
   showPlows: false,
   showSnowpack: false,
+  // A handful of the viewer's own points, and nothing to fetch.
+  showSavedPlaces: true,
 };
 
 /** Same options as the mobile filter screen. */
@@ -120,6 +122,7 @@ export function normalizeFilters(input: unknown): FilterSettings {
     showRoadWeather: bool("showRoadWeather"),
     showPlows: bool("showPlows"),
     showSnowpack: bool("showSnowpack"),
+    showSavedPlaces: bool("showSavedPlaces"),
   };
 }
 

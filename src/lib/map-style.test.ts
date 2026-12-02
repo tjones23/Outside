@@ -67,7 +67,7 @@ describe("keepOverlays", () => {
     const after = keepOverlays(before, buildStyle(options({ theme: "dark", terrain: true })));
     const layers = ids(after.layers);
     expect(layers.indexOf(alerts.id)).toBe(layers.indexOf(slotMarker("roads")) - 1);
-    expect(layers.indexOf(reports.id)).toBe(layers.indexOf(slotMarker("you")) - 1);
+    expect(layers.indexOf(reports.id)).toBe(layers.indexOf(slotMarker("places")) - 1);
     expect(after.sources).toHaveProperty(`${OVERLAY_PREFIX}alerts`);
     expect(after.terrain).toBeDefined();
   });

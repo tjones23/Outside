@@ -209,6 +209,14 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
           onChange={(v) => update({ radarOpacity: v })}
         />
       )}
+
+      <SectionTitle>Your places</SectionTitle>
+      <Switch
+        label="Saved places"
+        description="A star for each place in your favorites, named when you zoom in. Tap one for its forecast, snow and nearby storms."
+        checked={f.showSavedPlaces}
+        onChange={(v) => update({ showSavedPlaces: v })}
+      />
     </Sheet>
   );
 }

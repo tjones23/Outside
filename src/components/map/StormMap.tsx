@@ -4,7 +4,7 @@ import { AttributionControl, getVersion, Map as GLMap, NavigationControl, setWor
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { alertContains, byPriority } from "@/lib/alerts";
-import { useFilters } from "@/lib/client-store";
+import { useFilters, useSavedLocations } from "@/lib/client-store";
 import { selectedOutlook } from "@/lib/filters";
 import { forecastProduct } from "@/lib/forecast";
 import { US_BOUNDS } from "@/lib/geo";
@@ -15,7 +15,7 @@ import {
   PRECIP_TYPE_MAX_NATIVE_ZOOM,
   precipTypeFrame,
 } from "@/lib/precip-type";
-import type { LatLng, RadarFrame, StormAlert, StormReport, TropicalStorm, WildfireIncident } from "@/lib/types";
+import type { LatLng, RadarFrame, SavedLocation, StormAlert, StormReport, TropicalStorm, WildfireIncident } from "@/lib/types";
 import { AlertDetail, FireDetail, ReportDetail, TropicalDetail } from "../Details";
 import { FiltersPanel } from "../FiltersPanel";
 import { NearbyBanner } from "../NearbyBanner";
@@ -34,6 +34,7 @@ import { PlowLayer, RoadWeatherLayer } from "./roadWeather";
 import { RoadWeatherLegend } from "./RoadWeatherLegend";
 import { SnowpackLayer } from "./snowpack";
 import { SnowpackLegend } from "./SnowpackLegend";
+import { SavedPlaceSheet, SavedPlacesLayer } from "./places";
 import { GLProvider, useGL } from "./gl";
 import { provideIcons } from "./icons";
 import { AlertLayer, AlertPickPopup, DamageLayer, OutlookLayer, ReportLayer, UserLocationMarker } from "./layers";
@@ -65,7 +66,7 @@ const US: [[number, number], [number, number]] = [
 const TERRAIN_PITCH = 5;
 
 export default function StormMap({ active }: { active: boolean }) {
-  const { alerts, reports, damageAreas, filters } = useFilteredData("map");
+  const { alerts, allAlerts, reports, damageAreas, filters } = useFilteredData("map");
   const {
     outlook,
     radar,
@@ -83,6 +84,7 @@ export default function StormMap({ active }: { active: boolean }) {
     reports: reportFeed,
   } = useStormData();
   const location = useLocation();
+  const { locations: savedPlaces } = useSavedLocations();
   const theme = useTheme();
 
   const [showFilters, setShowFilters] = useState(false);
@@ -90,6 +92,7 @@ export default function StormMap({ active }: { active: boolean }) {
   const [selectedReport, setSelectedReport] = useState<StormReport | null>(null);
   const [selectedStorm, setSelectedStorm] = useState<TropicalStorm | null>(null);
   const [selectedFire, setSelectedFire] = useState<WildfireIncident | null>(null);
+  const [openPlaceId, setOpenPlaceId] = useState<string | null>(null);
   const [pick, setPick] = useState<{ at: LatLng; alerts: StormAlert[]; n: number } | null>(null);
   const [recenter, setRecenter] = useState<{ to: LatLng; zoom: number; n: number } | null>(null);
 
@@ -121,6 +124,8 @@ export default function StormMap({ active }: { active: boolean }) {
   const stationData = filters.showRoadWeather ? roadWeather.data : null;
   const plowData = filters.showPlows ? plows.data : null;
   const snowpackData = filters.showSnowpack ? snowpack.data : null;
+  const openPlace = openPlaceId === null ? null : (savedPlaces.find((p) => p.id === openPlaceId) ?? null);
+  const openSavedPlace = useCallback((p: SavedLocation) => setOpenPlaceId(p.id), []);
   const showWildfireLegend = filters.showFires || filters.showHotspots || filters.showSmoke;
 
   // Every alert under a tap, most important first — the polygons stack.
@@ -201,6 +206,9 @@ export default function StormMap({ active }: { active: boolean }) {
           {hotspotData && <HotspotLayer hotspots={hotspotData} now={hotspotsAt} />}
           {fireData && <FireLayer incidents={fireData.incidents} onSelect={setSelectedFire} />}
           <ReportLayer reports={reports} onSelect={setSelectedReport} />
+          {filters.showSavedPlaces && savedPlaces.length > 0 && (
+            <SavedPlacesLayer places={savedPlaces} theme={theme} onOpen={openSavedPlace} />
+          )}
           {location.coord && <UserLocationMarker at={location.coord} accuracy={location.accuracy} />}
           {pick && (
             <AlertPickPopup
@@ -326,6 +334,15 @@ export default function StormMap({ active }: { active: boolean }) {
           fire={fireData?.incidents.find((f) => f.id === selectedFire.id) ?? selectedFire}
           perimeter={fireData?.perimeters.find((p) => p.id === selectedFire.id) ?? null}
           onClose={() => setSelectedFire(null)}
+        />
+      )}
+      {openPlace && (
+        <SavedPlaceSheet
+          key={openPlace.id}
+          place={openPlace}
+          alerts={allAlerts}
+          reports={reports}
+          onClose={() => setOpenPlaceId(null)}
         />
       )}
       {selectedStorm && (
