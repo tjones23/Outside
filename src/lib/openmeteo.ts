@@ -217,6 +217,38 @@ export function previousRunsUrl(model: BlendModel, points: readonly { lat: numbe
   })}`;
 }
 
+/**
+ * The model whose recent past hours are checked for snow type: ECMWF IFS,
+ * the best-verifying global model, with the upper-air levels the snow ratio
+ * needs, everywhere there's a gauge.
+ */
+export const TYPE_MODEL_KEY = "ecmwf";
+
+/** A model's last `VERIFY_DAYS` days of hours at several gauges, each at its own height, in one request. */
+export function gaugeHindcastUrl(model: BlendModel, points: readonly { lat: number; lon: number; elevationM: number }[]): string {
+  return `${FORECAST_API}?${new URLSearchParams({
+    latitude: points.map((p) => roundCoord(p.lat)).join(","),
+    longitude: points.map((p) => roundCoord(p.lon)).join(","),
+    elevation: points.map((p) => Math.round(p.elevationM)).join(","),
+    hourly: DETERMINISTIC_VARS.join(","),
+    models: model.id,
+    past_days: String(VERIFY_DAYS + 1),
+    forecast_days: "1",
+    timeformat: "unixtime",
+    wind_speed_unit: "ms",
+  })}`;
+}
+
+/** The answer to `gaugeHindcastUrl`, one run per gauge in order. */
+export function parseGaugeHindcasts(model: BlendModel, json: unknown, count: number): DeterministicRun[] {
+  const list = Array.isArray(json) ? json : [json];
+  if (list.length !== count) {
+    header(list[0]);
+    throw new Error(`Open-Meteo answered ${list.length} spots for ${count}`);
+  }
+  return list.map((one) => parseDeterministic(model, one));
+}
+
 /** One spot's previous forecasts: hourly precipitation, mm, by how many days ahead it was forecast. */
 export interface PreviousRuns {
   /** Unix ms, UTC; each value is the hour ending then. */

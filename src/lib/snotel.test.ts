@@ -110,10 +110,10 @@ describe("verificationStations", () => {
     expect(verificationStations(stations, 40.588, -111.638, null)[0].station.name).toBe("1");
   });
 
-  it("asks for gauge and pillow water for every one at once", () => {
+  it("asks for gauge, pillow and depth for every one at once", () => {
     const url = new URL(verificationDataUrl(["1:UT:SNTL", "2:UT:SNTL"], Date.parse("2026-11-12T18:00:00Z"), 30));
     expect(url.searchParams.get("stationTriplets")).toBe("1:UT:SNTL,2:UT:SNTL");
-    expect(url.searchParams.get("elements")).toBe("PREC,WTEQ");
+    expect(url.searchParams.get("elements")).toBe("PREC,WTEQ,SNWD");
     expect(url.searchParams.get("beginDate")).toBe("2026-10-11");
   });
 });

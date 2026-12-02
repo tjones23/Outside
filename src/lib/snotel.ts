@@ -119,10 +119,25 @@ export function stationDataUrl(id: string, duration: "DAILY" | "HOURLY", now: nu
 export function verificationDataUrl(ids: readonly string[], now: number, days: number): string {
   return `${AWDB}/data?${new URLSearchParams({
     stationTriplets: ids.join(","),
-    elements: "PREC,WTEQ",
+    elements: "PREC,WTEQ,SNWD",
     duration: "DAILY",
     beginDate: awdbTime(now - (days + 2) * 86400_000).slice(0, 10),
     endDate: awdbTime(now + 86400_000).slice(0, 10),
+  })}`;
+}
+
+/**
+ * Several stations' hourly depth over the verification window, for new snow
+ * measured at its deepest in the day rather than at midnight after it has
+ * settled.
+ */
+export function verificationDepthUrl(ids: readonly string[], now: number, days: number): string {
+  return `${AWDB}/data?${new URLSearchParams({
+    stationTriplets: ids.join(","),
+    elements: "SNWD",
+    duration: "HOURLY",
+    beginDate: awdbTime(now - (days + 2) * 86400_000),
+    endDate: awdbTime(now + 3600_000),
   })}`;
 }
 
@@ -155,6 +170,69 @@ export function dailyWater(series: StationSeries | undefined): Map<string, numbe
     const g = gain(prec, dates[i - 1], dates[i]);
     const p = gain(swe, dates[i - 1], dates[i]);
     out.set(dates[i], g === null && p === null ? null : Math.max(g ?? 0, p ?? 0));
+  }
+  return out;
+}
+
+/** A depth change bigger than this in a day is a sensor fault. */
+const MAX_DAILY_DEPTH_IN = 60;
+
+/** What a station's gauge, pillow and depth sensor each gained over a station-local day; depth can fall. */
+export interface DailyChange {
+  precipIn: number | null;
+  sweIn: number | null;
+  /** Midnight to midnight. */
+  depthIn: number | null;
+  /** The day's deepest (a three-hour median, past sensor jitter) over the midnight before; null without hourly readings. */
+  peakDepthIn?: number | null;
+  /** Snow on the ground at the start of the day. */
+  groundIn?: number | null;
+}
+
+const HOUR = 3600_000;
+
+/** The deepest a day got over its start, from hourly depth, smoothed by a running median of three. */
+function peakRise(hourly: [number, number][], start: number): number | null {
+  const before = hourly.filter(([t]) => t > start - 3 * HOUR && t <= start).map(([, v]) => v);
+  const during = hourly.filter(([t]) => t > start && t <= start + 24 * HOUR).map(([, v]) => v);
+  if (before.length === 0 || during.length < 18) return null;
+  const mid = (xs: number[]) => [...xs].sort((a, b) => a - b)[xs.length >> 1];
+  let peak = -Infinity;
+  for (let i = 1; i < during.length - 1; i++) peak = Math.max(peak, mid(during.slice(i - 1, i + 2)));
+  const rise = peak - mid(before);
+  return Math.abs(rise) > MAX_DAILY_DEPTH_IN ? null : rise;
+}
+
+/**
+ * Each day's change in all three, for telling rain from snow: rain fills the
+ * gauge without building depth, and new depth over new water is the snow
+ * ratio. Faults and resets (see `dailyWater`) are null.
+ */
+export function dailyChanges(series: StationSeries | undefined, hourlyDepth?: [string, number][], utcOffset = 0): Map<string, DailyChange> {
+  const hourly = (hourlyDepth ?? []).map(([at, v]): [number, number] => [stationTime(at, utcOffset), v]);
+  const el = (code: string) => new Map(series?.get(code) ?? []);
+  const prec = el("PREC");
+  const swe = el("WTEQ");
+  const depth = el("SNWD");
+  const dates = [...new Set([...prec.keys(), ...swe.keys(), ...depth.keys()])].sort();
+  const diff = (m: Map<string, number>, a: string, b: string) => {
+    const x = m.get(a);
+    const y = m.get(b);
+    return x === undefined || y === undefined ? null : y - x;
+  };
+  const out = new Map<string, DailyChange>();
+  for (let i = 1; i < dates.length; i++) {
+    if (Date.parse(`${dates[i]}T00:00:00Z`) - Date.parse(`${dates[i - 1]}T00:00:00Z`) !== 86400_000) continue;
+    const p = diff(prec, dates[i - 1], dates[i]);
+    const w = diff(swe, dates[i - 1], dates[i]);
+    const d = diff(depth, dates[i - 1], dates[i]);
+    out.set(dates[i], {
+      precipIn: p === null || p < -0.5 || p > MAX_DAILY_WATER_IN ? null : Math.max(0, p),
+      sweIn: w === null || w > MAX_DAILY_WATER_IN || w < -MAX_DAILY_WATER_IN ? null : w,
+      depthIn: d === null || Math.abs(d) > MAX_DAILY_DEPTH_IN ? null : d,
+      peakDepthIn: hourly.length > 0 ? peakRise(hourly, stationTime(dates[i], utcOffset)) : null,
+      groundIn: depth.get(dates[i - 1]) ?? null,
+    });
   }
   return out;
 }
