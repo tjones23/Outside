@@ -106,7 +106,7 @@ import {
   type StationSeries,
 } from "../snotel";
 import { parseSmokeKml, smokeUrl, sortPlumes, utcDate } from "../smoke";
-import { buildSnowpack, parseSnowpack, snowpackUrl, type SnowpackStation } from "../snowpack";
+import { buildSnowpack, parseSnowpack, snowpackBatches, snowpackUrl, type SnowpackData } from "../snowpack";
 import {
   layerQueryUrl,
   NHC_CURRENT_STORMS_URL,
@@ -840,21 +840,32 @@ export async function fetchSnotelDepths(stations: SnotelStation[], now: number):
   return buildDepths(stations, data);
 }
 
+const SNOWPACK_CONCURRENCY = 6;
+
 /**
- * Every station's latest snow water and that day's median, one request per
- * state side by side. A state that fails is left out; all failing is an error.
+ * Every station's latest snow water and that day's median, in batches of
+ * 30 stations, a few at a time; a batch that fails gets one more try. A
+ * state with a batch that still fails is named in `missing` (its other
+ * batches still show); every batch failing is an error.
  */
-export async function fetchSnowpack(stations: SnotelStation[], now: number): Promise<SnowpackStation[]> {
-  const states = [...new Set(stations.map((s) => s.id.split(":")[1]))];
-  const results = await Promise.allSettled(
-    states.map(async (state) => {
-      const response = await get(snowpackUrl(state, now), "application/json", SNOTEL_TIMEOUT_MS);
-      return parseSnowpack(await response.json());
-    }),
-  );
-  const readings = new Map(results.flatMap((r) => (r.status === "fulfilled" ? [...r.value] : [])));
-  if (readings.size === 0 && results.length > 0) throw (results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason;
-  return buildSnowpack(stations, readings, now);
+export async function fetchSnowpack(stations: SnotelStation[], now: number): Promise<SnowpackData> {
+  const batches = snowpackBatches(stations);
+  const load = async (ids: string[]) => {
+    const response = await get(snowpackUrl(ids, now), "application/json", SNOTEL_TIMEOUT_MS);
+    return parseSnowpack(await response.json());
+  };
+  const results = await mapLimit(batches, SNOWPACK_CONCURRENCY, async ({ ids }) => {
+    try {
+      return { ok: true as const, value: await load(ids).catch(() => load(ids)) };
+    } catch (error) {
+      return { ok: false as const, error };
+    }
+  });
+  const readings = new Map(results.flatMap((r) => (r.ok ? [...r.value] : [])));
+  const failed = results.flatMap((r) => (r.ok ? [] : [r]));
+  if (failed.length === results.length && failed.length > 0) throw failed[0].error;
+  const missing = [...new Set(batches.filter((_, i) => !results[i].ok).map((b) => b.state))].sort();
+  return { stations: buildSnowpack(stations, readings, now), missing };
 }
 
 /** One station's last 17 midnight readings and last day of hourly ones, depth and water. */

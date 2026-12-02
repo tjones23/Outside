@@ -142,8 +142,9 @@ export function StormDataProvider({ children }: { children: ReactNode }) {
     refreshToken,
   });
 
-  // Daily values: the server refreshes every few hours, so an hourly poll is plenty.
-  const snowpack = usePoll<SnowpackData>(filters.showSnowpack ? "/api/snowpack" : null, 60 * MINUTE, {
+  // Daily values, but a state that failed to load is retried on the server
+  // after 10 minutes; polling as often picks it up. Otherwise it's a cache hit.
+  const snowpack = usePoll<SnowpackData>(filters.showSnowpack ? "/api/snowpack" : null, 10 * MINUTE, {
     whenHidden: false,
     refreshToken,
   });

@@ -720,8 +720,10 @@ export async function getSnowpack(): Promise<Fetched<SnowpackData>> {
   if (!stations.ok) return stations;
   try {
     const value = await fetchSnowpack(stations.value, Date.now());
-    cacheLife("snowpack");
-    return { ok: true, value: { stations: value } };
+    // Missing a state, try again soon rather than hiding it for hours.
+    if (value.missing.length > 0) cacheLife("snowpackPartial");
+    else cacheLife("snowpack");
+    return { ok: true, value };
   } catch (error) {
     return failure(error);
   }
