@@ -7,7 +7,7 @@ import { CONTAINMENT_BANDS, type ContainmentBand } from "@/lib/wildfire";
 /**
  * Icons the map draws itself: a flame per containment band, an AQI dot
  * per value, a road weather station's temperature pill, a snowplow
- * arrow and a SNOTEL station's snowpack pill. They're painted onto a canvas the first time a layer asks for
+ * arrow, a SNOTEL station's snowpack pill and a saved place's star. They're painted onto a canvas the first time a layer asks for
  * one (MapLibre's missing-image resolver), which also brings them back after
  * a restyle (theme, tilt) clears the style's images.
  */
@@ -215,6 +215,37 @@ function drawSnowpack(band: SnowpackBand, value: string, ratio: number) {
   return el;
 }
 
+/** A saved place: a star in the favorites' amber, like the ★ in the lists. */
+export const SAVED_PLACE_ICON = "place";
+const STAR_SIZE = 24;
+const STAR_MARGIN = 3;
+
+function drawStar(ratio: number) {
+  const [el, ctx] = canvas(STAR_SIZE + STAR_MARGIN * 2, ratio);
+  const c = STAR_MARGIN + STAR_SIZE / 2;
+  const outer = STAR_SIZE / 2 - 1;
+  const inner = outer * 0.45;
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const r = k % 2 === 0 ? outer : inner;
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    // Nudged down a touch: a star's points leave its top heavier than its base.
+    ctx.lineTo(c + r * Math.cos(a), c + 1 + r * Math.sin(a));
+  }
+  ctx.closePath();
+  ctx.shadowColor = "rgb(0 0 0 / 0.5)";
+  ctx.shadowBlur = 3 * ratio;
+  ctx.shadowOffsetY = 1 * ratio;
+  ctx.fillStyle = "#ffc247";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "#1a1200";
+  ctx.lineWidth = 1.5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  return el;
+}
+
 function draw(id: string, ratio: number): HTMLCanvasElement | null {
   const [kind, value, extra] = id.split(":");
   if (kind === "flame" && CONTAINMENT_BANDS.some((b) => b.band === value)) return drawFlame(value as ContainmentBand, ratio);
@@ -225,6 +256,7 @@ function draw(id: string, ratio: number): HTMLCanvasElement | null {
   if (kind === "swe" && SWE_BANDS.has(value) && /^(\d{1,4}|\d{1,3}in)$/.test(extra ?? "")) {
     return drawSnowpack(value as SnowpackBand, extra, ratio);
   }
+  if (id === SAVED_PLACE_ICON) return drawStar(ratio);
   if (id === PLOW_ICON) return drawPlow(true, ratio);
   if (id === PLOW_DOT_ICON) return drawPlow(false, ratio);
   return null;

@@ -38,6 +38,7 @@ export const SLOTS = [
   "hotspots",
   "fires",
   "reports",
+  "places",
   "you",
 ] as const;
 
