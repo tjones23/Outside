@@ -9,6 +9,8 @@
  * - **hdrelay** / **hdrelay-frames** — HDRelay live cams' newest snapshot.
  * - **youtube** — a live stream's thumbnail.
  * - **camstreamer** — a CamStreamer embed, which points at a YouTube stream.
+ * - **brownrice** — a Brownrice live cam's newest snapshot.
+ * - **snowcom** — a still on Vail Resorts' `cache.snow.com`, overwritten in place.
  *
  * The cams themselves are kept by hand in `WEBCAM_FEEDS`, found on each
  * resort's webcam page (`webcams` in `public/resorts.json`).
@@ -20,9 +22,11 @@ export type WebcamSource =
   | { kind: "hdrelay"; /** "cam_…", from `watch.hdrelay.io/player.html?cam=`. */ cam: string }
   | { kind: "hdrelay-frames"; /** The camera's UUID, from `img.hdrelay.com/frames/<uuid>/…`. */ camera: string; profile?: string }
   | { kind: "youtube"; /** The live video's id. */ video: string }
-  | { kind: "camstreamer"; /** "embed/<key>" or "yt-embed/<id>/S-<n>". */ embed: string };
+  | { kind: "camstreamer"; /** "embed/<key>" or "yt-embed/<id>/S-<n>". */ embed: string }
+  | { kind: "brownrice"; /** From `player.brownrice.com/embed/<cam>`. */ cam: string }
+  | { kind: "snowcom"; /** The file name in `cache.snow.com/Mtncams/<file>`. */ file: string };
 
-export type WebcamProvider = "roundshot" | "hdrelay" | "youtube";
+export type WebcamProvider = "roundshot" | "hdrelay" | "youtube" | "brownrice" | "snowcom";
 
 export interface Webcam {
   name: string;
@@ -70,6 +74,8 @@ const hdrelayFrames = (name: string, camera: string, profile?: string): Webcam =
 });
 const youtube = (name: string, video: string): Webcam => ({ name, source: { kind: "youtube", video } });
 const camstreamer = (name: string, embed: string): Webcam => ({ name, source: { kind: "camstreamer", embed } });
+const brownrice = (name: string, cam: string): Webcam => ({ name, source: { kind: "brownrice", cam } });
+const snowcom = (name: string, file: string): Webcam => ({ name, source: { kind: "snowcom", file } });
 
 const ASPEN_POWER_OF_FOUR = roundshot("The Power of Four", "90", "https://aspen.roundshot.com/power-of-four");
 
@@ -204,6 +210,19 @@ export const WEBCAM_FEEDS: WebcamFeed[] = [
       camstreamer("Chalet", "embed/tE4lQnjGNYDmWJGJR8cq5ZFfk1ayE3eGsk1s9Efk"),
       camstreamer("Patrol", "embed/fe1S3BCV9oWLDdx7eOnpCmwgykoYQ7Qk4i3Wr8oE"),
       camstreamer("J3", "embed/w9LUOU7DhJifalaO87SUPE9jF9cNytXkD7INTyy0"),
+    ],
+  },
+  {
+    resortId: "7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67",
+    name: "Keystone",
+    timeZone: DENVER,
+    cams: [
+      snowcom("Snow Stake", "KeySnowStake.jpg"),
+      brownrice("Dercum Mountain", "keystonedercum"),
+      brownrice("North Peak", "keystonenorthpeak"),
+      brownrice("Bergman", "keystonebergman"),
+      brownrice("River Run", "keystoneriverrun"),
+      brownrice("Lakeside Village", "keystonelakeside"),
     ],
   },
   {
