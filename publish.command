@@ -19,17 +19,21 @@
 #   PUBLISH_SERVER="user@server-host"         # required
 #   PUBLISH_KEY="$HOME/.ssh/outside_publish"  # optional; this is the default
 #
-# Either can also come from the environment.
+# Either can also come from the environment, which wins over .publish.local,
+# so `PUBLISH_SERVER=other@host ./publish.command` publishes there just once.
 
 set -uo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
+env_server="${PUBLISH_SERVER:-}"
+env_key="${PUBLISH_KEY:-}"
+
 # shellcheck source=/dev/null
 [ -f .publish.local ] && source .publish.local
 
-SERVER="${PUBLISH_SERVER:-}"
-KEY="${PUBLISH_KEY:-$HOME/.ssh/outside_publish}"
+SERVER="${env_server:-${PUBLISH_SERVER:-}}"
+KEY="${env_key:-${PUBLISH_KEY:-$HOME/.ssh/outside_publish}}"
 
 finish() {
   echo
