@@ -67,6 +67,7 @@ without it that section simply doesn't appear.
 | Loveland's [snow report](https://skiloveland.com/snow-report/) and [trail & lift report](https://skiloveland.com/trail-lift-report/) pages | The same, from their server-rendered markup; open counts from the snow report, since the trail report isn't updated for daily closures | 10 min |
 | Powderhorn's [conditions](https://www.powderhorn.com/conditions/) page | Snow figures (blank until its first report), lifts by area, and every run from its grooming report, from its server-rendered markup | 10 min |
 | Wolf Creek's [snow report](https://wolfcreekski.com/wcs-snow-report/) page | Snow, midway and summit depths, lifts running and the share of terrain open — Wolf Creek doesn't list lifts or runs one by one | 10 min |
+| Resorts' webcams — [Roundshot](https://www.roundshot.com/) (`backend.roundshot.com/cams/<id>/default`), [HDRelay](https://hdrelay.com/) (`watch.hdrelay.io` posters, `img.hdrelay.com` frames), YouTube live thumbnails (`i.ytimg.com`), and [CamStreamer](https://camstreamer.com/) embeds, which redirect to the YouTube stream they're showing | Each cam's newest image, when it was taken where the provider says, and where to watch it, at `/api/webcams?id=<resort id>`, for a resort's Cams tab; the browser loads the pictures from the providers. The cams are kept by hand in `WEBCAM_FEEDS` (`src/lib/webcams.ts`) | 5 min |
 | [Nominatim](https://nominatim.org/) | Place search when saving a location | on submit only |
 | [CDOT COtrip](https://manage-api.cotrip.org/) (`data.cotrip.org`, optional, free key) | Colorado road conditions, incidents (closures, chain and traction laws, crashes), planned events and I-70 travel times, matched by route and mile point to each Colorado resort's usual drive, and drawn on the map: each stretch's line, simplified to about 20 m (`src/lib/roads.ts`) | 5 min, while resorts are on screen or the roads layer is on; one fetch serves both |
 | CDOT COtrip `weatherStations`, `snowPlows` (same key) | Road weather stations — air and pavement temperature, wind, the pavement sensor's state (NTCIP codes), grip — converted from °C and m/s; and snowplows out driving, from the GPS feed of CDOT's whole fleet (~36 pages), with parked plows and stale fixes left out (`src/lib/road-weather.ts`) | stations 5 min, plows 3 min, while each layer is on |
@@ -93,12 +94,13 @@ without it that section simply doesn't appear.
   nearest SNOTEL snow depth. *Ski resorts*: every lift-served ski area in the
   state you're in (or one you pick), nearest first or in your own order,
   filtered by name and by Epic / Ikon / independent; star one to add it to
-  favorites. A resort links to its website and, for Epic and Ikon resorts
-  so far, its webcam page. Open any place for the warnings covering it, then tabs for its
+  favorites. A resort links to its website. Open any place for the warnings covering it, then tabs for its
   7-day NWS forecast (snow and precipitation amounts per day), snow (depth
   on the ground from the nearest SNOTEL, the last 15 days modeled and
   measured, and a 15-day blend across eleven weather models with each day's
-  range), and the reports within 50 miles. The last tab used is remembered
+  range), the reports within 50 miles, and, for a resort with webcams, its
+  cams: each one's newest picture where we read them (27 resorts so far),
+  and a link to the resort's webcam page. The last tab used is remembered
   in the browser. A Colorado resort also shows *Getting there* (with a
   COtrip key — see below): how the usual drive is right now, I-70 travel
   times both ways, closures, chain and traction laws, crashes and lane
@@ -180,6 +182,8 @@ src/lib/               pure, framework-free, unit-tested
   snow-past.ts         the models' last 15 days through the same snow ratio
   resort-conditions.ts a resort's own snow report and lift/trail status: the sites, shared types and helpers
   conditions-*.ts      one reader per resort platform: vail, powdr, mtnpowder, aspen, telluride, loveland, powderhorn, wolfcreek
+  webcams.ts           resorts' webcams: each resort's cams and the shared types
+  webcams-*.ts         one reader per camera provider: roundshot, hdrelay, youtube (and CamStreamer)
   snotel.ts            SNOTEL stations, depths, nearest station, measured new snow
   snowpack.ts          SNOTEL snow water vs. median, NRCS bands, for the map layer
   resorts.ts           ski resorts: which state you're in, filter, sort, custom order
@@ -204,7 +208,7 @@ src/server/            accounts: node:sqlite database, sessions, passkeys (Simpl
 src/app/actions/       the account's Server Actions
   sources/upstream.ts  every upstream request (uncached, used by scripts too)
   sources/cached.ts    the same behind `use cache` + named cacheLife profiles
-src/app/api/*          alerts, reports, outlook, radar, wind, tropical, forecast, point-forecast, snow-blend, snow-past, snow-depth, snowpack, resort-conditions, fires, hotspots, smoke, air, geocode — polled by the page
+src/app/api/*          alerts, reports, outlook, radar, wind, tropical, forecast, point-forecast, snow-blend, snow-past, snow-depth, snowpack, resort-conditions, webcams, fires, hotspots, smoke, air, geocode — polled by the page
 src/components/        UI; the map is hosted in the root layout (see MapHost)
 scripts/               launchers' shared shell, lid-hold registry, source check
 ```
@@ -228,7 +232,7 @@ npm test               # unit tests
 npm run typecheck
 npm run lint
 npm run check:sources  # hit every upstream, print pass/fail + timings
-npm run check:webcams  # find resort webcam links that have gone 404
+npm run check:webcams  # find resort webcam links that have gone 404, and cams that no longer read
 npm run accounts       # list accounts (sign-out <name>, delete <name>; --dev)
 ```
 

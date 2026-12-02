@@ -29,7 +29,9 @@ describe("contentSecurityPolicy", () => {
     expect(directive(policy(), "connect-src")).toBe(
       "connect-src 'self' https://mesonet.agron.iastate.edu https://tiles.openfreemap.org https://s3.amazonaws.com",
     );
-    expect(directive(policy(), "img-src")).toBe("img-src 'self' blob: data: https://digital.weather.gov");
+    expect(directive(policy(), "img-src")).toBe(
+      "img-src 'self' blob: data: https://digital.weather.gov https://i.ytimg.com https://watch.hdrelay.io https://img.hdrelay.com https://*.roundshot.com",
+    );
   });
 
   it("allows server-rendered style attributes but still nonces style elements", () => {

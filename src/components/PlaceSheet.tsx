@@ -8,12 +8,14 @@ import { formatDateTime, formatMiles } from "@/lib/format";
 import { alertsContaining, NEARBY_RADIUS_MILES, reportsNear } from "@/lib/nearby";
 import { conditionsSite } from "@/lib/resort-conditions";
 import { midFt, type Resort } from "@/lib/resorts";
+import { webcamFeed } from "@/lib/webcams";
 import type { RoadsData } from "@/lib/roads";
 import type { StormAlert, StormReport } from "@/lib/types";
 import { AlertDetail, ReportDetail } from "./Details";
 import { PassBadge } from "./PassBadge";
 import { PlaceForecast } from "./PlaceForecast";
 import type { Feed } from "./providers/usePoll";
+import { ResortCams } from "./ResortCams";
 import { ResortConditions } from "./ResortConditions";
 import { GettingThere } from "./ResortRoads";
 import { SnowBlend } from "./SnowBlend";
@@ -33,8 +35,8 @@ const feet = (ft: number) => `${ft.toLocaleString()} ft`;
 /**
  * One place, opened: active alerts pinned on top, the drive there for a
  * Colorado resort, then the 7-day forecast, snow (the resort's own report and
- * lift status where we read one, past, on the ground, and the 15-day blend)
- * and nearby storm reports as tabs. Used for saved places, where you are, and
+ * lift status where we read one, past, on the ground, and the 15-day blend),
+ * nearby storm reports and, for a resort with webcams, its cams as tabs. Used for saved places, where you are, and
  * ski resorts.
  */
 export function PlaceSheet({
@@ -58,7 +60,12 @@ export function PlaceSheet({
 }) {
   const [alert, setAlert] = useState<StormAlert | null>(null);
   const ids = useId();
-  const { tab, setTab } = usePlaceTab();
+  const { tab: chosen, setTab } = usePlaceTab();
+  const hasFeed = resort ? webcamFeed(resort.id) !== null : false;
+  const hasCams = hasFeed || Boolean(resort?.webcams);
+  // The last tab chosen, unless it's Cams and this place has none; the
+  // choice itself is kept for the next resort that does.
+  const tab: PlaceTab = chosen === "cams" && !hasCams ? "forecast" : chosen;
   const [seen, setSeen] = useState<Set<PlaceTab>>(() => new Set([tab]));
   const choose = (next: PlaceTab) => {
     setTab(next);
@@ -90,16 +97,6 @@ export function PlaceSheet({
               className="underline underline-offset-2 hover:text-text"
             >
               Resort website ↗
-            </a>
-          )}
-          {resort.webcams && (
-            <a
-              href={resort.webcams}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="underline underline-offset-2 hover:text-text"
-            >
-              Webcams ↗
             </a>
           )}
         </p>
@@ -155,6 +152,7 @@ export function PlaceSheet({
           { value: "forecast", label: "7-day" },
           { value: "snow", label: "Snow" },
           { value: "reports", label: near.length > 0 ? `Reports (${near.length})` : "Reports" },
+          ...(hasCams ? [{ value: "cams" as const, label: "Cams" }] : []),
         ]}
         className="sticky -top-4 z-10 -mx-5 mt-5 border-b border-line-soft bg-surface px-5 py-2"
       />
@@ -201,6 +199,11 @@ export function PlaceSheet({
           </ul>
         )}
       </TabPanel>
+      {resort && hasCams && (
+        <TabPanel ids={ids} value="cams" tab={tab} seen={seen}>
+          <ResortCams resortId={resort.id} hasFeed={hasFeed} pageUrl={resort.webcams} />
+        </TabPanel>
+      )}
     </Sheet>
   );
 }

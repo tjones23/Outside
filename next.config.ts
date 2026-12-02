@@ -84,6 +84,10 @@ const nextConfig: NextConfig = {
     // A resort's own snow report and lift status. Patrol updates the report
     // early each morning; lifts open, hold and close through the day.
     resortConditions: { stale: MINUTE, revalidate: 10 * MINUTE, expire: HOUR },
+    // Resort webcams: Roundshot captures every ten minutes, and YouTube
+    // refreshes a live thumbnail every few. A CamStreamer cam can switch
+    // streams, and an HDRelay cam can go dark, at any time.
+    webcams: { stale: MINUTE, revalidate: 5 * MINUTE, expire: 30 * MINUTE },
     // The SNOTEL network itself: a station is added or retired a few times a year.
     snotelStations: { stale: HOUR, revalidate: DAY, expire: 7 * DAY },
     // Place names don't move. Long caching is also what Nominatim's usage

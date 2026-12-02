@@ -330,7 +330,7 @@ export function useNotificationSettings() {
 
 // --- Place sheet tab ----------------------------------------------------------
 
-export const PLACE_TABS = ["forecast", "snow", "reports"] as const;
+export const PLACE_TABS = ["forecast", "snow", "reports", "cams"] as const;
 export type PlaceTab = (typeof PLACE_TABS)[number];
 
 function parsePlaceTab(value: unknown): PlaceTab {
