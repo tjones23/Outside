@@ -34,3 +34,6 @@ next-env.d.ts
 /server.pid
 /mode
 /.outside/
+
+# where publish.command publishes to: this machine's own, never committed
+/.publish.local
