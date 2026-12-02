@@ -34,6 +34,8 @@ export interface SnowpackStation extends SnotelStation {
 
 export interface SnowpackData {
   stations: SnowpackStation[];
+  /** State codes ("CO") whose readings didn't load this time, so their stations are missing. */
+  missing: string[];
 }
 
 /** The bands NRCS colors its snowpack maps by: share of median, lower bound inclusive. */
@@ -67,12 +69,31 @@ function day(ms: number): string {
 }
 
 /**
- * The last few daily water readings, with medians, at every station in a
- * state. One request per state: AWDB answers a whole-network request slowly.
+ * Stations per request. AWDB's time grows with the stations asked for: all
+ * of Colorado's ~117 at once takes 12–16 s, close enough to the timeout to
+ * fail now and then, while 30 take about 3 s.
  */
-export function snowpackUrl(state: string, now: number): string {
+export const SNOWPACK_BATCH = 30;
+
+/** Stations in batches of `SNOWPACK_BATCH`, each within one state so a failure can be named. */
+export function snowpackBatches(stations: SnotelStation[]): { state: string; ids: string[] }[] {
+  const byState = new Map<string, string[]>();
+  for (const s of stations) {
+    const state = s.id.split(":")[1];
+    byState.set(state, [...(byState.get(state) ?? []), s.id]);
+  }
+  return [...byState].flatMap(([state, ids]) =>
+    Array.from({ length: Math.ceil(ids.length / SNOWPACK_BATCH) }, (_, i) => ({
+      state,
+      ids: ids.slice(i * SNOWPACK_BATCH, (i + 1) * SNOWPACK_BATCH),
+    })),
+  );
+}
+
+/** The last few daily water readings, with medians, at the given stations. */
+export function snowpackUrl(ids: readonly string[], now: number): string {
   return `${AWDB}/data?${new URLSearchParams({
-    stationTriplets: `*:${state}:SNTL`,
+    stationTriplets: ids.join(","),
     elements: "WTEQ",
     duration: "DAILY",
     beginDate: day(now - SNOWPACK_MAX_AGE_DAYS * 86400_000),

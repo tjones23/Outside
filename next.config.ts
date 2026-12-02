@@ -79,6 +79,8 @@ const nextConfig: NextConfig = {
     // Snowpack against median, from SNOTEL's daily values: NRCS posts each
     // day's midnight reading in the early morning, so a few refreshes a day.
     snowpack: { stale: MINUTE, revalidate: 3 * HOUR, expire: DAY },
+    // The same with a state that failed to load: try again in a few minutes.
+    snowpackPartial: { stale: MINUTE, revalidate: 10 * MINUTE, expire: HOUR },
     // A resort's own snow report and lift status. Patrol updates the report
     // early each morning; lifts open, hold and close through the day.
     resortConditions: { stale: MINUTE, revalidate: 10 * MINUTE, expire: HOUR },

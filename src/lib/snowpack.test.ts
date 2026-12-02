@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SnotelStation } from "./snotel";
-import { buildSnowpack, parseSnowpack, snowpackBand, snowpackUrl } from "./snowpack";
+import { buildSnowpack, parseSnowpack, SNOWPACK_BATCH, snowpackBand, snowpackBatches, snowpackUrl } from "./snowpack";
 
 const NOW = Date.parse("2026-12-01T18:00:00Z");
 const station = (id: string): SnotelStation => ({ id, name: id, lat: 40, lon: -106, elevationFt: 10000, utcOffset: -7 });
@@ -43,11 +43,23 @@ const ANSWER = [
 ];
 
 describe("snowpack", () => {
-  it("asks one state for daily water with medians", () => {
-    const url = new URL(snowpackUrl("CO", NOW));
-    expect(url.searchParams.get("stationTriplets")).toBe("*:CO:SNTL");
+  it("asks for a batch of stations' daily water with medians", () => {
+    const url = new URL(snowpackUrl(["303:CO:SNTL", "1030:CO:SNTL"], NOW));
+    expect(url.searchParams.get("stationTriplets")).toBe("303:CO:SNTL,1030:CO:SNTL");
     expect(url.searchParams.get("elements")).toBe("WTEQ");
     expect(url.searchParams.get("centralTendencyType")).toBe("MEDIAN");
+  });
+
+  it("batches stations by state, at most a batch's worth per request", () => {
+    const co = Array.from({ length: SNOWPACK_BATCH * 2 + 5 }, (_, i) => station(`${100 + i}:CO:SNTL`));
+    const batches = snowpackBatches([...co, station("700:UT:SNTL")]);
+    expect(batches.map((b) => [b.state, b.ids.length])).toEqual([
+      ["CO", SNOWPACK_BATCH],
+      ["CO", SNOWPACK_BATCH],
+      ["CO", 5],
+      ["UT", 1],
+    ]);
+    expect(batches.flatMap((b) => b.ids)).toHaveLength(co.length + 1);
   });
 
   it("takes each station's newest reading and its median", () => {

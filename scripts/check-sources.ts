@@ -229,7 +229,8 @@ async function main(): Promise<void> {
 
   await check("SNOTEL snowpack vs. median", async () => {
     const stations = await fetchSnotelStations();
-    const pack = await fetchSnowpack(stations, Date.now());
+    const { stations: pack, missing } = await fetchSnowpack(stations, Date.now());
+    if (missing.length > 0) throw new Error(`${missing.join(", ")} didn't load`);
     const pcts = pack.flatMap((s) => (s.pctMedian === null ? [] : [s.pctMedian])).sort((a, b) => a - b);
     const typical = pcts.length > 0 ? `${pcts[pcts.length >> 1]}%` : "?";
     return `${pack.length}/${stations.length} stations, ${pcts.length} with a median; typical ${typical} of median`;
