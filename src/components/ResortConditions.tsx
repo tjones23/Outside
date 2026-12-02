@@ -10,7 +10,7 @@ import {
   type Trail,
 } from "@/lib/resort-conditions";
 import { usePoll } from "./providers/usePoll";
-import { ErrorNote, SectionTitle } from "./ui/controls";
+import { ErrorNote, Loading, SectionTitle } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
 
@@ -85,7 +85,7 @@ export function ResortConditions({ resortId }: { resortId: string }) {
 
   if (!c) {
     if (feed.error) return <ErrorNote>{feed.error}</ErrorNote>;
-    return <p className="py-3 text-sm text-muted-dim">Reading the resort&rsquo;s snow report…</p>;
+    return <Loading>Reading the resort&rsquo;s snow report…</Loading>;
   }
 
   const snow = c.snow;

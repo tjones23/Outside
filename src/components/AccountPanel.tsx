@@ -18,7 +18,7 @@ import {
 } from "@/app/actions/account";
 import { releaseAccount } from "@/lib/account-sync";
 import { useAccount } from "./providers/AccountProvider";
-import { Button, ErrorNote } from "./ui/controls";
+import { Button, ErrorNote, Loading, Spinner } from "./ui/controls";
 
 /**
  * Settings' account section: sign in with a passkey, make an account, and
@@ -70,7 +70,7 @@ export function AccountPanel() {
   const supported = useSyncExternalStore(noop, browserSupportsWebAuthn, () => true);
 
   if (!state) {
-    return <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted-dim">Checking…</div>;
+    return <Loading className="rounded-2xl border border-line bg-surface px-4 py-3">Checking…</Loading>;
   }
   if (state.signedIn) return <SignedIn state={state} />;
   if (!state.secure || !supported) {
@@ -92,7 +92,10 @@ export function AccountSummary() {
     <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
       <p className="min-w-0 flex-1 text-sm">
         {!state ? (
-          <span className="text-muted-dim">Checking…</span>
+          <span className="inline-flex items-center gap-2 text-muted-dim">
+            <Spinner className="h-3.5 w-3.5 text-accent" />
+            Checking…
+          </span>
         ) : state.signedIn ? (
           <>
             Signed in to Outside as <span className="font-semibold">{state.username}</span>

@@ -22,7 +22,7 @@ import { RoadLine } from "./ResortRoads";
 import { SnowDepthTag } from "./SnowDepthTag";
 import type { LocationState } from "./providers/LocationProvider";
 import type { ResortData } from "./providers/useResortData";
-import { Button, Chip, EmptyState, ErrorNote, Segmented } from "./ui/controls";
+import { Button, Chip, EmptyState, ErrorNote, Loading, Segmented } from "./ui/controls";
 
 const ARROW = "rounded-full px-2.5 py-1 text-sm text-muted hover:bg-surface-2 hover:text-text disabled:opacity-30 disabled:hover:bg-transparent";
 
@@ -45,7 +45,7 @@ export function ResortList({
   data: ResortData | null | undefined;
   here: LatLng | null;
   location: LocationState;
-  depths: SnotelDepth[];
+  depths: SnotelDepth[] | null;
   depthsError: string | null;
   /** Colorado resorts' drives by resort id; empty without COtrip. */
   roads: Record<string, ResortRoads>;
@@ -82,7 +82,7 @@ export function ResortList({
     [data, state, search, prefs, here, reordering],
   );
 
-  if (data === undefined) return <p className="py-3 text-sm text-muted-dim">Loading resorts…</p>;
+  if (data === undefined) return <Loading>Loading resorts…</Loading>;
   if (data === null) return <ErrorNote>Couldn&rsquo;t load the resort list. Try reloading the page.</ErrorNote>;
 
   const togglePass = (pass: (typeof SKI_PASSES)[number]) =>
@@ -258,7 +258,7 @@ function ResortRowBody({
 }: {
   resort: Resort;
   miles: number | null;
-  depths: SnotelDepth[];
+  depths: SnotelDepth[] | null;
   roads: ResortRoads | undefined;
   reordering: boolean;
   onOpen: () => void;

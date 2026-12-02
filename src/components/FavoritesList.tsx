@@ -47,7 +47,7 @@ export function FavoritesList({
   alerts: StormAlert[];
   reports: StormReport[];
   resortsById: Map<string, Resort>;
-  depths: SnotelDepth[];
+  depths: SnotelDepth[] | null;
   /** Colorado resorts' drives by resort id; empty without COtrip. */
   roads: Record<string, ResortRoads>;
   /** A saved place's id, or "here". */

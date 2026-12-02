@@ -38,6 +38,7 @@ import { SavedPlaceSheet, SavedPlacesLayer } from "./places";
 import { GLProvider, useGL } from "./gl";
 import { provideIcons } from "./icons";
 import { AlertLayer, AlertPickPopup, DamageLayer, OutlookLayer, ReportLayer, UserLocationMarker } from "./layers";
+import { MapLoadingIndicator, type Busy } from "./LoadingIndicator";
 import { OutlookLegend } from "./OutlookLegend";
 import { PrecipTypeLegend } from "./PrecipTypeLegend";
 import { FrameLayer, FrameTimeline, useFramePlayback } from "./radar";
@@ -140,7 +141,28 @@ export default function StormMap({ active }: { active: boolean }) {
 
   const flyTo = useCallback((to: LatLng, zoom: number) => setRecenter((r) => ({ to, zoom, n: (r?.n ?? 0) + 1 })), []);
 
-  const loading = alertFeed.loading || reportFeed.loading;
+  // Everything the corner spinner waits on; a feed that's switched off never counts as loading.
+  const busy: Busy[] = (
+    [
+      ["alerts", alertFeed],
+      ["reports", reportFeed],
+      ["outlook", outlook],
+      ["radar", radar],
+      ["tropical", tropical],
+      ["forecast", forecast],
+      ["wildfires", fires],
+      ["hotspots", hotspots],
+      ["smoke", smoke],
+      ["air quality", air],
+      ["roads", roads],
+      ["road weather", roadWeather],
+      ["snowplows", plows],
+      ["snowpack", snowpack],
+    ] as const
+  )
+    // A failed feed shows in the error pill instead, while it retries.
+    .filter(([, feed]) => feed.loading && !feed.error)
+    .map(([name, feed]) => ({ name, first: feed.data === null }));
   const errors = [
     alertFeed.error && "alerts",
     reportFeed.error && "reports",
@@ -219,15 +241,10 @@ export default function StormMap({ active }: { active: boolean }) {
               onClose={closePick}
             />
           )}
+          <MapLoadingIndicator busy={busy} />
           <FitOnShow active={active} />
           {recenter && <Recenter key={recenter.n} to={recenter.to} zoom={recenter.zoom} />}
         </GLProvider>
-      )}
-
-      {loading && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] h-0.5 overflow-hidden bg-accent/20">
-          <div className="h-full w-1/3 animate-[loading_1.1s_ease-in-out_infinite] bg-accent" />
-        </div>
       )}
 
       {/* Top: nearby banner; controls on the right. */}

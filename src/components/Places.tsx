@@ -57,7 +57,8 @@ export function Places() {
     whenHidden: false,
     refreshToken: 0,
   });
-  const depths = depthsFeed.data?.stations ?? EMPTY_DEPTHS;
+  // `null` while the first load is in flight, so the rows can show a spinner in place of a depth.
+  const depths = depthsFeed.data?.stations ?? (depthsFeed.error ? EMPTY_DEPTHS : null);
   // Colorado resorts' drives, from COtrip — only while resorts are on screen.
   const roadsFeed = usePoll<RoadsData>(hydrated && needResorts ? "/api/roads" : null, 5 * MINUTE, {
     whenHidden: false,

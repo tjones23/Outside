@@ -12,7 +12,7 @@ import { PageHeader } from "./PageHeader";
 import { useLocation } from "./providers/LocationProvider";
 import { useStormData } from "./providers/StormDataProvider";
 import { useFilteredData } from "./providers/useFilteredData";
-import { Button, Chip, EmptyState, ErrorNote } from "./ui/controls";
+import { Button, Chip, EmptyState, ErrorNote, Loading } from "./ui/controls";
 
 const SORTS: { mode: AlertSort; label: string }[] = [
   { mode: "recent", label: "Recent" },
@@ -87,7 +87,7 @@ export function AlertsList() {
 
       {sorted.length === 0 ? (
         feed.loading && !feed.data ? (
-          <p className="py-12 text-center text-sm text-muted-dim">Loading alerts…</p>
+          <Loading className="justify-center py-12">Loading alerts…</Loading>
         ) : (
           <EmptyState title="No active alerts">
             Nothing active right now{feed.data?.alerts.length ? " that matches your filters" : ""}.

@@ -4,7 +4,7 @@ import { formatDateTime, formatInches } from "@/lib/format";
 import { dayGlyph } from "@/lib/point-forecast";
 import type { ForecastDay, PointForecast } from "@/lib/types";
 import { usePoll } from "./providers/usePoll";
-import { ErrorNote } from "./ui/controls";
+import { ErrorNote, Loading } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
 
@@ -41,7 +41,7 @@ export function PlaceForecast({ lat, lon }: { lat: number; lon: number }) {
 
   if (!forecast) {
     if (feed.error) return <ErrorNote>{feed.error}</ErrorNote>;
-    return <p className="py-3 text-sm text-muted-dim">Loading forecast…</p>;
+    return <Loading>Loading forecast…</Loading>;
   }
   if (forecast.days.length === 0) return <p className="text-sm text-muted">NWS has no forecast here right now.</p>;
 
