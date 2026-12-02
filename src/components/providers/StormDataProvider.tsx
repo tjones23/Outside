@@ -5,6 +5,7 @@ import { selectedOutlook } from "@/lib/filters";
 import { useFilters } from "@/lib/client-store";
 import type { RoadMapData } from "@/lib/roads";
 import type { PlowsData, RoadWeatherData } from "@/lib/road-weather";
+import type { SnowpackData } from "@/lib/snowpack";
 import type {
   AirQualityData,
   ForecastFrames,
@@ -50,6 +51,8 @@ interface StormData {
   roadWeather: Feed<RoadWeatherData>;
   /** CDOT snowplows out working, while that layer is on. */
   plows: Feed<PlowsData>;
+  /** SNOTEL snowpack against median, while that layer is on. */
+  snowpack: Feed<SnowpackData>;
   /** Poll every active feed now. */
   refresh: () => void;
 }
@@ -139,9 +142,15 @@ export function StormDataProvider({ children }: { children: ReactNode }) {
     refreshToken,
   });
 
+  // Daily values: the server refreshes every few hours, so an hourly poll is plenty.
+  const snowpack = usePoll<SnowpackData>(filters.showSnowpack ? "/api/snowpack" : null, 60 * MINUTE, {
+    whenHidden: false,
+    refreshToken,
+  });
+
   const value = useMemo(
-    () => ({ alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, roadWeather, plows, refresh }),
-    [alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, roadWeather, plows, refresh],
+    () => ({ alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, roadWeather, plows, snowpack, refresh }),
+    [alerts, reports, outlook, radar, tropical, forecast, fires, hotspots, smoke, air, roads, roadWeather, plows, snowpack, refresh],
   );
   return <StormDataContext.Provider value={value}>{children}</StormDataContext.Provider>;
 }

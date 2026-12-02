@@ -32,6 +32,8 @@ import { RoadLayer } from "./roads";
 import { RoadsLegend } from "./RoadsLegend";
 import { PlowLayer, RoadWeatherLayer } from "./roadWeather";
 import { RoadWeatherLegend } from "./RoadWeatherLegend";
+import { SnowpackLayer } from "./snowpack";
+import { SnowpackLegend } from "./SnowpackLegend";
 import { GLProvider, useGL } from "./gl";
 import { provideIcons } from "./icons";
 import { AlertLayer, AlertPickPopup, DamageLayer, OutlookLayer, ReportLayer, UserLocationMarker } from "./layers";
@@ -76,6 +78,7 @@ export default function StormMap({ active }: { active: boolean }) {
     roads,
     roadWeather,
     plows,
+    snowpack,
     alerts: alertFeed,
     reports: reportFeed,
   } = useStormData();
@@ -117,6 +120,7 @@ export default function StormMap({ active }: { active: boolean }) {
   const roadData = filters.showRoads ? roads.data : null;
   const stationData = filters.showRoadWeather ? roadWeather.data : null;
   const plowData = filters.showPlows ? plows.data : null;
+  const snowpackData = filters.showSnowpack ? snowpack.data : null;
   const showWildfireLegend = filters.showFires || filters.showHotspots || filters.showSmoke;
 
   // Every alert under a tap, most important first — the polygons stack.
@@ -146,6 +150,7 @@ export default function StormMap({ active }: { active: boolean }) {
     roads.error && "roads",
     roadWeather.error && "road weather",
     plows.error && "snowplows",
+    snowpack.error && "snowpack",
   ].filter(Boolean);
 
   const locate = async () => {
@@ -186,6 +191,7 @@ export default function StormMap({ active }: { active: boolean }) {
           {roadData?.enabled && <RoadLayer segments={roadData.segments} issues={roadData.issues} />}
           {stationData?.enabled && <RoadWeatherLayer stations={stationData.stations} />}
           {plowData?.enabled && <PlowLayer plows={plowData.plows} />}
+          {snowpackData && <SnowpackLayer stations={snowpackData.stations} />}
           {fireData && (
             <PerimeterLayer perimeters={fireData.perimeters} incidents={fireData.incidents} onSelect={setSelectedFire} />
           )}
@@ -272,6 +278,11 @@ export default function StormMap({ active }: { active: boolean }) {
               off={stationData?.enabled === false || plowData?.enabled === false}
               plowCount={plowData?.enabled ? plowData.plows.length : null}
             />
+          </div>
+        )}
+        {filters.showSnowpack && (
+          <div className="pointer-events-auto">
+            <SnowpackLegend data={snowpackData} />
           </div>
         )}
         {outlookProduct && (

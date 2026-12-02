@@ -138,6 +138,14 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
         onChange={(v) => update({ showSmoke: v })}
       />
 
+      <SectionTitle>Snowpack</SectionTitle>
+      <Switch
+        label="Snowpack vs. normal"
+        description="Every SNOTEL station in the West: the water in its snowpack as a share of the 1991–2020 median for today, colored the way NRCS maps it. Tap one for the water, the median and the usual peak. Updated daily."
+        checked={f.showSnowpack}
+        onChange={(v) => update({ showSnowpack: v })}
+      />
+
       <SectionTitle>Air quality</SectionTitle>
       <Switch
         label="Air quality monitors"

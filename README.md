@@ -59,6 +59,7 @@ without it that section simply doesn't appear.
 | [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) (Mapzen terrarium) | The map's terrain shading, and its 3D terrain when tilted | — |
 | [Open-Meteo](https://open-meteo.com/) forecast API, `past_days` | A place's last 15 days of snow: HRRR, NBM, ECMWF IFS, GFS, through the blend's snow ratio | 1 h, on opening a place |
 | [USDA NRCS AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/swagger-ui/index.html) (SNOTEL) | Measured snow depth and water: every station's latest depth for the lists, and the nearest station's last 15 days for a place | 30 min (station list: 1 day) |
+| USDA NRCS AWDB daily water with `centralTendencyType=MEDIAN` | Snowpack map layer: each station's snow water as a share of the 1991–2020 median for the day, banded the way NRCS maps it; stations quiet for 4 days are left off, and medians under 0.5″ get no percentage (`src/lib/snowpack.ts`) | 3 h, while the layer is on |
 | Resorts' own conditions — Vail Resorts pages (Keystone, Breckenridge, Vail, Beaver Creek, Crested Butte: `FR.snowReportData` and `FR.TerrainStatusFeed` inlined in the snow report and terrain pages) | Base depth, overnight / 24 h / 48 h / 7-day / season snow, conditions; every lift's status and hours, every trail's difficulty, open and groomed. A resort on one of these platforms is one line in `CONDITIONS_SITES` | 10 min, while a resort's snow tab or a list showing it is open |
 | Powdr's `api.<resort>.com/api/v1/dor/` JSON (Copper Mountain, Eldora) | The same, from the newest snow report and the lift and trail lists | 10 min |
 | [MountainNews](https://mtnpowder.com) feed (Winter Park, Steamboat, Arapahoe Basin) | The same. Read as each resort's own page does: its public config on `v4.mtnfeed.com` names the feed and a read-only token, then the feed | 10 min |
@@ -77,7 +78,7 @@ without it that section simply doesn't appear.
   SPC or WPC outlook (with conditional-intensity hatching), radar or a
   forecast animation, and wildfires: each fire sized by acres and colored by
   containment, its perimeter, and — when switched on — satellite hotspots,
-  smoke and air-quality monitors — and Colorado road conditions: CDOT's state highways colored dry, snow or ice, traction law, chain law or closed, with a dot for each closure, crash and roadwork zone (tap either for CDOT's note); CDOT's road weather stations, a pill per station with the air temperature colored by the pavement (dry, wet, snow, ice — tap for pavement temperature, wind and grip); and the snowplows out working, each an arrow turned the way it's headed. Tap anywhere to list every alert there — zone-based
+  smoke and air-quality monitors — and Colorado road conditions: CDOT's state highways colored dry, snow or ice, traction law, chain law or closed, with a dot for each closure, crash and roadwork zone (tap either for CDOT's note); CDOT's road weather stations, a pill per station with the air temperature colored by the pavement (dry, wet, snow, ice — tap for pavement temperature, wind and grip); the snowplows out working, each an arrow turned the way it's headed; and snowpack across the West, a pill per SNOTEL station with its snow water as a share of the median for the day (tap for the water, the median and the usual peak). Tap anywhere to list every alert there — zone-based
   alerts stack. A banner tells you when you're inside a warning (or a watch
   or advisory), or near recent reports; storm pills fly to each active storm.
   The basemap is a terrain-shaded street map in the spirit of Apple Maps'
@@ -178,6 +179,7 @@ src/lib/               pure, framework-free, unit-tested
   resort-conditions.ts a resort's own snow report and lift/trail status: the sites, shared types and helpers
   conditions-*.ts      one reader per resort platform: vail, powdr, mtnpowder, aspen, telluride, loveland, powderhorn, wolfcreek
   snotel.ts            SNOTEL stations, depths, nearest station, measured new snow
+  snowpack.ts          SNOTEL snow water vs. median, NRCS bands, for the map layer
   resorts.ts           ski resorts: which state you're in, filter, sort, custom order
   reports.ts           SPC CSV → StormReport; convective days (12Z–12Z)
   outlook.ts           SPC / WPC outlook GeoJSON → features + hatch lines
@@ -200,7 +202,7 @@ src/server/            accounts: node:sqlite database, sessions, passkeys (Simpl
 src/app/actions/       the account's Server Actions
   sources/upstream.ts  every upstream request (uncached, used by scripts too)
   sources/cached.ts    the same behind `use cache` + named cacheLife profiles
-src/app/api/*          alerts, reports, outlook, radar, wind, tropical, forecast, point-forecast, snow-blend, snow-past, snow-depth, resort-conditions, fires, hotspots, smoke, air, geocode — polled by the page
+src/app/api/*          alerts, reports, outlook, radar, wind, tropical, forecast, point-forecast, snow-blend, snow-past, snow-depth, snowpack, resort-conditions, fires, hotspots, smoke, air, geocode — polled by the page
 src/components/        UI; the map is hosted in the root layout (see MapHost)
 scripts/               launchers' shared shell, lid-hold registry, source check
 ```

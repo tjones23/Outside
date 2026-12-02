@@ -56,6 +56,7 @@ export const DEFAULT_FILTERS: FilterSettings = {
   showRoads: false,
   showRoadWeather: false,
   showPlows: false,
+  showSnowpack: false,
 };
 
 /** Same options as the mobile filter screen. */
@@ -118,6 +119,7 @@ export function normalizeFilters(input: unknown): FilterSettings {
     showRoads: bool("showRoads"),
     showRoadWeather: bool("showRoadWeather"),
     showPlows: bool("showPlows"),
+    showSnowpack: bool("showSnowpack"),
   };
 }
 

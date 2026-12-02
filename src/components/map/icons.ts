@@ -1,12 +1,13 @@
 import type { Map as GLMap } from "maplibre-gl";
 import { aqiCategory } from "@/lib/air-quality";
 import { SURFACE_KINDS, type SurfaceKind } from "@/lib/road-weather";
+import { bandStyle, SNOWPACK_BANDS, type SnowpackBand } from "@/lib/snowpack";
 import { CONTAINMENT_BANDS, type ContainmentBand } from "@/lib/wildfire";
 
 /**
  * Icons the map draws itself: a flame per containment band, an AQI dot
- * per value, a road weather station's temperature pill and a snowplow
- * arrow. They're painted onto a canvas the first time a layer asks for
+ * per value, a road weather station's temperature pill, a snowplow
+ * arrow and a SNOTEL station's snowpack pill. They're painted onto a canvas the first time a layer asks for
  * one (MapLibre's missing-image resolver), which also brings them back after
  * a restyle (theme, tilt) clears the style's images.
  */
@@ -180,12 +181,49 @@ function drawPlow(withHeading: boolean, ratio: number) {
   return el;
 }
 
+/**
+ * A SNOTEL station: its snowpack's share of median on a pill in NRCS's band
+ * color, or — without a median worth dividing by — its water in inches.
+ */
+export const snowpackIcon = (band: SnowpackBand, pct: number | null, sweIn: number) =>
+  `swe:${band}:${pct === null ? `${Math.round(sweIn)}in` : pct}`;
+
+const SWE_BANDS = new Set<string>(["na", ...SNOWPACK_BANDS.map((b) => b.band)]);
+
+function drawSnowpack(band: SnowpackBand, value: string, ratio: number) {
+  const { color, text } = bandStyle(band);
+  const [el, ctx] = canvas(PILL_W + PILL_MARGIN * 2, ratio);
+  const x = PILL_MARGIN;
+  const y = (PILL_W + PILL_MARGIN * 2 - PILL_H) / 2;
+  ctx.shadowColor = "rgb(0 0 0 / 0.45)";
+  ctx.shadowBlur = 3 * ratio;
+  ctx.shadowOffsetY = 1 * ratio;
+  ctx.beginPath();
+  ctx.roundRect(x, y, PILL_W, PILL_H, 4);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "rgb(0 0 0 / 0.55)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = text;
+  const label = value.endsWith("in") ? `${value.slice(0, -2)}″` : `${value}%`;
+  ctx.font = `700 ${label.length > 4 ? 9 : 10}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x + PILL_W / 2, y + PILL_H / 2 + 0.5);
+  return el;
+}
+
 function draw(id: string, ratio: number): HTMLCanvasElement | null {
   const [kind, value, extra] = id.split(":");
   if (kind === "flame" && CONTAINMENT_BANDS.some((b) => b.band === value)) return drawFlame(value as ContainmentBand, ratio);
   if (kind === "aqi" && /^\d{1,3}$/.test(value)) return drawAqi(Number(value), ratio);
   if (kind === "rws" && SURFACE_KINDS.includes(value as SurfaceKind) && /^(-?\d{1,3}p?|na)$/.test(extra ?? "")) {
     return drawStation(value as SurfaceKind, extra, ratio);
+  }
+  if (kind === "swe" && SWE_BANDS.has(value) && /^(\d{1,4}|\d{1,3}in)$/.test(extra ?? "")) {
+    return drawSnowpack(value as SnowpackBand, extra, ratio);
   }
   if (id === PLOW_ICON) return drawPlow(true, ratio);
   if (id === PLOW_DOT_ICON) return drawPlow(false, ratio);
