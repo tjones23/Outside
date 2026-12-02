@@ -4,12 +4,12 @@ import { PageBody, PageHeader } from "@/components/PageHeader";
 
 export const metadata: Metadata = { title: "Account" };
 
-/** Creating an Outside account, signing in, and the account's passkeys. */
+/** The signed-in account: signing out, and its passkeys. Signing in is on /login. */
 export default function AccountPage() {
   return (
     <PageBody>
       <div className="mx-auto max-w-lg">
-        <PageHeader title="Your Outside account" subtitle="Optional. Without one, everything still works and stays in this browser." />
+        <PageHeader title="Your Outside account" subtitle="Your places, filters and settings follow this account to every device you sign in on." />
         <AccountPanel />
       </div>
     </PageBody>

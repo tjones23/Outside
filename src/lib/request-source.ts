@@ -1,8 +1,8 @@
 /**
  * Where a request came from, as far as accounts care — decided from its
- * headers. Adapted from MoneyRight's network gate, but Outside turns nobody
- * away: the map is public weather. This only decides who may *create* an
- * account (see server/auth.ts).
+ * headers. Adapted from MoneyRight's network gate. Sign-in itself works from
+ * anywhere (src/proxy.ts); this only decides who may *create* an account
+ * (see server/auth.ts), and so whether the login page offers it.
  *
  *   - `tailnet`: through `tailscale serve` from a tailnet device. Serve stamps
  *     the sender's identity (`Tailscale-User-Login`, stripping any copy a

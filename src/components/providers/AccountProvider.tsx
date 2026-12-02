@@ -5,6 +5,7 @@ import { accountStateAction, type AccountState } from "@/app/actions/account";
 import { flushPrefs, pendingKeys, queueUpload, readOwner, startSyncing, stopSyncing, writeOwner } from "@/lib/account-sync";
 import { applyAccountPrefs, clearLocalPrefs, readLocalPrefs } from "@/lib/client-store";
 import { reconcilePrefs } from "@/lib/pref-reconcile";
+import { loginUrl } from "@/lib/access";
 
 /**
  * The signed-in account, if any, fetched once the page is up and again on
@@ -15,6 +16,10 @@ import { reconcilePrefs } from "@/lib/pref-reconcile";
  * `state` is null until the first answer. Nothing waits on it: every page
  * reads preferences from localStorage, which already holds the account's
  * last-known copy.
+ *
+ * Every page here is behind sign-in (src/proxy.ts), so an answer of "signed
+ * out" — signed out on this screen or another browser, deleted, or expired —
+ * sends the browser to the login page.
  */
 
 interface AccountContextValue {
@@ -70,6 +75,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         clearLocalPrefs();
         writeOwner(null);
       }
+      setState(next);
+      window.location.replace(loginUrl(window.location.pathname + window.location.search));
+      return;
     }
     setState(next);
   }, []);

@@ -69,7 +69,7 @@ export function SiteHeader() {
             aria-current={pathname.startsWith("/account") ? "page" : undefined}
             className="max-w-32 truncate rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-muted-dim hover:text-text aria-[current=page]:text-text"
           >
-            {account?.signedIn ? account.username : "Sign in"}
+            {account?.signedIn ? account.username : "Account"}
           </Link>
           <button
             type="button"

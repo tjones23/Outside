@@ -3,11 +3,6 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AlertNotifier } from "@/components/AlertNotifier";
-import { MapHost } from "@/components/map/MapHost";
-import { Providers } from "@/components/providers/Providers";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader, TabBar } from "@/components/SiteNav";
 import { THEME_COLOR, THEME_SCRIPT } from "@/lib/theme";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -46,14 +41,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-ink text-text">
-        <Providers>
-          <SiteHeader />
-          <MapHost />
-          <main className="relative flex-1">{children}</main>
-          <SiteFooter />
-          <TabBar />
-          <AlertNotifier />
-        </Providers>
+        {/* The app's shell is in (app)/layout.tsx; /login has none, so a signed-out visitor loads nothing else. */}
+        {children}
         <Suspense fallback={null}>
           <RenderPerRequest />
         </Suspense>

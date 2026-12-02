@@ -133,7 +133,7 @@ export async function signInAction(challengeId: string, response: Authentication
   if (userId === null || !getUser(db, userId)) {
     return {
       ok: false,
-      error: "No Outside account uses that passkey. Outside accounts are separate from any other app's — create one above first.",
+      error: "No Outside account uses that passkey. Outside accounts are separate from any other app's.",
     };
   }
   await startSession(userId, request.userAgent, request.https, now);

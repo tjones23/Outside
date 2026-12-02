@@ -179,10 +179,9 @@ export default function AboutPage() {
         <section>
           <h2 className="mb-2 text-base font-semibold text-text">Where your settings live</h2>
           <p>
-            Signed out, your saved places, filters and notification choices live in this browser only. Sign in
-            with a passkey (in Settings) and they&apos;re kept in your account instead, the same on every device
-            you sign in on. The account holds those settings and your passkeys&apos; public keys — no password,
-            no email. Everything else the server keeps is short-lived copies of the public feeds above, shared
+            Outside is sign-in only, with a passkey. Your saved places, filters and notification choices are kept
+            in your account, the same on every device you sign in on. The account holds those settings and your
+            passkeys&apos; public keys — no password, no email. New accounts can only be made from the tailnet. Everything else the server keeps is short-lived copies of the public feeds above, shared
             by everyone who opens it.
           </p>
         </section>

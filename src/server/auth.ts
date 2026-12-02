@@ -1,22 +1,21 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { accountsDb } from "./context";
-import { cookieMaxAgeSeconds, findSession, type Session, type User } from "./accounts";
+import { cookieMaxAgeSeconds, findSession, SESSION_COOKIE, type Session, type User } from "./accounts";
 import { createRateLimiterState, recordHit } from "@/lib/rate-limit";
 import { isLoopbackHost, relyingParty, requestSource, sourceKey, type RelyingParty, type RequestSource } from "@/lib/request-source";
 
 /**
- * The only place that reads the session cookie. Every Server Action that
- * touches an account calls `currentUser()` itself — an action is a public
- * endpoint whatever page it was rendered on, so none trusts the client's
- * word about who's signed in.
+ * Sessions for Server Actions. Every one that touches an account calls
+ * `currentUser()` itself — an action is a public endpoint whatever page it
+ * was rendered on, so none trusts the client's word about who's signed in.
  *
- * Pages never read it: Outside's pages are static shells that fetch
- * everything from the browser, and the account is no different
- * (AccountProvider asks for it once the page is up).
+ * The proxy (src/proxy.ts) separately turns away every request without a
+ * live session, except the login page's; pages themselves never read the
+ * cookie (AccountProvider asks for the account once the page is up).
  */
 
-export const SESSION_COOKIE = "outside_session";
+export { SESSION_COOKIE };
 
 export interface RequestInfo {
   source: RequestSource;
@@ -47,8 +46,9 @@ export async function requestInfo(): Promise<RequestInfo> {
 
 /**
  * Who may make an account: anyone reaching Outside from the tailnet or from
- * this Mac. Not over Funnel — a public link shouldn't let strangers fill the
- * database — though an existing account signs in from anywhere.
+ * this Mac. Not over Funnel or any other public address — the login page
+ * doesn't even offer it there — though an existing account signs in from
+ * anywhere.
  */
 export function canSignUp(request: RequestInfo): boolean {
   return request.secure && request.source.via !== "other";
