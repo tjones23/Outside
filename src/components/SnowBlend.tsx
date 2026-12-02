@@ -3,6 +3,7 @@
 import { useState, type PointerEvent } from "react";
 import { formatInches, formatSnow, formatSnowRange } from "@/lib/format";
 import { BLEND_MODELS, OPEN_METEO_ATTRIBUTION } from "@/lib/openmeteo";
+import { freshLine, freshName, freshSnow, POWDER_IN, type FreshSnow } from "@/lib/powder-day";
 import type { BlendDay, BlendHour, BlendModelTotal, BlendPeriod, BlendVerification, SnowBlend as SnowBlendData, SnowKind, TypeVerification } from "@/lib/types";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading, Segmented } from "./ui/controls";
@@ -30,7 +31,7 @@ const KINDS: Record<SnowKind, { label: string; bg: string }> = {
 const KIND_ORDER: SnowKind[] = ["powder", "heavy", "mix"];
 const kindBg = (kind: SnowKind | null) => KINDS[kind ?? "powder"].bg;
 
-function KindLegend() {
+function KindLegend({ powder }: { powder: boolean }) {
   return (
     <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label="Snow types">
       {KIND_ORDER.map((k) => (
@@ -39,9 +40,27 @@ function KindLegend() {
           {KINDS[k].label}
         </li>
       ))}
+      {powder && (
+        <li className="flex items-center gap-1.5 font-medium text-powder" title={`${POWDER_IN}″ or more from 4 PM the day before to 4 PM`}>
+          <span className="inline-block h-2.5 w-1 rounded-sm bg-powder" aria-hidden="true" />
+          Powder day
+        </li>
+      )}
     </ul>
   );
 }
+
+/**
+ * A row's highlight for its ski day's fresh snow: a powder day gets an orange
+ * wash and edge, an overnight coating just the edge at half strength. A
+ * dusting stays plain, or a snowy week would light up every row.
+ */
+function freshRowClass(fresh: FreshSnow | null): string {
+  if (fresh?.level === "powder") return "bg-powder/10 shadow-[inset_3px_0_0_var(--color-powder)]";
+  if (fresh?.level === "coating") return "shadow-[inset_2px_0_0_color-mix(in_oklab,var(--color-powder)_55%,transparent)]";
+  return "";
+}
+
 
 /**
  * The blend as a bar, its day and night halves each in their snow type's
@@ -219,7 +238,7 @@ function ModelLine({ total }: { total: BlendModelTotal }) {
   );
 }
 
-const COLUMNS = "grid grid-cols-[3.5rem_minmax(0,1fr)_2.75rem_3.75rem] items-center gap-x-2";
+const COLUMNS = "grid grid-cols-[3.5rem_minmax(0,1fr)_2.75rem_3.75rem] items-center gap-x-2 pl-2";
 
 const feet = (ft: number) => `${Math.round(ft).toLocaleString()} ft`;
 const times = (factor: number) => `×${factor.toFixed(2)}`;
@@ -371,6 +390,7 @@ export function SnowBlend({
 
   const max = Math.max(1, ...days.map((d) => Math.max(d.highIn ?? 0, d.snowIn ?? 0)));
   const failed = blend.failed.map((k) => NAMES.get(k)?.name ?? k);
+  const fresh = days.map((_, i) => freshSnow(days, i));
 
   return (
     <div className="text-sm">
@@ -408,19 +428,22 @@ export function SnowBlend({
 
       <div className={`${COLUMNS} pb-1 text-xs text-muted-dim`}>
         <span className="col-span-2">
-          <KindLegend />
+          <KindLegend powder={fresh.some((f) => f?.level === "powder")} />
         </span>
         <span className="text-right" aria-hidden="true">Snow</span>
         <span className="text-right" aria-hidden="true">Range</span>
       </div>
       <ul className="divide-y divide-line-soft border-y border-line-soft">
         {days.map((day, i) => (
-          <li key={`${day.date}-${day.nightOnly ? "n" : "d"}`}>
+          <li key={`${day.date}-${day.nightOnly ? "n" : "d"}`} className={freshRowClass(fresh[i])}>
             <details>
-              <summary className={`${COLUMNS} cursor-pointer list-none py-1.5 hover:bg-surface-2 [&::-webkit-details-marker]:hidden`}>
+              <summary className={`${COLUMNS} cursor-pointer list-none py-1.5 hover:bg-text/5 [&::-webkit-details-marker]:hidden`}>
                 <span className="min-w-0 leading-tight">
-                  <span className="block font-medium">{dayLabel(day, i)}</span>
+                  <span className={`block font-medium ${fresh[i]?.level === "powder" ? "text-powder" : ""}`}>{dayLabel(day, i)}</span>
                   <span className="block text-xs text-muted-dim">{shortDate(day.date)}</span>
+                  {fresh[i]?.level && fresh[i]?.level !== "dusting" && (
+                    <span className="sr-only">, {freshName(fresh[i]!.level!)}</span>
+                  )}
                 </span>
                 <SnowBar day={day} max={max} />
                 <span className={`text-right tabular-nums ${day.snowIn ? "font-semibold" : "text-muted-dim"}`}>
@@ -428,7 +451,10 @@ export function SnowBlend({
                 </span>
                 <span className="text-right text-xs tabular-nums text-muted">{range(day)}</span>
               </summary>
-              <div className="space-y-2 pb-3 pt-1">
+              <div className="space-y-2 pb-3 pl-2 pt-1">
+                {freshLine(fresh[i]) && (
+                  <p className={`text-xs font-medium ${fresh[i]?.level === "powder" ? "text-powder" : "text-muted"}`}>{freshLine(fresh[i])}</p>
+                )}
                 <p className="text-xs text-muted">
                   {!day.nightOnly && <>Day {snow(day.dayIn)}{kindNote(day.dayKind)} · </>}Night {snow(day.nightIn)}
                   {kindNote(day.nightKind)}
@@ -456,7 +482,7 @@ export function SnowBlend({
         {blend.loaded.length} models blended, weighted by how well each does at each range
         {blend.verification ? " and by how its recent forecasts here compared with what fell" : ""}{blend.verification?.type ? ", with the rain/snow line tuned to what nearby gauges measured" : ""}; each
         one&rsquo;s rain and snow is split and its snow ratio worked out from its own temperatures through the air
-        above this spot{here && ` (${here})`}. Snow under 10.5:1 counts as heavy and wet; a quarter or more of the
+        above this spot{here && ` (${here})`}. An orange row is a powder day: {POWDER_IN}″ or more of fresh snow, not mixed with rain, from 4 PM the day before through 4 PM, overnight or while the lifts run; a faint orange edge, a coating of 1–3″. Snow under 10.5:1 counts as heavy and wet; a quarter or more of the
         water as rain, or a tenth as sleet or freezing rain, makes it a mix. The range runs from the lowest to the highest model. Tap a day for
         each model.
         {failed.length > 0 && ` Missing this time: ${failed.join(", ")}.`}{" "}
