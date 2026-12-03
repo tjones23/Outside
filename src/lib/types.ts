@@ -319,9 +319,14 @@ export interface BlendHour {
   snowIn: number;
   /** Liquid precipitation, rain and melted snow, inches. */
   precipIn: number;
+  /** The water that doesn't fall as snow, inches: rain, sleet and freezing rain. */
+  rainIn: number;
   /** Null when too little snow falls to call. */
   kind: SnowKind | null;
   tempF: number | null;
+  /** 10 m sustained wind and gusts, mph; null when no deterministic model had them. */
+  windMph: number | null;
+  gustMph: number | null;
 }
 
 /** A 6 AM–6 AM day of the snow blend; the first may be a night alone. */
