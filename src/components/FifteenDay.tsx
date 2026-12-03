@@ -5,6 +5,7 @@ import { useSnowHeight } from "@/lib/client-store";
 import { formatDateTime, formatInches, formatSnow, formatSnowRange } from "@/lib/format";
 import { BLEND_MODELS, OPEN_METEO_ATTRIBUTION } from "@/lib/openmeteo";
 import { dayGlyph } from "@/lib/point-forecast";
+import { blizzardHours, hourPhase, hourTier, RAIN_TIERS, SNOW_TIERS, snowTier, TRACE_IN, windLevel, type PrecipTier } from "@/lib/precip-tier";
 import { freshHighlight, freshLine, freshName, freshSnow, POWDER_IN } from "@/lib/powder-day";
 import type {
   BlendDay,
@@ -107,21 +108,40 @@ function SnowBar({ day, max }: { day: BlendDay; max: number }) {
 const clock = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
 const shortClock = (hour: number) => `${hour % 12 || 12}${hour < 12 ? "a" : "p"}`;
 
-function hourLine(h: BlendHour): string {
+const TIER_WORD: Record<PrecipTier, string> = { light: "light", moderate: "moderate", heavy: "heavy" };
+
+function windWords(h: BlendHour): string {
+  const wind = h.windMph;
+  const gust = h.gustMph;
+  if (wind === null || (wind < 10 && (gust ?? 0) < 20)) return "";
+  return gust !== null && gust >= wind + 5 ? `wind ${wind}, gusts ${gust} mph` : `wind ${wind} mph`;
+}
+
+function hourLine(h: BlendHour, blizzard: boolean): string {
   const parts = [clock(h.hour)];
-  if (h.snowIn >= 0.01) parts.push(`${formatInches(h.snowIn, 2)} snow`, h.kind ? KINDS[h.kind].label.toLowerCase() : "");
-  else if (h.precipIn >= 0.01) parts.push(`rain, ${formatInches(h.precipIn, 2)} water`);
+  const phase = hourPhase(h);
+  const tier = hourTier(h);
+  const word = tier ? `${TIER_WORD[tier]} ` : "";
+  if (blizzard) parts.push("blizzard");
+  if (phase === "snow") parts.push(`${formatInches(h.snowIn, 2)} ${word}snow`, h.kind ? KINDS[h.kind].label.toLowerCase() : "");
+  else if (phase === "mix") parts.push(`${formatInches(h.snowIn, 2)} snow + ${formatInches(h.rainIn, 2)} rain`, `${word}mix`);
+  else if (phase === "rain") parts.push(`${formatInches(h.rainIn, 2)} ${word}rain`);
   else parts.push("dry");
   if (h.tempF !== null) parts.push(`${h.tempF}°`);
+  parts.push(windWords(h));
   return parts.filter(Boolean).join(" · ");
 }
 
+const WIND_BG = ["", "bg-muted-dim/50", "bg-muted", "bg-text/80"] as const;
+
 /**
- * One day's snow hour by hour, 6 AM to 6 AM, each bar in its snow type's
- * color; rain alone shows as a gray tick on the baseline. Tap or hover for an
- * hour's numbers.
+ * One day's weather hour by hour, 6 AM to 6 AM. Snow rises above the
+ * baseline in its type's color, against lines at the moderate and heavy
+ * rates; the water that falls as rain hangs below it, so a mix shows both.
+ * A strip along the top shows the wind, red where it's a blizzard. Tap or
+ * hover for an hour's numbers.
  */
-function HourlyChart({ day }: { day: BlendDay }) {
+function HourlyChart({ day, index }: { day: BlendDay; index: number }) {
   const hours = day.hours ?? [];
   const peakIndex = hours.reduce((best, h, i) => (h.snowIn > (hours[best]?.snowIn ?? -1) ? i : best), 0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -131,13 +151,24 @@ function HourlyChart({ day }: { day: BlendDay }) {
   const first = (hours[0].hour - 6 + 24) % 24;
   const slots = Math.max(24, first + hours.length);
   const peak = Math.max(0, ...hours.map((h) => h.snowIn));
-  // Never scale below an inch an hour, so a light hour looks light rather than
-  // filling the chart just because the rest of the day is lighter still.
-  const top = Math.max(1, peak);
-  const anySnow = hours.some((h) => h.snowIn >= 0.01);
-  const anyRain = hours.some((h) => h.snowIn < 0.01 && h.precipIn >= 0.01);
-  const shown = picked ?? (anySnow ? peakIndex : null);
+  // Never scale below an inch an hour, the heavy line, so a light hour looks
+  // light rather than filling the chart just because the rest is lighter still.
+  const top = Math.max(SNOW_TIERS.heavy, peak);
+  const rainPeak = Math.max(0, ...hours.map((h) => h.rainIn));
+  // Rain on its own scale, topping out no lower than heavy rain.
+  const rainTop = Math.max(RAIN_TIERS.heavy, rainPeak);
+  const blizzard = blizzardHours(hours);
+  const wind = hours.map(windLevel);
+  const anySnow = hours.some((h) => h.snowIn >= TRACE_IN);
+  const anyRain = rainPeak >= TRACE_IN;
+  const anyWind = wind.some((w) => w > 0);
+  const anyBlizzard = blizzard.some(Boolean);
+  const shown = picked ?? (anySnow ? peakIndex : anyRain ? hours.findIndex((h) => h.rainIn === rainPeak) : null);
   const slotWidth = 100 / slots;
+  const snowy = hours.filter((h) => h.snowIn >= TRACE_IN).length;
+  const rainy = hours.filter((h) => h.rainIn >= TRACE_IN).length;
+  const bar = (i: number) => ({ left: `calc(${(first + i) * slotWidth}% + 1px)`, width: `calc(${slotWidth}% - 2px)` });
+  const dim = (i: number) => (picked !== null && shown !== i ? "opacity-60" : "");
 
   const pick = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -146,54 +177,103 @@ function HourlyChart({ day }: { day: BlendDay }) {
     setPicked(i >= 0 && i < hours.length ? i : null);
   };
 
+  const label = [
+    `${snowy} snowy hours${snowy ? `, peaking at ${formatInches(peak, 2)} an hour, ${snowTier(peak)}` : ""}`,
+    rainy ? `${rainy} hours with rain, peaking at ${formatInches(rainPeak, 2)} an hour` : "",
+    anyBlizzard ? `${blizzard.filter(Boolean).length} blizzard hours` : "",
+  ].filter(Boolean);
+
+  // Where the moderate and heavy lines sit, as a share of the snow area's height.
+  const at = (inches: number) => `${(inches / top) * 100}%`;
+
   return (
     <div className="relative rounded-xl border border-line bg-surface-2 px-3 pb-2 pt-2">
       <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
-        <span className="font-medium text-text">Hour by hour</span>
-        <span className="truncate tabular-nums text-muted">
-          {shown !== null ? hourLine(hours[shown]) : anyRain ? "Rain, no snow" : "No snow"}
+        <span className="shrink-0 font-medium text-text">Hour by hour</span>
+        <span className={`truncate tabular-nums ${shown !== null && blizzard[shown] ? "text-blizzard" : "text-muted"}`}>
+          {shown !== null ? hourLine(hours[shown], blizzard[shown]) : "Dry"}
         </span>
       </div>
       <div
-        className="relative h-20 touch-none select-none"
+        className="relative touch-none select-none"
         role="img"
-        aria-label={`Snow each hour, ${hours.filter((h) => h.snowIn >= 0.01).length} snowy hours, peaking at ${formatInches(peak, 2)} an hour`}
+        aria-label={`Each hour: ${label.join("; ")}`}
         onPointerMove={pick}
         onPointerDown={pick}
         onPointerLeave={() => setPicked(null)}
       >
-        {/* Night, 6 PM to 6 AM. */}
+        {/* Night, 6 PM to 6 AM, behind every row. */}
         <span className="absolute inset-y-0 rounded bg-line/50" style={{ left: `${12 * slotWidth}%`, width: `${12 * slotWidth}%` }} />
-        <span className="absolute inset-x-0 top-0 border-t border-dashed border-line" />
-        <span className="absolute left-0 top-0.5 text-[10px] leading-none tabular-nums text-muted-dim">
-          {formatInches(top, 2)}/hr
-        </span>
-        <span className="absolute inset-x-0 bottom-0 border-t border-line" />
-        {hours.map((h, i) => {
-          const left = (first + i) * slotWidth;
-          const on = shown === i;
-          if (h.snowIn < 0.01) {
-            if (h.precipIn < 0.01) return null;
-            return (
+
+        {anyWind && (
+          <div className="relative mb-1 h-1" aria-hidden="true">
+            {hours.map((h, i) =>
+              wind[i] === 0 ? null : (
+                <span
+                  key={h.time}
+                  className={`absolute inset-y-0 rounded-sm ${blizzard[i] ? "bg-blizzard" : WIND_BG[wind[i]]} ${dim(i)}`}
+                  style={bar(i)}
+                />
+              ),
+            )}
+          </div>
+        )}
+
+        <div className="relative h-16" aria-hidden="true">
+          <span className="absolute inset-x-0 border-t border-dashed border-line" style={{ bottom: at(SNOW_TIERS.heavy) }} />
+          <span className="absolute inset-x-0 border-t border-dotted border-line" style={{ bottom: at(SNOW_TIERS.moderate) }} />
+          <span
+            className="absolute left-0 text-[10px] leading-none tabular-nums text-muted-dim"
+            style={{ bottom: `calc(${at(SNOW_TIERS.heavy)} - 11px)` }}
+          >
+            heavy {formatInches(SNOW_TIERS.heavy, 0)}/hr
+          </span>
+          {/* Past two inches an hour the lines crowd the baseline; the heavy label is enough. */}
+          {top <= 2 && (
+            <span
+              className="absolute left-0 text-[10px] leading-none tabular-nums text-muted-dim"
+              style={{ bottom: `calc(${at(SNOW_TIERS.moderate)} - 11px)` }}
+            >
+              moderate
+            </span>
+          )}
+          {peak > SNOW_TIERS.heavy && (
+            <span className="absolute left-0 top-0 text-[10px] leading-none tabular-nums text-muted-dim">
+              {formatInches(top, 1)}/hr
+            </span>
+          )}
+          {hours.map((h, i) =>
+            h.snowIn < TRACE_IN ? null : (
               <span
                 key={h.time}
-                className="absolute bottom-0 h-[3px] rounded-t-sm bg-muted-dim"
-                style={{ left: `calc(${left}% + 1px)`, width: `calc(${slotWidth}% - 2px)` }}
+                className={`absolute bottom-0 rounded-t-sm ${kindBg(h.kind)} ${dim(i)}`}
+                style={{ ...bar(i), height: `max(${(h.snowIn / top) * 100}%, 2px)` }}
               />
-            );
-          }
-          return (
+            ),
+          )}
+        </div>
+
+        <span className="relative block border-t border-line" aria-hidden="true" />
+
+        {anyRain && (
+          <div className="relative h-5" aria-hidden="true">
             <span
-              key={h.time}
-              className={`absolute bottom-0 rounded-t-sm ${kindBg(h.kind)} ${on ? "" : picked !== null ? "opacity-60" : ""}`}
-              style={{
-                left: `calc(${left}% + 1px)`,
-                width: `calc(${slotWidth}% - 2px)`,
-                height: `max(${(h.snowIn / top) * 100}%, 2px)`,
-              }}
+              className="absolute inset-x-0 border-t border-dotted border-line"
+              style={{ top: `${(RAIN_TIERS.moderate / rainTop) * 100}%` }}
             />
-          );
-        })}
+            <span className="absolute bottom-0 left-0 text-[10px] leading-none text-rain">rain</span>
+            {hours.map((h, i) =>
+              h.rainIn < TRACE_IN ? null : (
+                <span
+                  key={h.time}
+                  className={`absolute top-0 rounded-b-sm bg-rain ${dim(i)}`}
+                  style={{ ...bar(i), height: `max(${Math.min(100, (h.rainIn / rainTop) * 100)}%, 2px)` }}
+                />
+              ),
+            )}
+          </div>
+        )}
+
         {shown !== null && (
           <span
             className="pointer-events-none absolute inset-y-0 border-l border-text/40"
@@ -208,15 +288,25 @@ function HourlyChart({ day }: { day: BlendDay }) {
           </span>
         ))}
       </div>
-      {anyRain && <p className="mt-1 text-[10px] text-muted-dim">Gray ticks: rain without snow.</p>}
+      {(anyRain || anyWind || index >= 2) && (
+        <p className="mt-1 text-[10px] text-muted-dim">
+          {[
+            anyRain && "Snow above the line, rain below it (its own scale, dotted at moderate).",
+            anyWind && (anyBlizzard ? "Top strip: wind, red for blizzard." : "Top strip: wind."),
+            index >= 2 && "This far out most models step every 3–6 hours, so bursts are smoothed: the heaviest hours may be heavier.",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        </p>
+      )}
       {/* Clip a wrapper, not the table: browsers don't reliably clip a table's caption. */}
       <div className="sr-only">
         <table>
-          <caption>Snow each hour</caption>
+          <caption>Snow, rain and wind each hour</caption>
           <tbody>
-            {hours.map((h) => (
+            {hours.map((h, i) => (
               <tr key={h.time}>
-                <td>{hourLine(h)}</td>
+                <td>{hourLine(h, blizzard[i])}</td>
               </tr>
             ))}
           </tbody>
@@ -537,7 +627,7 @@ export function FifteenDay({
                     <> · {day.high !== null ? `${day.high}°` : "—"} / {day.low !== null ? `${day.low}°` : "—"}</>
                   )}
                 </p>
-                <HourlyChart day={day} />
+                <HourlyChart day={day} index={i} />
                 <ul className="space-y-0.5 text-xs">
                   {day.models.map((m) => (
                     <ModelLine key={m.key} total={m} />

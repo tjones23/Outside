@@ -97,6 +97,9 @@ export interface Hourly {
   /** Precipitation that isn't snow falling into air at or below freezing: sleet and freezing rain. */
   ice: Series;
   tempC: Series;
+  /** 10 m wind and gusts, m/s; gusts only from deterministic runs. */
+  windMs: Series;
+  gustMs: Series;
 }
 
 function median(values: number[]): number | null {
@@ -214,8 +217,9 @@ function hourly(
   column: (h: number, i: number) => { col: number | null; aloft: number | null },
   adjust: Adjust,
   factor: number,
+  gustMs: Series | null = null,
 ): Hourly {
-  const out: Hourly = { snow: [], swe: [], precip: [], ice: [], tempC: [] };
+  const out: Hourly = { snow: [], swe: [], precip: [], ice: [], tempC: [], windMs: [], gustMs: [] };
   axis.forEach((t, h) => {
     const i = index.get(t);
     const r = i === undefined ? null : hourSnow(s, i, column(h, i), adjust, factor);
@@ -224,6 +228,8 @@ function hourly(
     out.precip[h] = r?.precip ?? null;
     out.ice[h] = r?.ice ?? null;
     out.tempC[h] = i === undefined ? null : shifted(s.tempC[i], adjust);
+    out.windMs[h] = i === undefined ? null : s.windMs[i];
+    out.gustMs[h] = i === undefined || gustMs === null ? null : gustMs[i];
   });
   return out;
 }
@@ -356,6 +362,7 @@ function blendTemp(models: ModelBuckets[], b: number, leadHours: number, which: 
 }
 
 const toF = (c: number | null) => (c === null ? null : Math.round((c * 9) / 5 + 32));
+const toMph = (ms: number | null) => (ms === null ? null : Math.round(ms * 2.23694));
 
 /** The models' totals over some half-days, and the range they span. */
 function span(models: ModelBuckets[], idx: number[], blended: (number | null)[]): BlendSpan {
@@ -431,7 +438,7 @@ export function modelHours(runs: ModelRun[], adjust: Adjust = NO_ADJUST): ModelH
         const aloft = warmestAloft(levels, surface);
         return { col: col ?? consensus.col[h], aloft: col !== null ? aloft : consensus.aloft[h] };
       };
-      models.push({ model, series: [hourly(run, index, axis, own, adjust, factor)] });
+      models.push({ model, series: [hourly(run, index, axis, own, adjust, factor, run.gustMs)] });
     } else {
       models.push({ model, series: run.members.map((member) => hourly(member, index, axis, fromConsensus, adjust, factor)) });
     }
@@ -502,6 +509,10 @@ function weightedMean(parts: { w: number; v: number }[]): number | null {
   return parts.reduce((a, p) => a + p.w * p.v, 0) / weights;
 }
 
+type Weather = "tempC" | "windMs" | "gustMs";
+const WEATHER: readonly Weather[] = ["tempC", "windMs", "gustMs"];
+const isAmount = (key: Amount | Weather): key is Amount => (AMOUNTS as readonly string[]).includes(key);
+
 /** The blend hour by hour: each model (an ensemble by its members' mean) weighted at that hour's lead. */
 function blendHours(hours: ModelHours["models"], axis: number[], now: number, weigh: Weigh) {
   const spread = hours.map(({ model, series }) => ({
@@ -512,15 +523,18 @@ function blendHours(hours: ModelHours["models"], axis: number[], now: number, we
       precip: spreadSteps(s.precip),
       ice: spreadSteps(s.ice),
       tempC: s.tempC,
+      windMs: s.windMs,
+      gustMs: s.gustMs,
     })),
   }));
-  const out: Record<Amount | "tempC", Series> = { snow: [], swe: [], precip: [], ice: [], tempC: [] };
+  const out: Record<Amount | Weather, Series> = { snow: [], swe: [], precip: [], ice: [], tempC: [], windMs: [], gustMs: [] };
   axis.forEach((t, h) => {
     const lead = Math.max(0, (t - now) / HOUR);
-    for (const key of [...AMOUNTS, "tempC"] as const) {
+    for (const key of [...AMOUNTS, ...WEATHER] as const) {
       const parts: { w: number; v: number }[] = [];
       for (const m of spread) {
-        if (key === "tempC" && m.model.kind !== "deterministic") continue;
+        // Temperature and wind from the deterministic runs, as for the half-days' highs and lows.
+        if (!isAmount(key) && m.model.kind !== "deterministic") continue;
         const values = m.members.map((s) => s[key][h]).filter((v): v is number => v !== null);
         if (values.length === 0) continue;
         parts.push({ w: weigh(m.model, lead), v: values.reduce((a, c) => a + c, 0) / values.length });
@@ -553,8 +567,11 @@ function bucketHours(b: Bucket, bi: number, axis: number[], timezone: string, ho
       hour: localParts(axis[h], timezone).hour,
       snowIn: round2(a.snow),
       precipIn: round2(a.precip),
+      rainIn: round2(Math.max(0, a.precip - a.swe)),
       kind: snowKind(a, KIND_MIN_HOUR_IN),
       tempF: toF(hourly.tempC[h]),
+      windMph: toMph(hourly.windMs[h]),
+      gustMph: toMph(hourly.gustMs[h]),
     };
   });
 }

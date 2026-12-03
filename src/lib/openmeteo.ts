@@ -149,6 +149,8 @@ export function weightAt(curve: WeightCurve, leadHours: number): number {
 const SURFACE_VARS = ["temperature_2m", "relative_humidity_2m", "precipitation", "snowfall", "wind_speed_10m"];
 const levelVar = (hPa: number) => `temperature_${hPa}hPa`;
 const DETERMINISTIC_VARS = [...SURFACE_VARS, "surface_pressure", ...COLUMN_LEVELS.map(levelVar)];
+/** The forecast alone also asks for gusts, for the hour-by-hour chart's wind and blizzards; hindcasts don't need them. */
+const FORECAST_VARS = [...DETERMINISTIC_VARS, "wind_gusts_10m"];
 
 /**
  * `elevationM`, when known (a resort's mid-mountain), is the height
@@ -188,7 +190,7 @@ export function pastModelUrl(model: BlendModel, lat: number, lon: number, elevat
 export function modelUrl(model: BlendModel, lat: number, lon: number, elevationM: number | null = null): string {
   return model.kind === "ensemble"
     ? `${ENSEMBLE_API}?${query(model, lat, lon, SURFACE_VARS, false, elevationM)}`
-    : `${FORECAST_API}?${query(model, lat, lon, DETERMINISTIC_VARS, false, elevationM)}`;
+    : `${FORECAST_API}?${query(model, lat, lon, FORECAST_VARS, false, elevationM)}`;
 }
 
 // --- Previous runs, for verification --------------------------------------------------
@@ -299,6 +301,8 @@ export interface DeterministicRun extends SurfaceSeries {
   /** The terrain height Open-Meteo corrected temperatures to, m. */
   elevation: number | null;
   surfaceHPa: Series;
+  /** 10 m gusts, m/s; all null in hindcasts, which don't ask for them. */
+  gustMs: Series;
   levels: { hPa: number; tempC: Series }[];
 }
 
@@ -356,6 +360,7 @@ export function parseDeterministic(model: BlendModel, json: unknown): Determinis
     elevation,
     ...surface(hourly, "", n),
     surfaceHPa: series(hourly, "surface_pressure", n),
+    gustMs: series(hourly, "wind_gusts_10m", n),
     levels: COLUMN_LEVELS.map((hPa) => ({ hPa, tempC: series(hourly, levelVar(hPa), n) })),
   };
 }

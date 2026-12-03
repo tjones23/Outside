@@ -7,7 +7,7 @@ function day(date: string, snowAt: (hour: number) => number, kind: SnowKind | nu
   const hours: BlendHour[] = Array.from({ length: 24 }, (_, k) => {
     const hour = (6 + k) % 24;
     const snowIn = snowAt(hour);
-    return { time: k, hour, snowIn, precipIn: snowIn / 12, kind: snowIn > 0 ? kind : null, tempF: 20 };
+    return { time: k, hour, snowIn, precipIn: snowIn / 12, rainIn: 0, kind: snowIn > 0 ? kind : null, tempF: 20, windMph: null, gustMph: null };
   });
   return {
     date, nightOnly: false, dayIn: null, nightIn: null, dayKind: null, nightKind: null,

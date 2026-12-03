@@ -41,6 +41,7 @@ function hindcast(wet: ModelDay[]): DeterministicRun {
     snowfallCm: rows.map(() => null),
     windMs: rows.map(() => 2),
     surfaceHPa: rows.map(() => 740),
+    gustMs: rows.map(() => null),
     levels,
   };
 }
