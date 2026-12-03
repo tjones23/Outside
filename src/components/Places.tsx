@@ -128,7 +128,7 @@ export function Places() {
     <>
       <PageHeader
         title="Places"
-        subtitle="Favorites are saved in this browser only, and used for the “saved place” notification. Open one for its 7-day forecast, recent snow and 15-day snow blend."
+        subtitle="Favorites are saved in this browser only, and used for the “saved place” notification. Open one for its 15-day forecast, a resort’s conditions and the drive there."
         actions={
           <Button variant="primary" onClick={() => setAdding(true)}>
             Add place
@@ -188,7 +188,6 @@ export function Places() {
           resort={sheet.resort}
           alerts={allAlerts}
           reports={reports}
-          roads={roadsFeed}
           actions={sheet.actions}
           onClose={close}
         />

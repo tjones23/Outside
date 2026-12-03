@@ -14,9 +14,11 @@ import {
   nearestStation,
   verificationStations,
   type SnotelDepth,
+  type SnotelReport,
   type SnotelStation,
   type StationSeries,
 } from "../snotel";
+import { buildDrive, disabledPlan, type DrivePlan } from "../drive";
 import { buildRoadMap, buildRoads, type RoadFeeds, type RoadMapData, type RoadsData } from "../roads";
 import type { PlowsData, RoadWeatherData } from "../road-weather";
 import { convectiveDate } from "../reports";
@@ -25,6 +27,7 @@ import { utcDate } from "../smoke";
 import type { SnowpackData } from "../snowpack";
 import type { ResortWebcams, WebcamFeed } from "../webcams";
 import type {
+  LatLng,
   AirQualityData,
   AirQualitySite,
   ForecastFrames,
@@ -651,6 +654,17 @@ export async function getRoads(): Promise<Fetched<RoadsData>> {
   return feeds.ok ? { ok: true, value: buildRoads(feeds.value) } : feeds;
 }
 
+/**
+ * The drive to one Colorado resort from near `you`, stretch by stretch.
+ * Built from the shared COtrip entry on each call: routing a few dozen towns
+ * costs nothing next to a trip upstream.
+ */
+export async function getDrive(resortId: string, you: LatLng | null): Promise<Fetched<DrivePlan>> {
+  const feeds = await getRoadFeeds();
+  if (!feeds) return { ok: true, value: disabledPlan() };
+  return feeds.ok ? { ok: true, value: buildDrive(resortId, you, feeds.value, Date.now()) } : feeds;
+}
+
 /** Colorado's highways and what's on them, for the map. */
 export async function getRoadMap(): Promise<Fetched<RoadMapData>> {
   const feeds = await getRoadFeeds();
@@ -748,6 +762,21 @@ export async function getSnowPast(
     else console.error(`[outside] SNOTEL ${near.station.id} failed: ${data.error}`);
   }
   return { ok: true, value: { ...buildPast(runs, now, failed), snotel } };
+}
+
+/**
+ * What's on the ground near a spot: the nearest SNOTEL station's depth and
+ * the new snow it measured, without the models' hindcast — two cached SNOTEL
+ * reads, shared by everyone looking at the same station.
+ */
+export async function getSnowGround(lat: number, lon: number, elevationFt: number | null): Promise<Fetched<{ snotel: SnotelReport | null }>> {
+  const stations = await getSnotelStations();
+  if (!stations.ok) return stations;
+  const near = nearestStation(stations.value, lat, lon, elevationFt);
+  if (!near) return { ok: true, value: { snotel: null } };
+  const data = await getSnotelStation(near.station.id);
+  if (!data.ok) return data;
+  return { ok: true, value: { snotel: buildReport(near.station, near.miles, data.value.daily, data.value.hourly) } };
 }
 
 /** A resort's own snow report and lift and trail status: one entry per resort, shared by everyone. */

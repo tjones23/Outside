@@ -92,6 +92,14 @@ describe("modelUrl", () => {
     expect(ens.host).toBe("ensemble-api.open-meteo.com");
     expect(ens.searchParams.get("hourly")).not.toContain("hPa");
   });
+
+  it("asks a short-range model only for the days it has", () => {
+    const days = (key: string) => new URL(modelUrl(model(key), 40.588, -111.638)).searchParams.get("forecast_days");
+    expect(days("hrrr")).toBe("3");
+    expect(days("icon")).toBe("9");
+    expect(days("ecmwf")).toBe("16");
+    expect(days("gefs")).toBe("16");
+  });
 });
 
 describe("parsing", () => {
@@ -202,6 +210,12 @@ describe("buildBlend", () => {
     expect(today.snowIn!).toBeCloseTo((3 * hrrrAlone + gfsAlone) / 4, 0);
     expect(today.lowIn).toBe(gfsAlone);
     expect(today.highIn).toBe(hrrrAlone);
+  });
+
+  it("runs as far as its longest model when a short-range one comes first", () => {
+    const hrrr = parseDeterministic(model("hrrr"), omResponse(alta, { hours: 48 }));
+    const gfs = parseDeterministic(model("gfs"), omResponse(alta));
+    expect(buildBlend([hrrr, gfs], NOW).days.length).toBe(buildBlend([gfs], NOW).days.length);
   });
 
   it("lends the consensus column to a model without levels", () => {

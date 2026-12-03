@@ -1,28 +1,21 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { categoryGlyph } from "@/lib/categories";
-import { textOn } from "@/lib/color";
 import { usePlaceTab, type PlaceTab } from "@/lib/client-store";
-import { formatDateTime, formatMiles } from "@/lib/format";
-import { alertsContaining, NEARBY_RADIUS_MILES, reportsNear } from "@/lib/nearby";
+import { alertsContaining, reportsNear } from "@/lib/nearby";
 import { conditionsSite } from "@/lib/resort-conditions";
 import { midFt, type Resort } from "@/lib/resorts";
 import { webcamFeed } from "@/lib/webcams";
-import type { RoadsData } from "@/lib/roads";
 import type { StormAlert, StormReport } from "@/lib/types";
 import { AlertDetail, ReportDetail } from "./Details";
+import { FifteenDay } from "./FifteenDay";
+import { GettingThere } from "./GettingThere";
 import { PassBadge } from "./PassBadge";
-import { PlaceForecast } from "./PlaceForecast";
-import type { Feed } from "./providers/usePoll";
 import { ResortCams } from "./ResortCams";
 import { ResortConditions } from "./ResortConditions";
-import { GettingThere } from "./ResortRoads";
-import { SnowBlend } from "./SnowBlend";
-import { SnowPast } from "./SnowPast";
+import { SnowGround } from "./SnowGround";
 import { Sheet } from "./ui/Sheet";
 import { tabId, tabPanelId, Tabs } from "./ui/Tabs";
-import { SectionTitle } from "./ui/controls";
 
 export interface PlacePoint {
   name: string;
@@ -33,18 +26,17 @@ export interface PlacePoint {
 const feet = (ft: number) => `${ft.toLocaleString()} ft`;
 
 /**
- * One place, opened: active alerts pinned on top, the drive there for a
- * Colorado resort, then the 7-day forecast, snow (the resort's own report and
- * lift status where we read one, past, on the ground, and the 15-day blend),
- * nearby storm reports and, for a resort with webcams, its cams as tabs. Used for saved places, where you are, and
- * ski resorts.
+ * One place, opened, in tabs: the next 15 days (NWS's week on the models'
+ * snow blend); for a ski resort, its conditions (the resort's own report,
+ * lifts and trails, and SNOTEL's depth); getting there (alerts here, the
+ * drive for a Colorado resort, storm reports nearby); and a resort's cams.
+ * Used for saved places, where you are, and ski resorts.
  */
 export function PlaceSheet({
   place,
   resort,
   alerts,
   reports,
-  roads,
   actions,
   onClose,
 }: {
@@ -53,8 +45,6 @@ export function PlaceSheet({
   resort?: Resort | null;
   alerts: StormAlert[];
   reports: StormReport[];
-  /** COtrip road conditions; a Colorado resort shows its drive. */
-  roads?: Feed<RoadsData>;
   actions?: ReactNode;
   onClose: () => void;
 }) {
@@ -63,9 +53,11 @@ export function PlaceSheet({
   const { tab: chosen, setTab } = usePlaceTab();
   const hasFeed = resort ? webcamFeed(resort.id) !== null : false;
   const hasCams = hasFeed || Boolean(resort?.webcams);
-  // The last tab chosen, unless it's Cams and this place has none; the
-  // choice itself is kept for the next resort that does.
-  const tab: PlaceTab = chosen === "cams" && !hasCams ? "forecast" : chosen;
+  // The last tab chosen, unless this place hasn't got it (Cams and
+  // Conditions are resorts' only); the choice itself is kept for the next
+  // place that does.
+  const tab: PlaceTab =
+    (chosen === "cams" && !hasCams) || (chosen === "conditions" && !resort) ? "forecast" : chosen;
   const [seen, setSeen] = useState<Set<PlaceTab>>(() => new Set([tab]));
   const choose = (next: PlaceTab) => {
     setTab(next);
@@ -75,9 +67,22 @@ export function PlaceSheet({
   const point: [number, number] = [place.lat, place.lon];
   const here = alertsContaining(alerts, point);
   const near = reportsNear(reports, point);
+  const warned = here.some((a) => a.isWarning);
 
   if (alert) return <AlertDetail alert={alert} onClose={() => setAlert(null)} />;
   if (report) return <ReportDetail report={report} onClose={() => setReport(null)} />;
+
+  const travelLabel = (
+    <span className="inline-flex items-center gap-1">
+      {resort ? "Getting there" : "Alerts"}
+      {here.length > 0 && (
+        <span
+          className={`inline-block h-1.5 w-1.5 rounded-full ${warned ? "bg-danger" : "bg-watch"}`}
+          aria-label={`${here.length} active ${here.length === 1 ? "alert" : "alerts"}`}
+        />
+      )}
+    </span>
+  );
 
   return (
     <Sheet title={place.name} onClose={onClose} actions={actions}>
@@ -106,68 +111,25 @@ export function PlaceSheet({
         </p>
       )}
 
-      <SectionTitle>Active alerts here</SectionTitle>
-      {here.length === 0 ? (
-        <p className="text-sm text-muted">None.</p>
-      ) : (
-        <ul className="space-y-1.5">
-          {here.map((w) =>
-            w.isWarning ? (
-              <li key={w.id}>
-                <button
-                  type="button"
-                  onClick={() => setAlert(w)}
-                  className="w-full rounded-xl px-3 py-2 text-left text-sm"
-                  style={{ background: w.color, color: textOn(w.color) }}
-                >
-                  <span className="block font-medium">{w.event}</span>
-                  {w.expires && <span className="block text-xs opacity-90">Until {formatDateTime(w.expires)}</span>}
-                </button>
-              </li>
-            ) : (
-              <li key={w.id}>
-                <button
-                  type="button"
-                  onClick={() => setAlert(w)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-left text-sm"
-                  style={{ borderLeft: `4px solid ${w.color}` }}
-                >
-                  <span className="block font-medium">{w.event}</span>
-                  {w.expires && <span className="block text-xs text-muted">Until {formatDateTime(w.expires)}</span>}
-                </button>
-              </li>
-            ),
-          )}
-        </ul>
-      )}
-
-      {resort && roads && <GettingThere resortId={resort.id} feed={roads} />}
-
       <Tabs
         label="Place details"
         idPrefix={ids}
         value={tab}
         onChange={choose}
         tabs={[
-          { value: "forecast", label: "7-day" },
-          { value: "snow", label: "Snow" },
-          { value: "reports", label: near.length > 0 ? `Reports (${near.length})` : "Reports" },
+          { value: "forecast", label: "15-day" },
+          ...(resort ? [{ value: "conditions" as const, label: "Conditions" }] : []),
+          { value: "travel", label: travelLabel },
           ...(hasCams ? [{ value: "cams" as const, label: "Cams" }] : []),
         ]}
-        className="sticky -top-4 z-10 -mx-5 mt-5 border-b border-line-soft bg-surface px-5 py-2"
+        className="sticky -top-4 z-10 -mx-5 mt-4 border-b border-line-soft bg-surface px-5 py-2"
       />
 
       {/* Each tab mounts the first time it's opened and stays mounted, so
-          switching back is instant and the snow tab's model requests only go
-          out for someone who looks at it. */}
+          switching back is instant and each tab's requests (the model blend,
+          the resort's report, the drive) only go out for someone who looks. */}
       <TabPanel ids={ids} value="forecast" tab={tab} seen={seen}>
-        <PlaceForecast lat={place.lat} lon={place.lon} />
-      </TabPanel>
-      <TabPanel ids={ids} value="snow" tab={tab} seen={seen}>
-        {resort && conditionsSite(resort.id) && <ResortConditions resortId={resort.id} />}
-        <SnowPast lat={place.lat} lon={place.lon} elevationFt={resort ? midFt(resort) : null} />
-        <SectionTitle>Next 15 days</SectionTitle>
-        <SnowBlend
+        <FifteenDay
           lat={place.lat}
           lon={place.lon}
           elevationFt={resort ? midFt(resort) : null}
@@ -175,29 +137,21 @@ export function PlaceSheet({
           topFt={resort?.topFt ?? null}
         />
       </TabPanel>
-      <TabPanel ids={ids} value="reports" tab={tab} seen={seen}>
-        <p className="mb-1 text-xs text-muted-dim">Storm reports within {NEARBY_RADIUS_MILES} miles, matching your filters.</p>
-        {near.length === 0 ? (
-          <p className="text-sm text-muted">None.</p>
-        ) : (
-          <ul className="divide-y divide-line-soft">
-            {near.map(({ report: r, miles }) => (
-              <li key={r.id}>
-                <button
-                  type="button"
-                  onClick={() => setReport(r)}
-                  className="flex w-full items-baseline gap-2 py-2 text-left text-sm hover:text-accent"
-                >
-                  <span aria-hidden="true">{categoryGlyph(r.category)}</span>
-                  <span className="min-w-0 flex-1 truncate">
-                    {r.title} <span className="text-muted-dim">· {r.location}</span>
-                  </span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">{formatMiles(miles)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+      {resort && (
+        <TabPanel ids={ids} value="conditions" tab={tab} seen={seen}>
+          {conditionsSite(resort.id) && <ResortConditions resortId={resort.id} />}
+          <SnowGround lat={place.lat} lon={place.lon} elevationFt={midFt(resort)} />
+        </TabPanel>
+      )}
+      <TabPanel ids={ids} value="travel" tab={tab} seen={seen}>
+        <GettingThere
+          resort={resort ? { id: resort.id, name: resort.name } : null}
+          here={here}
+          alerts={alerts}
+          near={near}
+          onAlert={setAlert}
+          onReport={setReport}
+        />
       </TabPanel>
       {resort && hasCams && (
         <TabPanel ids={ids} value="cams" tab={tab} seen={seen}>

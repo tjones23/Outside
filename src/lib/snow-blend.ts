@@ -403,7 +403,10 @@ export interface ModelHours {
  * precipitation.
  */
 export function modelHours(runs: ModelRun[], adjust: Adjust = NO_ADJUST): ModelHours {
-  const reference = runs.find((r) => r.kind === "deterministic") ?? runs[0];
+  // The longest run sets the hours: short-range models are only asked for the days they have.
+  const longest = (list: ModelRun[]) => list.reduce((a, b) => (b.times.length > a.times.length ? b : a));
+  const deterministicRuns = runs.filter((r) => r.kind === "deterministic");
+  const reference = deterministicRuns.length > 0 ? longest(deterministicRuns) : runs[0];
   if (!reference) throw new Error("no model answered");
   const axis = reference.times;
   const indexOf = (times: number[]) => new Map(times.map((t, i) => [t, i]));
