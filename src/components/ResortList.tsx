@@ -6,6 +6,7 @@ import { formatMiles } from "@/lib/format";
 import {
   midFt,
   moveInOrder,
+  moveTo,
   PASS_LABEL,
   queryResorts,
   SKI_PASSES,
@@ -23,8 +24,7 @@ import { SnowDepthTag } from "./SnowDepthTag";
 import type { LocationState } from "./providers/LocationProvider";
 import type { ResortData } from "./providers/useResortData";
 import { Button, Chip, EmptyState, ErrorNote, Loading, Segmented } from "./ui/controls";
-
-const ARROW = "rounded-full px-2.5 py-1 text-sm text-muted hover:bg-surface-2 hover:text-text disabled:opacity-30 disabled:hover:bg-transparent";
+import { DRAG_HANDLE_CLASS, useDragReorder } from "./useDragReorder";
 
 /**
  * The ski resorts in the state you're in (or one you pick), nearest first or
@@ -80,6 +80,14 @@ export function ResortList({
           })
         : [],
     [data, state, search, prefs, here, reordering],
+  );
+
+  // The order is saved as the whole list as shown, so it sticks from then on.
+  const ids = rows.map((r) => r.resort.id);
+  const { rowProps, handleProps } = useDragReorder(
+    ids,
+    (id, index) => state && setOrder(state, moveTo(ids, ids.indexOf(id), index)),
+    (id, delta) => state && setOrder(state, moveInOrder(ids, id, delta)),
   );
 
   if (data === undefined) return <Loading>Loading resorts…</Loading>;
@@ -174,46 +182,31 @@ export function ResortList({
             {rows.map(({ resort, miles }, i) => {
               const starred = favorites.has(resort.id);
               return (
-                <li key={resort.id} className="flex items-center">
-                  <button
-                    type="button"
-                    onClick={() => onToggleFavorite(resort)}
-                    aria-pressed={starred}
-                    aria-label={starred ? `Remove ${resort.name} from favorites` : `Add ${resort.name} to favorites`}
-                    className={`shrink-0 py-3 pl-4 pr-1 text-lg leading-none ${starred ? "text-accent" : "text-muted-dim hover:text-text"}`}
-                  >
-                    {starred ? "★" : "☆"}
-                  </button>
-                  <ResortRowBody
-                    resort={resort}
-                    miles={miles}
-                    depths={depths}
-                    roads={roads[resort.id]}
-                    reordering={reordering}
-                    onOpen={() => onOpen(resort.id)}
-                  />
-                  {reordering && (
-                    <span className="flex shrink-0 pr-3">
-                      <button
-                        type="button"
-                        className={ARROW}
-                        disabled={i === 0}
-                        onClick={() => setOrder(state, moveInOrder(rows.map((r) => r.resort.id), resort.id, -1))}
-                        aria-label={`Move ${resort.name} up`}
-                      >
-                        ↑
+                <li key={resort.id} {...rowProps(resort.id, i, reordering)}>
+                  <div className="flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite(resort)}
+                      aria-pressed={starred}
+                      aria-label={starred ? `Remove ${resort.name} from favorites` : `Add ${resort.name} to favorites`}
+                      className={`shrink-0 py-3 pl-4 pr-1 text-lg leading-none ${starred ? "text-accent" : "text-muted-dim hover:text-text"}`}
+                    >
+                      {starred ? "★" : "☆"}
+                    </button>
+                    <ResortRowBody
+                      resort={resort}
+                      miles={miles}
+                      depths={depths}
+                      roads={roads[resort.id]}
+                      reordering={reordering}
+                      onOpen={() => onOpen(resort.id)}
+                    />
+                    {reordering && (
+                      <button {...handleProps(resort.id, resort.name, i)} className={`mr-1 ${DRAG_HANDLE_CLASS}`}>
+                        <span aria-hidden="true">⠿</span>
                       </button>
-                      <button
-                        type="button"
-                        className={ARROW}
-                        disabled={i === rows.length - 1}
-                        onClick={() => setOrder(state, moveInOrder(rows.map((r) => r.resort.id), resort.id, 1))}
-                        aria-label={`Move ${resort.name} down`}
-                      >
-                        ↓
-                      </button>
-                    </span>
-                  )}
+                    )}
+                  </div>
                 </li>
               );
             })}

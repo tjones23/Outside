@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { box } from "./test-helpers";
 import type { SavedLocation } from "./types";
-import { keepIds, midFt, relinkFavorites, moveInOrder, queryResorts, stateAt, type Resort, type ResortQuery } from "./resorts";
+import { keepIds, midFt, relinkFavorites, moveInOrder, moveTo, queryResorts, stateAt, type Resort, type ResortQuery } from "./resorts";
 
 const resort = (id: string, extra: Partial<Resort> = {}): Resort => ({
   id,
@@ -79,6 +79,15 @@ describe("moveInOrder", () => {
     expect(moveInOrder(["a", "b", "c"], "c", -1)).toEqual(["a", "c", "b"]);
     expect(moveInOrder(["a", "b", "c"], "a", -1)).toEqual(["a", "b", "c"]);
     expect(moveInOrder(["a", "b", "c"], "x", 1)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("moveTo", () => {
+  it("lifts an item out and drops it at the new index", () => {
+    expect(moveTo(["a", "b", "c", "d"], 0, 2)).toEqual(["b", "c", "a", "d"]);
+    expect(moveTo(["a", "b", "c", "d"], 3, 0)).toEqual(["d", "a", "b", "c"]);
+    expect(moveTo(["a", "b", "c"], 1, 1)).toEqual(["a", "b", "c"]);
+    expect(moveTo(["a", "b", "c"], 0, 5)).toEqual(["a", "b", "c"]);
   });
 });
 

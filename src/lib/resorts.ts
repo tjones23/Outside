@@ -121,6 +121,15 @@ export function moveInOrder(ids: string[], id: string, delta: -1 | 1): string[] 
   return next;
 }
 
+/** `list` with the item at `from` taken out and put back in at `to`. */
+export function moveTo<T>(list: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || from >= list.length || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
 /** Miles. A resort whose name changed must be this close to its old self to keep its id. */
 const SAME_RESORT_MILES = 1;
 

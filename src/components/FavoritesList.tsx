@@ -11,6 +11,7 @@ import { RoadLine } from "./ResortRoads";
 import { SnowDepthTag } from "./SnowDepthTag";
 import type { LocationState } from "./providers/LocationProvider";
 import { Button, EmptyState } from "./ui/controls";
+import { DRAG_HANDLE_CLASS, useDragReorder } from "./useDragReorder";
 
 function StatusLine({ status }: { status: LocationStatus }) {
   return (
@@ -22,8 +23,6 @@ function StatusLine({ status }: { status: LocationStatus }) {
     </span>
   );
 }
-
-const ARROW = "rounded-full px-2.5 py-1 text-sm text-muted hover:bg-surface-2 hover:text-text disabled:opacity-30 disabled:hover:bg-transparent";
 
 /**
  * Where you are, pinned on top, then saved places in the order you've put
@@ -40,6 +39,7 @@ export function FavoritesList({
   roads,
   onOpen,
   onMove,
+  onMoveTo,
 }: {
   locations: SavedLocation[];
   here: LatLng | null;
@@ -52,9 +52,17 @@ export function FavoritesList({
   roads: Record<string, ResortRoads>;
   /** A saved place's id, or "here". */
   onOpen: (target: string) => void;
+  /** One place up or down: the keyboard's way to reorder. */
   onMove: (id: string, delta: -1 | 1) => void;
+  /** Drop a place at an index in the list. */
+  onMoveTo: (id: string, index: number) => void;
 }) {
   const [reordering, setReordering] = useState(false);
+  const { rowProps, handleProps } = useDragReorder(
+    locations.map((l) => l.id),
+    onMoveTo,
+    onMove,
+  );
 
   return (
     <>
@@ -123,30 +131,13 @@ export function FavoritesList({
             </>
           );
           return (
-            <li key={loc.id}>
+            <li key={loc.id} {...rowProps(loc.id, i, reordering)}>
               {reordering ? (
                 <div className="flex items-center gap-3 px-4 py-3">
                   {content}
-                  <span className="flex shrink-0">
-                    <button
-                      type="button"
-                      className={ARROW}
-                      disabled={i === 0}
-                      onClick={() => onMove(loc.id, -1)}
-                      aria-label={`Move ${loc.name} up`}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      className={ARROW}
-                      disabled={i === locations.length - 1}
-                      onClick={() => onMove(loc.id, 1)}
-                      aria-label={`Move ${loc.name} down`}
-                    >
-                      ↓
-                    </button>
-                  </span>
+                  <button {...handleProps(loc.id, loc.name, i)} className={`-my-2 -mr-2 ${DRAG_HANDLE_CLASS}`}>
+                    <span aria-hidden="true">⠿</span>
+                  </button>
                 </div>
               ) : (
                 <button

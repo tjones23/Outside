@@ -3,7 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { DEFAULT_FILTERS, normalizeAlertsFilters, normalizeFilters, CATEGORY_KEY, type FilterScope } from "./filters";
 import { newId } from "./id";
-import { SKI_PASSES, type ResortSort, type SkiPass } from "./resorts";
+import { moveTo as moveItemTo, SKI_PASSES, type ResortSort, type SkiPass } from "./resorts";
 import { PREF_KEYS, PREF_PREFIX, SYNCED_PREF_KEYS, type PrefValues } from "./synced-prefs";
 import { DEFAULT_THEME_PREFERENCE, parseThemePreference, THEME_STORAGE_KEY, type ThemePreference } from "./theme";
 import type { AlertGroup, FilterSettings, NotificationSettings, SavedLocation, StormCategory } from "./types";
@@ -295,6 +295,13 @@ export function useSavedLocations() {
     persist(LOCATIONS_KEY, next);
   }, []);
 
+  /** Drop a place at `index` in the list, shifting the rest along. */
+  const moveTo = useCallback((id: string, index: number) => {
+    const list = readLocations();
+    const next = moveItemTo(list, list.findIndex((l) => l.id === id), index);
+    if (next !== list) persist(LOCATIONS_KEY, next);
+  }, []);
+
   /** Point favorites at their resort's new id (saved place id → resort id). */
   const relink = useCallback((moves: Map<string, string>) => {
     persist(
@@ -303,7 +310,7 @@ export function useSavedLocations() {
     );
   }, []);
 
-  return { locations, add, remove, rename, move, relink };
+  return { locations, add, remove, rename, move, moveTo, relink };
 }
 
 // --- Notification settings --------------------------------------------------
