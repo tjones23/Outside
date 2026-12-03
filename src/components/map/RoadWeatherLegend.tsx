@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLegendOpen } from "@/lib/client-store";
 import type { SurfaceKind } from "@/lib/road-weather";
 import { PLOW_COLOR, SURFACE_COLORS } from "./icons";
 
@@ -27,13 +27,13 @@ export function RoadWeatherLegend({
   off: boolean;
   plowCount: number | null;
 }) {
-  const [open, setOpen] = useState(false);
+  const { open, toggle } = useLegendOpen("roadWeather", false);
   const title = stations && plows ? "Road weather & plows" : stations ? "Road weather" : "Snowplows";
   return (
     <div className="max-w-xs rounded-xl border border-line bg-ink/85 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         className="flex w-full items-center gap-2 font-medium text-text"
       >

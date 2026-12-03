@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useLegendOpen } from "@/lib/client-store";
 import { Flame } from "./fires";
 import { SMOKE_DENSITIES } from "@/lib/smoke";
 import { CONTAINMENT_BANDS, HOTSPOT_AGES } from "@/lib/wildfire";
@@ -23,13 +24,13 @@ export function WildfireLegend({
   smokeDate: string | null;
 }) {
   // Starts folded: fires are on by default, and the map's corner is shared with other keys.
-  const [open, setOpen] = useState(false);
+  const { open, toggle } = useLegendOpen("wildfire", false);
 
   return (
     <div className="max-w-xs rounded-xl border border-line bg-ink/85 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         className="flex w-full items-center gap-2 font-medium text-text"
       >

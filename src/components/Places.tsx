@@ -37,7 +37,7 @@ function roundHere(coord: LatLng | null): LatLng | null {
 export function Places() {
   const { view, setView } = usePlacesView();
   const hydrated = useHydrated();
-  const { locations, add, remove, move, moveTo, relink } = useSavedLocations();
+  const { locations, add, remove, reorder, relink } = useSavedLocations();
   const { allAlerts, reports } = useFilteredData("reports");
   const location = useLocation();
   const here = roundHere(location.coord);
@@ -160,8 +160,7 @@ export function Places() {
             depths={depths}
             roads={roads}
             onOpen={(target) => setOpen(target === "here" ? { kind: "here" } : { kind: "saved", id: target })}
-            onMove={move}
-            onMoveTo={moveTo}
+            onReorder={reorder}
           />
         )}
       </div>

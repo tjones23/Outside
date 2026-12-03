@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { alertGroupGlyph, alertLevelName } from "@/lib/alert-catalog";
 import { sortAlerts, type AlertSort } from "@/lib/alerts";
-import { useFilters } from "@/lib/client-store";
+import { useAlertsSort, useFilters } from "@/lib/client-store";
 import { formatDateTime } from "@/lib/format";
 import type { AlertLevel, StormAlert } from "@/lib/types";
 import { AlertDetail } from "./Details";
@@ -30,8 +30,7 @@ export function AlertsList() {
   const { alerts } = useFilteredData("alerts");
   const { alerts: feed } = useStormData();
   const location = useLocation();
-  const [sort, setSort] = useState<AlertSort>("recent");
-  const [ascending, setAscending] = useState(false);
+  const { sort, ascending, setSort } = useAlertsSort();
   const [selected, setSelected] = useState<StormAlert | null>(null);
   const { reset } = useFilters("alerts");
 
@@ -42,11 +41,7 @@ export function AlertsList() {
 
   const choose = async (mode: AlertSort) => {
     if (mode === "distance" && !location.coord && !(await location.request())) return;
-    if (mode === sort) setAscending((a) => !a);
-    else {
-      setSort(mode);
-      setAscending(false);
-    }
+    setSort({ sort: mode, ascending: mode === sort ? !ascending : false });
   };
 
   const counts = (["warning", "watch", "advisory", "statement"] as const).map((l) => count(alerts, l)).filter(Boolean);

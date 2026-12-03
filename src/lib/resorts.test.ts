@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { box } from "./test-helpers";
 import type { SavedLocation } from "./types";
-import { keepIds, midFt, relinkFavorites, moveInOrder, moveTo, queryResorts, stateAt, type Resort, type ResortQuery } from "./resorts";
+import { keepIds, midFt, relinkFavorites, moveInOrder, moveTo, placeInSlots, queryResorts, stateAt, type Resort, type ResortQuery } from "./resorts";
 
 const resort = (id: string, extra: Partial<Resort> = {}): Resort => ({
   id,
@@ -64,6 +64,13 @@ describe("queryResorts", () => {
     expect(names(query({ search: "BRÍAN" }))).toEqual(["Brian Head Resort"]);
   });
 
+  it("keeps only the favorites when asked", () => {
+    const only = new Set(["Brian Head Resort", "Alta Ski Area", "Heavenly Mountain Resort"]);
+    expect(names(query({ only }))).toEqual(["Alta Ski Area", "Brian Head Resort"]);
+    expect(names(query({ only: new Set() }))).toEqual([]);
+    expect(names(query({ only: null }))).toHaveLength(4);
+  });
+
   it("keeps a custom order, with resorts not in it after, nearest first", () => {
     expect(names(query({ sort: "custom", order: ["Brian Head Resort", "Beaver Mountain"] }))).toEqual([
       "Brian Head Resort",
@@ -88,6 +95,22 @@ describe("moveTo", () => {
     expect(moveTo(["a", "b", "c", "d"], 3, 0)).toEqual(["d", "a", "b", "c"]);
     expect(moveTo(["a", "b", "c"], 1, 1)).toEqual(["a", "b", "c"]);
     expect(moveTo(["a", "b", "c"], 0, 5)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("placeInSlots", () => {
+  const items = (ids: string) => ids.split("").map((id) => ({ id }));
+  const ids = (list: { id: string }[]) => list.map((i) => i.id).join("");
+
+  it("reorders the named items among their own places and leaves the rest", () => {
+    expect(ids(placeInSlots(items("aXbYc"), ["c", "a", "b"]))).toBe("cXaYb");
+    expect(ids(placeInSlots(items("XabY"), ["b", "a"]))).toBe("XbaY");
+  });
+
+  it("ignores unknown ids, and refuses a repeated one", () => {
+    expect(ids(placeInSlots(items("aXb"), ["b", "z", "a"]))).toBe("bXa");
+    const list = items("ab");
+    expect(placeInSlots(list, ["a", "a"])).toBe(list);
   });
 });
 

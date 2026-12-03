@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useFavoritesView, type FavoritesView } from "@/lib/client-store";
 import { savedLocationStatus, type LocationStatus } from "@/lib/nearby";
-import { midFt, type Resort } from "@/lib/resorts";
+import { midFt, moveInOrder, moveTo, type Resort } from "@/lib/resorts";
 import type { ResortRoads } from "@/lib/roads";
 import type { SnotelDepth } from "@/lib/snotel";
 import type { LatLng, SavedLocation, StormAlert, StormReport } from "@/lib/types";
@@ -10,7 +11,7 @@ import { PassBadge } from "./PassBadge";
 import { RoadLine } from "./ResortRoads";
 import { SnowDepthTag } from "./SnowDepthTag";
 import type { LocationState } from "./providers/LocationProvider";
-import { Button, EmptyState } from "./ui/controls";
+import { Button, EmptyState, Segmented } from "./ui/controls";
 import { DRAG_HANDLE_CLASS, useDragReorder } from "./useDragReorder";
 
 function StatusLine({ status }: { status: LocationStatus }) {
@@ -25,8 +26,9 @@ function StatusLine({ status }: { status: LocationStatus }) {
 }
 
 /**
- * Where you are, pinned on top, then saved places in the order you've put
- * them, each with a one-line storm status and the nearest measured snow depth.
+ * Saved places (where you are pinned on top) or starred ski resorts, one group
+ * at a time, each in the order you've put it, with a one-line storm status and
+ * the nearest measured snow depth.
  */
 export function FavoritesList({
   locations,
@@ -38,8 +40,7 @@ export function FavoritesList({
   depths,
   roads,
   onOpen,
-  onMove,
-  onMoveTo,
+  onReorder,
 }: {
   locations: SavedLocation[];
   here: LatLng | null;
@@ -52,119 +53,147 @@ export function FavoritesList({
   roads: Record<string, ResortRoads>;
   /** A saved place's id, or "here". */
   onOpen: (target: string) => void;
-  /** One place up or down: the keyboard's way to reorder. */
-  onMove: (id: string, delta: -1 | 1) => void;
-  /** Drop a place at an index in the list. */
-  onMoveTo: (id: string, index: number) => void;
+  /** The shown group's ids in their new order; the other group stays put. */
+  onReorder: (ids: string[]) => void;
 }) {
+  const { view, setView } = useFavoritesView();
   const [reordering, setReordering] = useState(false);
+  const shown = locations.filter((l) => (view === "resorts") === (l.resortId !== undefined));
+  const ids = shown.map((l) => l.id);
   const { rowProps, handleProps } = useDragReorder(
-    locations.map((l) => l.id),
-    onMoveTo,
-    onMove,
+    ids,
+    (id, index) => onReorder(moveTo(ids, ids.indexOf(id), index)),
+    (id, delta) => onReorder(moveInOrder(ids, id, delta)),
   );
+
+  const switchView = (next: FavoritesView) => {
+    setReordering(false);
+    setView(next);
+  };
 
   return (
     <>
-      <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-surface">
-        <li>
-          {here ? (
-            <button
-              type="button"
-              onClick={() => onOpen("here")}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2"
-            >
-              <span className="text-accent" aria-hidden="true">
-                ◉
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">Where you are</span>
-                <StatusLine status={savedLocationStatus({ lat: here[0], lon: here[1] }, alerts, reports)} />
-              </span>
-              <SnowDepthTag depths={depths} lat={here[0]} lon={here[1]} elevationFt={null} />
-              <span className="text-muted-dim" aria-hidden="true">
-                ›
-              </span>
-            </button>
-          ) : (
-            <div className="flex items-center gap-3 px-4 py-3">
-              <span className="text-muted-dim" aria-hidden="true">
-                ◎
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">Where you are</span>
-                <span className="block text-sm text-muted-dim">
-                  {!location.available
-                    ? "Needs the HTTPS address."
-                    : (location.error ?? "Share your location to see the weather where you are.")}
-                </span>
-              </span>
-              {location.available && (
-                <Button onClick={() => void location.request()} disabled={location.busy} className="px-3 py-1">
-                  {location.busy ? "Locating…" : "Locate"}
-                </Button>
-              )}
-            </div>
-          )}
-        </li>
+      <div className="mb-3 w-56">
+        <Segmented<FavoritesView>
+          label="Show favorite"
+          value={view}
+          onChange={switchView}
+          options={[
+            { value: "places", label: "Places" },
+            { value: "resorts", label: "Resorts" },
+          ]}
+        />
+      </div>
 
-        {locations.map((loc, i) => {
-          const resort = loc.resortId ? resortsById.get(loc.resortId) : undefined;
-          const status = savedLocationStatus(loc, alerts, reports);
-          const content = (
-            <>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2">
-                  <span className="truncate font-medium">{loc.name}</span>
-                  {resort && <PassBadge pass={resort.pass} />}
-                </span>
-                <StatusLine status={status} />
-                <RoadLine roads={resort ? roads[resort.id] : undefined} />
-              </span>
-              <SnowDepthTag
-                depths={depths}
-                lat={loc.lat}
-                lon={loc.lon}
-                elevationFt={resort ? midFt(resort) : null}
-                resortId={resort?.id}
-              />
-            </>
-          );
-          return (
-            <li key={loc.id} {...rowProps(loc.id, i, reordering)}>
-              {reordering ? (
-                <div className="flex items-center gap-3 px-4 py-3">
-                  {content}
-                  <button {...handleProps(loc.id, loc.name, i)} className={`-my-2 -mr-2 ${DRAG_HANDLE_CLASS}`}>
-                    <span aria-hidden="true">⠿</span>
-                  </button>
-                </div>
-              ) : (
+      {(view === "places" || shown.length > 0) && (
+        <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-surface">
+          {view === "places" && (
+            <li>
+              {here ? (
                 <button
                   type="button"
-                  onClick={() => onOpen(loc.id)}
+                  onClick={() => onOpen("here")}
                   className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2"
                 >
-                  {content}
+                  <span className="text-accent" aria-hidden="true">
+                    ◉
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">Where you are</span>
+                    <StatusLine status={savedLocationStatus({ lat: here[0], lon: here[1] }, alerts, reports)} />
+                  </span>
+                  <SnowDepthTag depths={depths} lat={here[0]} lon={here[1]} elevationFt={null} />
                   <span className="text-muted-dim" aria-hidden="true">
                     ›
                   </span>
                 </button>
+              ) : (
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <span className="text-muted-dim" aria-hidden="true">
+                    ◎
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">Where you are</span>
+                    <span className="block text-sm text-muted-dim">
+                      {!location.available
+                        ? "Needs the HTTPS address."
+                        : (location.error ?? "Share your location to see the weather where you are.")}
+                    </span>
+                  </span>
+                  {location.available && (
+                    <Button onClick={() => void location.request()} disabled={location.busy} className="px-3 py-1">
+                      {location.busy ? "Locating…" : "Locate"}
+                    </Button>
+                  )}
+                </div>
               )}
             </li>
-          );
-        })}
-      </ul>
+          )}
 
-      {locations.length === 0 ? (
-        <div className="mt-4">
-          <EmptyState title="No saved places">
-            Save home, work or a ski resort to see at a glance when a warning covers them, storms were reported
-            nearby, or snow is on the way. Star a resort in Ski resorts to add it here.
-          </EmptyState>
+          {shown.map((loc, i) => {
+            const resort = loc.resortId ? resortsById.get(loc.resortId) : undefined;
+            const status = savedLocationStatus(loc, alerts, reports);
+            const content = (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium">{loc.name}</span>
+                    {resort && <PassBadge pass={resort.pass} />}
+                  </span>
+                  <StatusLine status={status} />
+                  <RoadLine roads={resort ? roads[resort.id] : undefined} />
+                </span>
+                <SnowDepthTag
+                  depths={depths}
+                  lat={loc.lat}
+                  lon={loc.lon}
+                  elevationFt={resort ? midFt(resort) : null}
+                  resortId={resort?.id}
+                />
+              </>
+            );
+            return (
+              <li key={loc.id} {...rowProps(loc.id, i, reordering)}>
+                {reordering ? (
+                  <div className="flex items-center gap-3 px-4 py-3">
+                    {content}
+                    <button {...handleProps(loc.id, loc.name, i)} className={`-my-2 -mr-2 ${DRAG_HANDLE_CLASS}`}>
+                      <span aria-hidden="true">⠿</span>
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onOpen(loc.id)}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2"
+                  >
+                    {content}
+                    <span className="text-muted-dim" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {shown.length === 0 ? (
+        <div className={view === "places" ? "mt-4" : undefined}>
+          {view === "places" ? (
+            <EmptyState title="No saved places">
+              Save home, work or anywhere else to see at a glance when a warning covers it, storms were reported nearby,
+              or snow is on the way.
+            </EmptyState>
+          ) : (
+            <EmptyState title="No favorite resorts">
+              Star a resort in the Ski resorts tab to keep an eye on its snow, storms and drive here.
+            </EmptyState>
+          )}
         </div>
       ) : (
-        locations.length > 1 && (
+        shown.length > 1 && (
           <div className="mt-3 flex justify-end">
             <Button variant="ghost" onClick={() => setReordering((r) => !r)} className="px-3 py-1">
               {reordering ? "Done" : "Reorder"}

@@ -66,6 +66,7 @@ export function ResortList({
     [data],
   );
 
+  const favoritesOnly = prefs.favoritesOnly && !reordering;
   const rows = useMemo(
     () =>
       data && state
@@ -77,9 +78,10 @@ export function ResortList({
             sort: prefs.sort,
             order: prefs.order[state] ?? [],
             from: here,
+            only: favoritesOnly ? new Set(favorites.keys()) : null,
           })
         : [],
-    [data, state, search, prefs, here, reordering],
+    [data, state, search, prefs, here, reordering, favoritesOnly, favorites],
   );
 
   // The order is saved as the whole list as shown, so it sticks from then on.
@@ -133,6 +135,14 @@ export function ResortList({
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Chip
+            on={prefs.favoritesOnly}
+            onClick={() => update({ favoritesOnly: !prefs.favoritesOnly })}
+            title="Only your favorite resorts"
+          >
+            <span aria-hidden="true">{prefs.favoritesOnly ? "★" : "☆"}</span>
+            Favorites
+          </Chip>
           {SKI_PASSES.map((pass) => (
             <Chip key={pass} on={prefs.passes.includes(pass)} onClick={() => togglePass(pass)}>
               {PASS_LABEL[pass]}
@@ -168,11 +178,17 @@ export function ResortList({
           {location.error && <p className="mt-2 text-xs text-danger">{location.error}</p>}
         </EmptyState>
       ) : rows.length === 0 ? (
-        <EmptyState title="No resorts match">
-          {search || prefs.passes.length > 0
-            ? "Try another name, or turn a pass filter off."
-            : `No lift-served ski areas in ${stateName(state)}.`}
-        </EmptyState>
+        favoritesOnly && !search && prefs.passes.length === 0 ? (
+          <EmptyState title="No favorites here">
+            None of your favorite resorts are in {stateName(state)}. Turn Favorites off and tap ☆ on a resort to add it.
+          </EmptyState>
+        ) : (
+          <EmptyState title="No resorts match">
+            {search || prefs.passes.length > 0 || favoritesOnly
+              ? "Try another name, or turn a filter off."
+              : `No lift-served ski areas in ${stateName(state)}.`}
+          </EmptyState>
+        )
       ) : (
         <>
           {prefs.sort === "distance" && !here && (

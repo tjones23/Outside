@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
+import { useSnowHeight } from "@/lib/client-store";
 import { formatInches, formatSnow, formatSnowRange } from "@/lib/format";
 import { BLEND_MODELS, OPEN_METEO_ATTRIBUTION } from "@/lib/openmeteo";
 import { freshHighlight, freshLine, freshName, freshSnow, POWDER_IN } from "@/lib/powder-day";
@@ -361,7 +362,7 @@ export function SnowBlend({
     refreshToken: 0,
   });
   const blend = feed.data;
-  const [height, setHeight] = useState("Mid");
+  const { height, setHeight } = useSnowHeight();
 
   if (!blend) {
     if (feed.error) return <ErrorNote>{feed.error}</ErrorNote>;

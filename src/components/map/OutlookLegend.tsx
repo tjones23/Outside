@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLegendOpen } from "@/lib/client-store";
 import { availableDays, featureColors } from "@/lib/outlook";
 import type { Theme } from "@/lib/theme";
 import type { OutlookData, OutlookProduct } from "@/lib/types";
@@ -24,7 +24,7 @@ export function OutlookLegend({
   theme: Theme;
   onSelectDay: (day: number) => void;
 }) {
-  const [open, setOpen] = useState(true);
+  const { open, toggle } = useLegendOpen("outlook", true);
   const seen = new Set<string>();
   const items = (data?.features ?? []).filter((f) => {
     const key = f.label + f.detail;
@@ -37,7 +37,7 @@ export function OutlookLegend({
     <div className="rounded-xl border border-line bg-ink/85 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         className="flex w-full items-center gap-2 font-medium text-text"
       >
