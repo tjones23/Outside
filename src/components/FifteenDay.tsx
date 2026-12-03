@@ -130,7 +130,10 @@ function HourlyChart({ day }: { day: BlendDay }) {
   // Slot 0 is 6 AM; the first day starts wherever now is.
   const first = (hours[0].hour - 6 + 24) % 24;
   const slots = Math.max(24, first + hours.length);
-  const top = Math.max(0.1, ...hours.map((h) => h.snowIn));
+  const peak = Math.max(0, ...hours.map((h) => h.snowIn));
+  // Never scale below an inch an hour, so a light hour looks light rather than
+  // filling the chart just because the rest of the day is lighter still.
+  const top = Math.max(1, peak);
   const anySnow = hours.some((h) => h.snowIn >= 0.01);
   const anyRain = hours.some((h) => h.snowIn < 0.01 && h.precipIn >= 0.01);
   const shown = picked ?? (anySnow ? peakIndex : null);
@@ -154,7 +157,7 @@ function HourlyChart({ day }: { day: BlendDay }) {
       <div
         className="relative h-20 touch-none select-none"
         role="img"
-        aria-label={`Snow each hour, ${hours.filter((h) => h.snowIn >= 0.01).length} snowy hours, peaking at ${formatInches(top, 2)} an hour`}
+        aria-label={`Snow each hour, ${hours.filter((h) => h.snowIn >= 0.01).length} snowy hours, peaking at ${formatInches(peak, 2)} an hour`}
         onPointerMove={pick}
         onPointerDown={pick}
         onPointerLeave={() => setPicked(null)}
