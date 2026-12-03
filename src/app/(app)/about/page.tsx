@@ -33,7 +33,7 @@ const SOURCES = [
   {
     name: "NOAA MRMS (Multi-Radar Multi-Sensor)",
     href: "https://www.nssl.noaa.gov/projects/mrms/",
-    what: "Radar for the continental US, colored rain or snow: every NEXRAD radar mosaicked by NOAA, with its precipitation type for each square kilometer. This server draws the last hour into map tiles itself, only while someone is looking.",
+    what: "Radar for the continental US, colored rain, snow or mix: every NEXRAD radar mosaicked by NOAA, with its precipitation type for each square kilometer, and what falls near freezing settled by NOAA's hourly wet-bulb temperature. This server draws the last hour into map tiles itself, only while someone is looking.",
   },
   {
     name: "NOAA HRRR, via the Iowa Environmental Mesonet",

@@ -4,9 +4,9 @@ import { useState } from "react";
 import { PRECIP_KINDS, PRECIP_SCALES, type PrecipKind } from "@/lib/precip-type";
 import { ScaleBar } from "./ForecastLegend";
 
-const LABEL: Record<PrecipKind, string> = { rain: "Rain", snow: "Snow" };
+const LABEL: Record<PrecipKind, string> = { rain: "Rain", snow: "Snow", mix: "Mix" };
 
-/** What the rain-and-snow radar's colors mean: one intensity scale per kind. */
+/** What the rain-and-snow radar's colors mean: one intensity scale per kind (rain, snow, mix). */
 export function PrecipTypeLegend() {
   const [open, setOpen] = useState(true);
   return (
@@ -31,7 +31,7 @@ export function PrecipTypeLegend() {
               </div>
             </div>
           ))}
-          <span className="mt-0.5 block text-muted-dim">NOAA MRMS · continental US · no sleet or freezing rain class</span>
+          <span className="mt-0.5 block text-muted-dim">NOAA MRMS · continental US · mix: near freezing, rain or snow · no sleet or freezing rain class</span>
         </div>
       )}
     </div>

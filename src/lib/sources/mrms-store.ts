@@ -18,6 +18,8 @@ import {
   TILE_SIZE,
   tileRange,
   unfilterRows,
+  wetBulbKinds,
+  wetBulbTimes,
   type CellGrid,
   type GribField,
   type LatLonGrid,
@@ -41,6 +43,10 @@ import { fetchMrmsFile } from "./upstream";
  * first, and older ones deleted. So the work happens only while someone has
  * the rain/snow radar open, and a frame is drawn once however many are
  * watching.
+ *
+ * Near-freezing precipitation is settled by the hourly wet-bulb analysis
+ * (see `mrms.ts`), fetched once an hour and kept in memory as one byte a
+ * cell (24 MB).
  *
  * A frame is about 1.2 MB of downloads and a few seconds of CPU on an
  * older Mac. The drawing yields to the event loop between bands of rows and
@@ -66,8 +72,23 @@ const gunzipAsync = promisify(gunzip);
 const inflateAsync = promisify(inflate);
 const deflateAsync = promisify(deflate);
 
+/** How long an hour's wet-bulb analysis that wasn't published yet is left alone. */
+const WET_BULB_RETRY_MS = 5 * 60_000;
+
+interface WetBulb {
+  /** The analysis hour (Unix seconds). */
+  time: number;
+  grid: LatLonGrid;
+  /** Per cell, what near-freezing precipitation is: see `wetBulbKinds`. */
+  kinds: Uint8Array;
+}
+
 interface State {
   running: Promise<void> | null;
+  /** The last wet-bulb analysis decoded: consecutive frames almost always share it. */
+  wetBulb: WetBulb | null;
+  /** Analysis hours NCEP didn't have yet, and when that was found. */
+  wetBulbMissing: Map<number, number>;
   lastStart: number;
   lastError: string | null;
   /** Called whenever a frame is finished. */
@@ -77,7 +98,17 @@ interface State {
 // One per process, kept on globalThis so a dev-server reload of this module
 // doesn't start a second refresh beside the first.
 const g = globalThis as { __outsideMrms?: State };
-const state: State = (g.__outsideMrms ??= { running: null, lastStart: 0, lastError: null, listeners: new Set() });
+const state: State = (g.__outsideMrms ??= {
+  running: null,
+  wetBulb: null,
+  wetBulbMissing: new Map(),
+  lastStart: 0,
+  lastError: null,
+  listeners: new Set(),
+});
+// A state kept from before wet-bulb support (a dev-server reload) lacks these.
+state.wetBulbMissing ??= new Map();
+state.wetBulb ??= null;
 
 function isFrameName(name: string): boolean {
   return /^\d{10}$/.test(name);
@@ -194,6 +225,40 @@ function sameGrid(a: LatLonGrid, b: LatLonGrid): boolean {
   return a.ni === b.ni && a.nj === b.nj && a.la1 === b.la1 && a.lo1 === b.lo1 && a.di === b.di && a.dj === b.dj;
 }
 
+/**
+ * The newest wet-bulb analysis at or before `time`, within a few hours, or
+ * null if there's none — then near-freezing precipitation is drawn as a mix.
+ * A failure here never stops a frame being drawn.
+ */
+async function wetBulbFor(time: number): Promise<WetBulb | null> {
+  const now = Date.now();
+  for (const hour of wetBulbTimes(time)) {
+    if (state.wetBulb?.time === hour) return state.wetBulb;
+    const missingAt = state.wetBulbMissing.get(hour);
+    if (missingAt !== undefined && now - missingAt < WET_BULB_RETRY_MS) continue;
+    try {
+      const gz = await fetchMrmsFile("Model_WetBulbTemp", hour);
+      if (!gz) {
+        state.wetBulbMissing.set(hour, now);
+        continue;
+      }
+      state.wetBulbMissing.delete(hour);
+      const field = parseGrib2(await gunzipAsync(gz));
+      const { samples } = await decode(field);
+      const kinds = new Uint8Array(field.grid.ni * field.grid.nj);
+      for (let y = 0; y < samples.height; y += ROWS_PER_TURN) {
+        wetBulbKinds(field, samples, kinds, y, Math.min(samples.height, y + ROWS_PER_TURN));
+        await nextTurn();
+      }
+      state.wetBulb = { time: hour, grid: field.grid, kinds };
+      return state.wetBulb;
+    } catch (error) {
+      console.error(`[outside] MRMS wet-bulb ${new Date(hour * 1000).toISOString()} failed: ${(error as Error).message}`);
+    }
+  }
+  return null;
+}
+
 /** Fetch and draw one frame. False if NCEP doesn't have both files for it. */
 async function drawFrame(time: number): Promise<boolean> {
   const [flagGz, reflGz] = await Promise.all([fetchMrmsFile("PrecipFlag", time), fetchMrmsFile("SeamlessHSR", time)]);
@@ -203,6 +268,8 @@ async function drawFrame(time: number): Promise<boolean> {
   const reflField = parseGrib2(await gunzipAsync(reflGz));
   if (!sameGrid(flagField.grid, reflField.grid)) throw new Error("PrecipFlag and SeamlessHSR grids differ");
   const grid = flagField.grid;
+  const wetBulb = await wetBulbFor(time);
+  const wetBulbKindsHere = wetBulb && sameGrid(wetBulb.grid, grid) ? wetBulb.kinds : null;
 
   // Two images at once peak around 100 MB; each is dropped once classified.
   let flag: Awaited<ReturnType<typeof decode>> | null = await decode(flagField);
@@ -211,7 +278,7 @@ async function drawFrame(time: number): Promise<boolean> {
   const dbzs = dbzTable(reflField, refl.bitDepth);
   const frame = emptyCellGrid(grid);
   for (let y = 0; y < grid.nj; y += ROWS_PER_TURN) {
-    packRows(flag.samples, kinds, refl.samples, dbzs, frame, y, Math.min(grid.nj, y + ROWS_PER_TURN));
+    packRows(flag.samples, kinds, refl.samples, dbzs, wetBulbKindsHere, frame, y, Math.min(grid.nj, y + ROWS_PER_TURN));
     await nextTurn();
   }
   flag = null;

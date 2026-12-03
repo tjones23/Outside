@@ -22,6 +22,10 @@ import {
   TILE_SIZE,
   tileRange,
   unfilterRows,
+  WET_BULB_MIX_MAX_C,
+  WET_BULB_SNOW_MAX_C,
+  wetBulbKinds,
+  wetBulbTimes,
   type LatLonGrid,
 } from "./mrms";
 
@@ -53,18 +57,24 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
-/** A grayscale PNG of integer samples, rows filtered with each filter type in turn. */
-function grayPng(values: number[][], bitDepth: 8 | 16, filters = [0, 1, 2, 3, 4]): Uint8Array {
+/**
+ * A PNG of integer samples, rows filtered with each filter type in turn:
+ * grayscale at 8 or 16 bits, or 8-bit RGB holding 24-bit samples.
+ */
+function grayPng(values: number[][], bitDepth: 8 | 16 | 24, filters = [0, 1, 2, 3, 4]): Uint8Array {
   const bpp = bitDepth / 8;
   const rows = values.map((r) => {
     const row = new Uint8Array(r.length * bpp);
-    r.forEach((v, x) => (bpp === 2 ? new DataView(row.buffer).setUint16(2 * x, v) : (row[x] = v)));
+    r.forEach((v, x) => {
+      for (let k = 0; k < bpp; k++) row[x * bpp + k] = (v >> (8 * (bpp - 1 - k))) & 255;
+    });
     return row;
   });
   const ihdr = new Uint8Array(13);
   new DataView(ihdr.buffer).setUint32(0, values[0].length);
   new DataView(ihdr.buffer).setUint32(4, values.length);
-  ihdr[8] = bitDepth;
+  ihdr[8] = bitDepth === 24 ? 8 : bitDepth;
+  ihdr[9] = bitDepth === 24 ? 2 : 0;
   return Buffer.concat([
     Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk("IHDR", ihdr),
@@ -123,6 +133,9 @@ function grib2(opts: { grid: LatLonGrid; reference: number; decimalScale: number
   return Buffer.concat([head, body, Buffer.from("7777", "latin1")]);
 }
 
+/** Kinds as `paletteIndex` takes them: their place in `PRECIP_KINDS`. */
+const RAIN = 0, SNOW = 1, MIX = 2;
+
 const GRID: LatLonGrid = { ni: 4, nj: 3, la1: 40, lo1: -100, di: 0.01, dj: 0.01 };
 
 /** Decode a field the way the store does, minus the yielding. */
@@ -136,6 +149,18 @@ function decode(file: Uint8Array) {
 // --- Tests -------------------------------------------------------------------
 
 describe("mrmsFileUrl / recentFrameTimes", () => {
+  it("names the wet-bulb analysis at its 0.5 km level", () => {
+    expect(mrmsFileUrl("Model_WetBulbTemp", 1796302800)).toBe(
+      "https://mrms.ncep.noaa.gov/2D/Model_WetBulbTemp/MRMS_Model_WetBulbTemp_00.50_20261203-130000.grib2.gz",
+    );
+  });
+
+  it("looks for the wet-bulb analysis from the frame's hour back", () => {
+    // 15:04 UTC → 15:00, 14:00, 13:00, 12:00.
+    const t = 1796302800 + 2 * 3600 + 240;
+    expect(wetBulbTimes(t)).toEqual([0, 1, 2, 3].map((k) => 1796302800 + (2 - k) * 3600));
+  });
+
   it("names NCEP's file for a frame time", () => {
     expect(mrmsFileUrl("PrecipFlag", Date.UTC(2026, 9, 8, 1, 40) / 1000)).toBe(
       "https://mrms.ncep.noaa.gov/2D/PrecipFlag/MRMS_PrecipFlag_00.00_20261008-014000.grib2.gz",
@@ -164,7 +189,7 @@ describe("parseGrib2", () => {
 });
 
 describe("unfilterRows", () => {
-  it.each([8, 16] as const)("undoes every PNG filter at %i bits", (bitDepth) => {
+  it.each([8, 16, 24] as const)("undoes every PNG filter at %i bits", (bitDepth) => {
     const max = 2 ** bitDepth;
     const values = Array.from({ length: 10 }, (_, y) => Array.from({ length: 7 }, (_, x) => (x * 977 + y * 131 + x * y * 61) % max));
     const png = readPng(grayPng(values, bitDepth));
@@ -174,23 +199,32 @@ describe("unfilterRows", () => {
     unfilterRows(samples, 4, 10);
     const read = (x: number, y: number) => {
       const at = y * (samples.stride + 1) + 1 + x * (bitDepth / 8);
-      return bitDepth === 16 ? (samples.data[at] << 8) | samples.data[at + 1] : samples.data[at];
+      let v = 0;
+      for (let k = 0; k < bitDepth / 8; k++) v = v * 256 + samples.data[at + k];
+      return v;
     };
     expect(values.map((row, y) => row.map((_, x) => read(x, y)))).toEqual(values);
   });
 });
 
 describe("classification", () => {
-  // PrecipFlag codes stored as code + 3 (R = −3); reflectivity as dBZ·10 + 999 (R = −999, D = 1).
+  // PrecipFlag codes stored as code + 3 (R = −3); reflectivity as dBZ·10 + 999 (R = −999, D = 1);
+  // wet-bulb °C as (X − 99900) / 100, in 24-bit RGB, as MRMS stores it.
   const codes = [
     [3, 3, 1, 0],
     [6, -3, 10, 7],
-    [91, 96, 3, 3],
+    [91, 96, 3, 10],
   ];
   const dbz = [
     [30, 4, 30, 50],
-    [72, 30, 5, 65],
-    [10, 20, 9.9, -99.9],
+    [72, 30, 5, 80],
+    [10, 20, 9.9, 25],
+  ];
+  // Only the code-10 cells' wet bulbs matter: 1.5 °C (mix) and −0.4 °C (snow).
+  const wetBulbC = [
+    [-5, -5, 8, 8],
+    [8, 8, 1.5, 8],
+    [8, 8, -5, -0.4],
   ];
   const flagFile = grib2({ grid: GRID, reference: -3, decimalScale: 0, png: grayPng(codes.map((r) => r.map((c) => c + 3)), 8) });
   const reflFile = grib2({
@@ -199,8 +233,18 @@ describe("classification", () => {
     decimalScale: 1,
     png: grayPng(dbz.map((r) => r.map((d) => Math.round(d * 10) + 999)), 16),
   });
+  const wetBulbFile = grib2({
+    grid: GRID,
+    reference: -99900,
+    decimalScale: 2,
+    png: grayPng(wetBulbC.map((r) => r.map((c) => Math.round(c * 100) + 99900)), 24),
+  });
 
-  it("packs dBZ and kind per cell, and drops unflagged or missing returns", () => {
+  const rain = (dbz: number) => Math.round(dbz + 10);
+  const snow = (dbz: number) => 85 + Math.round(dbz + 10);
+  const mix = (dbz: number) => 170 + Math.round(dbz + 10);
+
+  function pack(wetBulb: Uint8Array | null) {
     const flag = decode(flagFile);
     const refl = decode(reflFile);
     const frame = emptyCellGrid(GRID);
@@ -209,57 +253,105 @@ describe("classification", () => {
       kindTable(flag.field, flag.png.bitDepth),
       refl.samples,
       dbzTable(refl.field, refl.png.bitDepth),
+      wetBulb,
       frame,
       0,
       GRID.nj,
     );
-    // dBZ + 10, plus 128 for snow.
-    const snow = (dbz: number) => 128 + Math.round(dbz + 10);
-    const rain = (dbz: number) => Math.round(dbz + 10);
+    return frame;
+  }
+
+  it("reads 24-bit wet-bulb temperatures as snow, mix or rain", () => {
+    const wb = decode(wetBulbFile);
+    expect(wb.png.bitDepth).toBe(24);
+    const kinds = wetBulbKinds(wb.field, wb.samples, new Uint8Array(GRID.ni * GRID.nj));
+    // 2 snow, 3 mix, 1 rain.
+    expect([...kinds]).toEqual([2, 2, 1, 1, 1, 1, 3, 1, 1, 1, 2, 2]);
+  });
+
+  it("puts the snow line just above freezing, with a mix band above it", () => {
+    const at = (c: number) => {
+      const file = grib2({ grid: { ...GRID, ni: 1, nj: 1 }, reference: -99900, decimalScale: 2, png: grayPng([[Math.round(c * 100) + 99900]], 24) });
+      const wb = decode(file);
+      return wetBulbKinds(wb.field, wb.samples, new Uint8Array(1))[0];
+    };
+    // 3 Dec 2026, 15:00 UTC: Denver (0.0 °C air) and Cheyenne (0.6 °C air, 0.55 °C wet
+    // bulb) reported light snow under MRMS code 10, which this app had drawn as rain.
+    expect(at(0)).toBe(2);
+    expect(at(0.55)).toBe(2);
+    expect(at(WET_BULB_SNOW_MAX_C)).toBe(2);
+    expect(at(WET_BULB_SNOW_MAX_C + 0.01)).toBe(3);
+    expect(at(WET_BULB_MIX_MAX_C)).toBe(3);
+    expect(at(WET_BULB_MIX_MAX_C + 0.01)).toBe(1);
+    // MRMS's missing value is no temperature at all.
+    expect(at(-999)).toBe(0);
+  });
+
+  it("packs dBZ and kind per cell, settling cool stratiform rain by the wet bulb", () => {
+    const wb = decode(wetBulbFile);
+    const frame = pack(wetBulbKinds(wb.field, wb.samples, new Uint8Array(GRID.ni * GRID.nj)));
     expect([...frame.cells]).toEqual([
       // snow 30 · snow 4 (kept, for blending edges) · rain 30 · no precipitation
       snow(30), snow(4), rain(30), 0,
-      // convective 72 · no coverage · cool stratiform 5 · hail 65
-      rain(72), 0, rain(5), rain(65),
-      // tropical mixes 10 and 20 · snow 9.9 · snow but no echo
-      rain(10), rain(20), snow(9.9), 0,
+      // convective 72 · no coverage · cool stratiform 5 at 1.5 °C · hail 80, capped at 75
+      rain(72), 0, mix(5), rain(75),
+      // tropical mixes 10 and 20 · snow 9.9 · cool stratiform 25 at −0.4 °C
+      rain(10), rain(20), snow(9.9), snow(25),
     ]);
     expect([...frame.blocks]).toEqual([1]);
+  });
+
+  it("draws cool stratiform rain as a mix without a wet-bulb field", () => {
+    const cells = [...pack(null).cells];
+    expect([cells[6], cells[11]]).toEqual([mix(5), mix(25)]);
+    // Everything MRMS is sure of is unchanged.
+    expect(cells[0]).toBe(snow(30));
+    expect(cells[4]).toBe(rain(72));
   });
 });
 
 describe("paletteIndex / blendCells", () => {
   const rain = (dbz: number) => dbz + 10;
-  const snow = (dbz: number) => 128 + dbz + 10;
+  const snow = (dbz: number) => 85 + dbz + 10;
+  const mix = (dbz: number) => 170 + dbz + 10;
 
-  it("steps every 5 dBZ from 5, rain then snow", () => {
-    expect(paletteIndex(4.9, false)).toBe(0);
-    expect(paletteIndex(5, false)).toBe(1);
-    expect(paletteIndex(30, true)).toBe(DBZ_STEPS + 6);
-    expect(paletteIndex(90, false)).toBe(DBZ_STEPS);
-    expect(paletteIndex(NaN, false)).toBe(0);
+  it("steps every 5 dBZ from 5: rain, then snow, then mix", () => {
+    expect(paletteIndex(5, MIX)).toBe(2 * DBZ_STEPS + 1);
+    expect(paletteIndex(90, MIX)).toBe(PALETTE_SIZE - 1);
+    expect(paletteIndex(4.9, RAIN)).toBe(0);
+    expect(paletteIndex(5, RAIN)).toBe(1);
+    expect(paletteIndex(30, SNOW)).toBe(DBZ_STEPS + 6);
+    expect(paletteIndex(90, RAIN)).toBe(DBZ_STEPS);
+    expect(paletteIndex(NaN, RAIN)).toBe(0);
   });
 
   it("blends reflectivity between cells", () => {
     // Halfway between 10 and 40 dBZ is 25: step 5.
     expect(blendCells(rain(10), rain(40), rain(10), rain(40), 0.5, 0.5)).toBe(5);
     // At a cell's center, that cell alone.
-    expect(blendCells(rain(40), rain(10), rain(10), rain(10), 0, 0)).toBe(paletteIndex(40, false));
+    expect(blendCells(rain(40), rain(10), rain(10), rain(10), 0, 0)).toBe(paletteIndex(40, RAIN));
   });
 
   it("fades into empty neighbors, so storm edges are contours rather than squares", () => {
     // A lone 30 dBZ cell against empty ones (−20): its 5 dBZ edge falls halfway.
-    expect(blendCells(rain(30), 0, 0, 0, 0, 0)).toBe(paletteIndex(30, false));
-    expect(blendCells(rain(30), 0, 0, 0, 0.4, 0)).toBe(paletteIndex(10, false));
+    expect(blendCells(rain(30), 0, 0, 0, 0, 0)).toBe(paletteIndex(30, RAIN));
+    expect(blendCells(rain(30), 0, 0, 0, 0.4, 0)).toBe(paletteIndex(10, RAIN));
     expect(blendCells(rain(30), 0, 0, 0, 0.6, 0)).toBe(0);
     expect(blendCells(rain(30), 0, 0, 0, 0.5, 0.5)).toBe(0);
   });
 
   it("calls rain or snow by whichever has more weight", () => {
-    expect(blendCells(snow(20), rain(20), snow(20), rain(20), 0.3, 0.5)).toBe(paletteIndex(20, true));
-    expect(blendCells(snow(20), rain(20), snow(20), rain(20), 0.7, 0.5)).toBe(paletteIndex(20, false));
+    expect(blendCells(snow(20), rain(20), snow(20), rain(20), 0.3, 0.5)).toBe(paletteIndex(20, SNOW));
+    expect(blendCells(snow(20), rain(20), snow(20), rain(20), 0.7, 0.5)).toBe(paletteIndex(20, RAIN));
     // Empty neighbors don't vote.
     expect(blendCells(snow(40), 0, 0, 0, 0.3, 0.3)).toBeGreaterThan(DBZ_STEPS);
+  });
+
+  it("calls a mix by weight too, and keeps each cell's own dBZ", () => {
+    expect(blendCells(mix(20), mix(20), snow(20), rain(20), 0.5, 0.4)).toBe(paletteIndex(20, MIX));
+    expect(blendCells(mix(40), snow(10), snow(10), snow(10), 0, 0)).toBe(paletteIndex(40, MIX));
+    // A tie goes to the surer kind: snow over mix.
+    expect(blendCells(mix(10), snow(40), mix(10), snow(40), 0.5, 0.5)).toBe(paletteIndex(25, SNOW));
   });
 });
 
@@ -289,7 +381,7 @@ describe("tiles", () => {
     // A zoom-8 tile around (30 N, 97 W), well inside the rain.
     const [tx, ty] = tileAt(-97, 30, 8);
     expect(renderTile(frame, 8, tx, ty, out)).toBe(true);
-    expect(out.every((v) => v === paletteIndex(30, false))).toBe(true);
+    expect(out.every((v) => v === paletteIndex(30, RAIN))).toBe(true);
     // One in the dry eastern half, and one off the grid altogether.
     const [dx, dy] = tileAt(-83, 30, 8);
     expect(renderTile(frame, 8, dx, dy, out)).toBe(false);
@@ -297,8 +389,8 @@ describe("tiles", () => {
     expect(renderTile(frame, 8, ox, oy, out)).toBe(false);
   });
 
-  it("writes a palette PNG: clear, then rain, then snow", () => {
-    const indices = Uint8Array.from([0, 1, 14, 28]);
+  it("writes a palette PNG: clear, then rain, snow and mix", () => {
+    const indices = Uint8Array.from([0, 1, 14, 42]);
     const png = indexedPng(2, 2, deflateSync(scanlines(indices, 2, 2)));
     const chunks: Record<string, Uint8Array> = {};
     for (let at = 8; at < png.length; ) {
@@ -308,6 +400,6 @@ describe("tiles", () => {
     }
     expect(chunks.PLTE.length).toBe(PALETTE_SIZE * 3);
     expect([...chunks.tRNS.subarray(0, 2)]).toEqual([0, 255]);
-    expect([...inflateSync(chunks.IDAT)]).toEqual([0, 0, 1, 0, 14, 28]);
+    expect([...inflateSync(chunks.IDAT)]).toEqual([0, 0, 1, 0, 14, 42]);
   });
 });

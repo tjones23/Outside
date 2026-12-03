@@ -184,7 +184,7 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
         </Chip>
       </div>
       <p className="mt-1.5 text-xs text-muted-dim">
-        Radar is NOAA&apos;s MRMS mosaic of every NEXRAD radar, colored rain or snow — continental US only.
+        Radar is NOAA&apos;s MRMS mosaic of every NEXRAD radar, colored rain, snow or mix — continental US only.
       </p>
       <p className="mb-1.5 mt-3 text-xs text-muted-dim">Forecast animations</p>
       <div className="flex flex-wrap gap-2">

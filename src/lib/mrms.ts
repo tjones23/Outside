@@ -1,4 +1,4 @@
-import { PRECIP_SCALES, PRECIP_TYPE_STEP_SECONDS } from "./precip-type";
+import { PRECIP_KINDS, PRECIP_SCALES, PRECIP_TYPE_STEP_SECONDS } from "./precip-type";
 
 /**
  * NOAA MRMS → map tiles colored by precipitation type.
@@ -16,6 +16,13 @@ import { PRECIP_SCALES, PRECIP_TYPE_STEP_SECONDS } from "./precip-type";
  *   rain, 91 tropical/stratiform rain mix, 96 tropical/convective rain mix;
  *   0 is no precipitation and −3 no radar coverage. There is no sleet or
  *   freezing-rain class.
+ * - **Model_WetBulbTemp** — surface wet-bulb temperature (°C) from the
+ *   hourly model analysis MRMS itself uses, on the same grid. MRMS's "cool
+ *   stratiform rain" (10) is its label for precipitation falling near
+ *   freezing, and it covers wet snow as often as rain: on 3 Dec 2026 Denver,
+ *   Cheyenne and Limon all reported snow at 0–0.6 °C under code 10. So
+ *   code 10 is settled by the wet-bulb temperature instead — snow when it is
+ *   cold, rain when it is warm, and a mix in between.
  *
  * Both arrive as one-message GRIB2 files whose data section is a PNG
  * (packing template 5.41), so decoding needs nothing but inflate. Everything
@@ -24,7 +31,10 @@ import { PRECIP_SCALES, PRECIP_TYPE_STEP_SECONDS } from "./precip-type";
  */
 
 export const MRMS_BASE_URL = "https://mrms.ncep.noaa.gov/2D";
-export type MrmsProduct = "PrecipFlag" | "SeamlessHSR";
+export type MrmsProduct = "PrecipFlag" | "SeamlessHSR" | "Model_WetBulbTemp";
+
+/** The level in each product's file name: model fields are at 0.5 km. */
+const LEVEL: Record<MrmsProduct, string> = { PrecipFlag: "00.00", SeamlessHSR: "00.00", Model_WetBulbTemp: "00.50" };
 
 const pad = (n: number, width = 2) => String(n).padStart(width, "0");
 
@@ -34,7 +44,16 @@ export function mrmsFileUrl(product: MrmsProduct, time: number): string {
   const stamp =
     `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-` +
     `${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
-  return `${MRMS_BASE_URL}/${product}/MRMS_${product}_00.00_${stamp}.grib2.gz`;
+  return `${MRMS_BASE_URL}/${product}/MRMS_${product}_${LEVEL[product]}_${stamp}.grib2.gz`;
+}
+
+/** How many hours back to look for a wet-bulb analysis: NCEP posts them about two hours late. */
+const WET_BULB_LOOKBACK_HOURS = 4;
+
+/** The wet-bulb analyses (hourly, on the hour) to try for a frame, newest first. */
+export function wetBulbTimes(time: number): number[] {
+  const hour = Math.floor(time / 3600) * 3600;
+  return Array.from({ length: WET_BULB_LOOKBACK_HOURS }, (_, k) => hour - k * 3600);
 }
 
 /** The `count` most recent frame times at or before `nowMs`, newest first. */
@@ -146,7 +165,10 @@ function decodeAll(field: GribField, bits: number): Float64Array {
 export interface PngImage {
   width: number;
   height: number;
-  /** 8 or 16: grayscale is all GRIB2 PNG packing uses for one field. */
+  /**
+   * Bits per sample: 8 or 16 for grayscale, or 24 for 8-bit RGB, which GRIB2
+   * PNG packing uses for 24-bit values (MRMS's model fields).
+   */
   bitDepth: number;
   /** The concatenated IDAT payload, still deflated. */
   idat: Uint8Array;
@@ -167,11 +189,13 @@ export function readPng(png: Uint8Array): PngImage {
     if (type === "IHDR") {
       width = view(data).getUint32(0);
       height = view(data).getUint32(4);
-      bitDepth = data[8];
-      const colorType = data[9], interlace = data[12];
-      if (colorType !== 0 || interlace !== 0 || (bitDepth !== 8 && bitDepth !== 16)) {
-        throw new Error(`PNG with color type ${colorType}, depth ${bitDepth}, interlace ${interlace} isn't supported`);
+      const depth = data[8], colorType = data[9], interlace = data[12];
+      const gray = colorType === 0 && (depth === 8 || depth === 16);
+      const rgb = colorType === 2 && depth === 8;
+      if (interlace !== 0 || !(gray || rgb)) {
+        throw new Error(`PNG with color type ${colorType}, depth ${depth}, interlace ${interlace} isn't supported`);
       }
+      bitDepth = rgb ? 24 : depth;
     } else if (type === "IDAT") {
       parts.push(data);
     } else if (type === "IEND") {
@@ -192,7 +216,7 @@ export function readPng(png: Uint8Array): PngImage {
 
 /**
  * Inflated PNG scanlines with the filters undone in place: row y's samples
- * start at `y * (stride + 1) + 1`, big-endian when 16-bit. Undoing the
+ * start at `y * (stride + 1) + 1`, big-endian when 16- or 24-bit. Undoing the
  * filters in place avoids a second copy of a 50 MB image.
  */
 export interface Samples {
@@ -261,37 +285,80 @@ export function unfilterRows(samples: Samples, y0 = 0, y1 = samples.height): Sam
 
 /**
  * Each grid cell packed into a byte: 0 for no precipitation, otherwise
- * dBZ + 10 (1–127) in the low bits and 128 added for snow. Keeping dBZ to the
- * decibel, rather than its color step, is what lets tiles interpolate between
- * cells (see `renderTile`), and keeping light returns down to −9 dBZ lets the
- * 5 dBZ edge fall in the right place between a weak cell and an empty one.
+ * dBZ + 10 (1–85, so −9 to 75 dBZ) plus 85 for snow or 170 for a mix — the
+ * kind's place in `PRECIP_KINDS` times 85. Keeping dBZ to the decibel, rather
+ * than its color step, is what lets tiles interpolate between cells (see
+ * `renderTile`), and keeping light returns down to −9 dBZ lets the 5 dBZ edge
+ * fall in the right place between a weak cell and an empty one.
  */
-const SNOW_BIT = 128;
 const DBZ_OFFSET = 10;
+const DBZ_LEVELS = 85;
 
-const RAIN_CODES = new Set([1, 6, 7, 10, 91, 96]);
+/** Kinds as `kindTable` and `packRows` use them; 1–3 are `PRECIP_KINDS` + 1. */
+const NONE = 0, RAIN = 1, SNOW = 2, MIX = 3;
+/** A PrecipFlag kind only: precipitation near freezing, settled by the wet-bulb temperature. */
+const NEAR_FREEZING = 4;
+
+const RAIN_CODES = new Set([1, 6, 7, 91, 96]);
 const SNOW_CODE = 3;
+const COOL_STRATIFORM_CODE = 10;
 
-/** Stored PrecipFlag integer → 0 nothing, 1 rain, 2 snow. */
+/** Stored PrecipFlag integer → 0 nothing, 1 rain, 2 snow, 4 near freezing (cool stratiform rain). */
 export function kindTable(flag: GribField, bitDepth: number): Uint8Array {
   const values = decodeAll(flag, bitDepth);
   const out = new Uint8Array(values.length);
   values.forEach((v, x) => {
     const code = Math.round(v);
-    out[x] = code === SNOW_CODE ? 2 : RAIN_CODES.has(code) ? 1 : 0;
+    out[x] =
+      code === SNOW_CODE ? SNOW : code === COOL_STRATIFORM_CODE ? NEAR_FREEZING : RAIN_CODES.has(code) ? RAIN : NONE;
   });
   return out;
 }
 
-/** Stored reflectivity integer → dBZ + 10, 1–127; 0 for anything weaker than −9 dBZ, or missing. */
+/** Stored reflectivity integer → dBZ + 10, 1–85; 0 for anything weaker than −9 dBZ, or missing. */
 export function dbzTable(reflectivity: GribField, bitDepth: number): Uint8Array {
   const values = decodeAll(reflectivity, bitDepth);
   const out = new Uint8Array(values.length);
   values.forEach((dbz, x) => {
     const q = Math.round(dbz + DBZ_OFFSET);
-    out[x] = q < 1 ? 0 : Math.min(127, q);
+    out[x] = q < 1 ? 0 : Math.min(DBZ_LEVELS, q);
   });
   return out;
+}
+
+/**
+ * Surface wet-bulb temperatures (°C) at which near-freezing precipitation is
+ * called snow, a mix, or rain. Snow melts slowly while the air can still
+ * cool by evaporation, so the line sits above 0 °C: about half of what falls
+ * is snow at a wet bulb near 1 °C. Checked against airport reports under
+ * code 10 on 3 Dec 2026 (with a two-hour-old analysis): snow at 0.55 and
+ * 1.25 °C, rain at 1.07 and 1.5 °C, and only rain from 2.3 °C up.
+ */
+export const WET_BULB_SNOW_MAX_C = 1.0;
+export const WET_BULB_MIX_MAX_C = 2.0;
+/** Below this is MRMS's missing value (−999), not a temperature. */
+const WET_BULB_MISSING_C = -100;
+
+/**
+ * What the wet-bulb field says near-freezing precipitation is, per cell:
+ * 1 rain, 2 snow, 3 mix, 0 where it has no value. Rows `y0` up to `y1`, so
+ * the caller can yield between bands.
+ */
+export function wetBulbKinds(field: GribField, samples: Samples, target: Uint8Array, y0 = 0, y1 = samples.height): Uint8Array {
+  const { width, stride, bitDepth, data: d } = samples;
+  const e = 2 ** field.binaryScale, scale = 10 ** -field.decimalScale;
+  for (let y = y0; y < y1; y++) {
+    const row = y * (stride + 1) + 1;
+    for (let x = 0; x < width; x++) {
+      const at = row + x * (bitDepth / 8);
+      const stored =
+        bitDepth === 24 ? (d[at] << 16) | (d[at + 1] << 8) | d[at + 2] : bitDepth === 16 ? (d[at] << 8) | d[at + 1] : d[at];
+      const c = (field.reference + stored * e) * scale;
+      target[y * width + x] =
+        !(c >= WET_BULB_MISSING_C) ? NONE : c <= WET_BULB_SNOW_MAX_C ? SNOW : c <= WET_BULB_MIX_MAX_C ? MIX : RAIN;
+    }
+  }
+  return target;
 }
 
 /** Cells per side of the blocks `CellGrid.blocks` marks, for skipping empty tiles. */
@@ -316,17 +383,23 @@ export function emptyCellGrid(grid: LatLonGrid): CellGrid {
   };
 }
 
+/** A packed cell for a kind (1 rain, 2 snow, 3 mix) and dBZ + 10. */
+const packCell = (kind: number, q: number) => (kind - 1) * DBZ_LEVELS + q;
+
 /**
  * Pack grid rows `y0` up to `y1` into `target`. Done a band of rows at a time
  * so the caller can yield between bands. Cells with no precipitation flag stay
  * empty even where the radar sees something — that's how MRMS's own QC drops
- * clutter and birds.
+ * clutter and birds. Near-freezing cells take their kind from `wetBulb`
+ * (from `wetBulbKinds`), and are a mix where it has no value or there is no
+ * wet-bulb field at all.
  */
 export function packRows(
   flag: Samples,
   kinds: Uint8Array,
   reflectivity: Samples,
   dbzs: Uint8Array,
+  wetBulb: Uint8Array | null,
   target: CellGrid,
   y0: number,
   y1: number,
@@ -341,13 +414,14 @@ export function packRows(
     const oRow = y * width;
     const bRow = Math.floor(y / BLOCK) * blocksWide;
     for (let x = 0; x < width; x++) {
-      const kind = kinds[flag16 ? (f[fRow + 2 * x] << 8) | f[fRow + 2 * x + 1] : f[fRow + x]];
-      const q = kind === 0 ? 0 : dbzs[refl16 ? (r[rRow + 2 * x] << 8) | r[rRow + 2 * x + 1] : r[rRow + x]];
+      let kind = kinds[flag16 ? (f[fRow + 2 * x] << 8) | f[fRow + 2 * x + 1] : f[fRow + x]];
+      const q = kind === NONE ? 0 : dbzs[refl16 ? (r[rRow + 2 * x] << 8) | r[rRow + 2 * x + 1] : r[rRow + x]];
       if (q === 0) {
         cells[oRow + x] = 0;
         continue;
       }
-      cells[oRow + x] = kind === 2 ? SNOW_BIT | q : q;
+      if (kind === NEAR_FREEZING) kind = (wetBulb && wetBulb[oRow + x]) || MIX;
+      cells[oRow + x] = packCell(kind, q);
       blocks[bRow + Math.floor(x / BLOCK)] = 1;
     }
   }
@@ -357,17 +431,17 @@ export function packRows(
 
 /** Steps per kind in the palette: 5 dBZ wide, 5 to 70+. */
 export const DBZ_STEPS = 14;
-/** Palette index 0 is transparent; 1–14 rain by intensity; 15–28 snow. */
-export const PALETTE_SIZE = 1 + 2 * DBZ_STEPS;
+/** Palette index 0 is transparent; then 14 steps per kind, in `PRECIP_KINDS` order (rain, snow, mix). */
+export const PALETTE_SIZE = 1 + PRECIP_KINDS.length * DBZ_STEPS;
 
 /** Blended values land a hair off whole decibels (four 30s can sum to 29.999…). */
 const EPSILON = 1e-6;
 
-/** The palette index for a reflectivity and kind; 0 below 5 dBZ. */
-export function paletteIndex(dbz: number, snow: boolean): number {
+/** The palette index for a reflectivity and kind (its place in `PRECIP_KINDS`); 0 below 5 dBZ. */
+export function paletteIndex(dbz: number, kind: number): number {
   if (!(dbz >= 5 - EPSILON)) return 0;
   const step = 1 + Math.min(DBZ_STEPS - 1, Math.max(0, Math.floor((dbz - 5) / 5 + EPSILON)));
-  return snow ? DBZ_STEPS + step : step;
+  return kind * DBZ_STEPS + step;
 }
 
 // --- Web Mercator tiles -------------------------------------------------------
@@ -401,23 +475,28 @@ export function tileRange(grid: LatLonGrid, z: number): { x0: number; x1: number
 const NO_ECHO_DBZ = -20;
 
 /** A cell's dBZ for blending. */
-const cellDbz = (v: number) => (v === 0 ? NO_ECHO_DBZ : (v & 127) - DBZ_OFFSET);
+const cellDbz = (v: number) => (v === 0 ? NO_ECHO_DBZ : ((v - 1) % DBZ_LEVELS) + 1 - DBZ_OFFSET);
+/** A nonempty cell's kind, as its place in `PRECIP_KINDS`. */
+const cellKind = (v: number) => Math.floor((v - 1) / DBZ_LEVELS);
 
 /**
  * The palette index between four packed cells — `a` and `b` along the top,
  * `c` and `d` below — at fraction `wx` across and `wy` down: reflectivity
- * blended bilinearly, and rain or snow by whichever has more weight.
+ * blended bilinearly, and the kind by whichever has the most weight (rain,
+ * then snow, then mix, on a tie).
  */
+const kindWeights = new Float64Array(3);
 export function blendCells(a: number, b: number, c: number, d: number, wx: number, wy: number): number {
   const wa = (1 - wx) * (1 - wy), wb = wx * (1 - wy), wc = (1 - wx) * wy, wd = wx * wy;
   const dbz = wa * cellDbz(a) + wb * cellDbz(b) + wc * cellDbz(c) + wd * cellDbz(d);
   if (!(dbz >= 5)) return 0;
-  let snow = 0;
-  if (a) snow += a & SNOW_BIT ? wa : -wa;
-  if (b) snow += b & SNOW_BIT ? wb : -wb;
-  if (c) snow += c & SNOW_BIT ? wc : -wc;
-  if (d) snow += d & SNOW_BIT ? wd : -wd;
-  return paletteIndex(dbz, snow > 0);
+  const w = kindWeights.fill(0);
+  if (a) w[cellKind(a)] += wa;
+  if (b) w[cellKind(b)] += wb;
+  if (c) w[cellKind(c)] += wc;
+  if (d) w[cellKind(d)] += wd;
+  const kind = w[1] > w[0] ? (w[2] > w[1] ? 2 : 1) : w[2] > w[0] ? 2 : 0;
+  return paletteIndex(dbz, kind);
 }
 
 /** True if any block under the tile has precipitation (with a cell of margin for blending). */
@@ -442,7 +521,7 @@ function tileHasEcho(frame: CellGrid, z: number, tx: number, ty: number): boolea
  * Each pixel blends the four grid cells around it (bilinear), so storm edges
  * and intensity bands come out as smooth contours instead of the ~1 km grid's
  * squares — which matters once the map is zoomed past the grid's own
- * resolution. Rain or snow is decided the same way: whichever kind has more
+ * resolution. The kind is decided the same way: whichever has the most
  * weight among the four. A lat/lon grid becomes Mercator by remapping rows
  * only, so a column and a row lookup cover the whole tile.
  */
@@ -524,9 +603,9 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
 
 const hex = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
 
-/** PLTE and tRNS for the palette: index 0 clear, then rain, then snow. */
+/** PLTE and tRNS for the palette: index 0 clear, then each kind's scale in `PRECIP_KINDS` order. */
 const PALETTE_CHUNKS = (() => {
-  const colors = [[0, 0, 0], ...PRECIP_SCALES.rain.map(([, c]) => hex(c)), ...PRECIP_SCALES.snow.map(([, c]) => hex(c))];
+  const colors = [[0, 0, 0], ...PRECIP_KINDS.flatMap((kind) => PRECIP_SCALES[kind].map(([, c]) => hex(c)))];
   const alpha = colors.map((_, i) => (i === 0 ? 0 : 255));
   return [chunk("PLTE", Uint8Array.from(colors.flat())), chunk("tRNS", Uint8Array.from(alpha))];
 })();

@@ -43,7 +43,7 @@ without it that section simply doesn't appear.
 | [SPC storm reports](https://www.spc.noaa.gov/climo/reports/) | Preliminary tornado, wind and hail reports, 1–5 days | 5 min (today), 30 min (past days) |
 | [SPC outlooks](https://www.spc.noaa.gov/products/outlook/) | Categorical (days 1–3), tornado/wind/hail probabilities (days 1–2) | 15 min |
 | [WPC excessive rainfall](https://www.wpc.ncep.noaa.gov/qpf/excessive_rainfall_outlook_ero.php) | Flash-flood risk, days 1–5 | 15 min |
-| [NOAA MRMS](https://www.nssl.noaa.gov/projects/mrms/) (`mrms.ncep.noaa.gov`) | Radar, last hour, colored rain or snow; drawn into tiles by this server | 4 min, while radar is on |
+| [NOAA MRMS](https://www.nssl.noaa.gov/projects/mrms/) (`mrms.ncep.noaa.gov`) | Radar, last hour, colored rain, snow or mix (near-freezing precipitation settled by MRMS's hourly wet-bulb temperature); drawn into tiles by this server | 4 min, while radar is on |
 | [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) | HRRR simulated radar, hourly to 18 h, as tiles | 10 min |
 | [NOAA NOMADS](https://nomads.ncep.noaa.gov/) grib filter | 10 m wind (U, V) from GFS (every 3 h to 5 days) and HRRR (hourly to 18 h, every third run), drawn by this server into u/v images for an animated wind layer at `/api/wind` — not on the map yet | new run checked every 10 min, while wind is polled |
 | [NDFD WMS](https://digital.weather.gov/) | NWS 7-day gridded forecast: temperature, feels-like, gusts, rain, rain chance, cloud, snow; tiles come through this server (`/api/ndfd`), since the WMS sends no CORS headers | 10 min |
@@ -189,7 +189,7 @@ src/lib/               pure, framework-free, unit-tested
   resorts.ts           ski resorts: which state you're in, filter, sort, custom order
   reports.ts           SPC CSV → StormReport; convective days (12Z–12Z)
   outlook.ts           SPC / WPC outlook GeoJSON → features + hatch lines
-  mrms.ts              MRMS GRIB2 (PNG-packed) → rain/snow radar tiles
+  mrms.ts              MRMS GRIB2 (PNG-packed) → rain/snow/mix radar tiles
   precip-type.ts       radar frame URLs, zooms and colors, for the browser
   wind.ts              GFS / HRRR 10 m wind GRIB2 (simple-packed, lat/lon or Lambert) → u/v PNG frames
   damage-areas.ts      reports → clustered, buffered "damage" blobs
@@ -306,7 +306,10 @@ from the terminal — works exactly as described in WhatsGood's README.
 
 - **Radar covers the continental US only**, and is drawn by this server:
   tiles through zoom 9 (stretched beyond), the last hour at four-minute steps.
-  MRMS tells rain from snow but has no sleet or freezing-rain class. The first
+  MRMS tells rain from snow but has no sleet or freezing-rain class, and
+  calls much wet snow near freezing "cool stratiform rain": that is drawn by
+  the model wet-bulb temperature (snow to 1 °C, mix to 2 °C, rain above),
+  which NCEP posts hourly and about two hours late. The first
   view after a quiet spell waits a few seconds while frames are drawn.
 - **Zone-based alerts are outlined from a second NWS service.** If that
   service is down they still list, but can't be drawn or checked against your
