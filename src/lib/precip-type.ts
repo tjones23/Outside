@@ -36,7 +36,7 @@ export const PRECIP_TYPE_MAX_NATIVE_ZOOM = 9;
  * way, and the version in each tile URL keeps browsers from showing tiles
  * they cached from them.
  */
-export const PRECIP_TYPE_RENDER_VERSION = 2;
+export const PRECIP_TYPE_RENDER_VERSION = 3;
 
 export function precipTypeTileUrl(time: number): string {
   return `/api/mrms/${time}/{z}/{x}/{y}.png?v=${PRECIP_TYPE_RENDER_VERSION}`;
@@ -46,13 +46,15 @@ export function precipTypeFrame(time: number): RadarFrame {
   return { time, url: precipTypeTileUrl(time) };
 }
 
-export type PrecipKind = "rain" | "snow";
+export type PrecipKind = "rain" | "snow" | "mix";
 
 /**
  * Color per 5 dBZ step from 5 to 70, one scale per kind.
  *
  * Rain starts in greens rather than NWS's cyan and blue, so that blue only
- * ever means snow. From 20 dBZ up it is the familiar NWS scale.
+ * ever means snow. From 20 dBZ up it is the familiar NWS scale. A mix — near
+ * freezing, where rain and snow are both likely — is pink, as on most
+ * winter radars.
  */
 export const PRECIP_SCALES: Record<PrecipKind, [dbz: number, color: string][]> = {
   rain: [
@@ -87,6 +89,23 @@ export const PRECIP_SCALES: Record<PrecipKind, [dbz: number, color: string][]> =
     [65, "#7A1A96"],
     [70, "#8E1A9C"],
   ],
+  mix: [
+    [5, "#FAD4EA"],
+    [10, "#F6B6DB"],
+    [15, "#F197CB"],
+    [20, "#EB76BA"],
+    [25, "#E256A8"],
+    [30, "#D33A96"],
+    [35, "#BE2584"],
+    [40, "#A81873"],
+    [45, "#921064"],
+    [50, "#7C0A56"],
+    [55, "#670749"],
+    [60, "#53053D"],
+    [65, "#410432"],
+    [70, "#310327"],
+  ],
 };
 
-export const PRECIP_KINDS: readonly PrecipKind[] = ["rain", "snow"];
+/** In palette order: the tiles' colors and the cells' kinds follow it. */
+export const PRECIP_KINDS: readonly PrecipKind[] = ["rain", "snow", "mix"];
