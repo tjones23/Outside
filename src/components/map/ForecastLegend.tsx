@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLegendOpen } from "@/lib/client-store";
 import { forecastProduct, ndfdLegendUrl, REFLECTIVITY_STOPS } from "@/lib/forecast";
 import { formatDateTime } from "@/lib/format";
 import type { ForecastFrames, ForecastProductId } from "@/lib/types";
@@ -10,7 +10,7 @@ import type { ForecastFrames, ForecastProductId } from "@/lib/types";
  * here; NDFD's scales come as images from NWS's own map viewer.
  */
 export function ForecastLegend({ id, data }: { id: ForecastProductId; data: ForecastFrames | null }) {
-  const [open, setOpen] = useState(true);
+  const { open, toggle } = useLegendOpen("forecast", true);
   const product = forecastProduct(id);
   const run = data?.runTime ? formatDateTime(new Date(data.runTime * 1000).toISOString()) : null;
 
@@ -18,7 +18,7 @@ export function ForecastLegend({ id, data }: { id: ForecastProductId; data: Fore
     <div className="w-full max-w-md rounded-xl border border-line bg-ink/85 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         className="flex w-full items-center gap-2 font-medium text-text"
       >

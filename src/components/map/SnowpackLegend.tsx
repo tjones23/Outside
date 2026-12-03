@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLegendOpen } from "@/lib/client-store";
 import { MIN_MEDIAN_IN, NO_MEDIAN, SNOWPACK_BANDS, type SnowpackData } from "@/lib/snowpack";
 import { stateName } from "@/lib/us-states";
 import { snowflakePath } from "./icons";
@@ -19,7 +19,7 @@ function Flake({ color }: { color: string }) {
 
 /** NRCS's snowpack bands, and the West-wide median of the stations' shares. */
 export function SnowpackLegend({ data }: { data: SnowpackData | null }) {
-  const [open, setOpen] = useState(false);
+  const { open, toggle } = useLegendOpen("snowpack", false);
   const pcts = (data?.stations ?? []).flatMap((s) => (s.pctMedian === null ? [] : [s.pctMedian])).sort((a, b) => a - b);
   const typical = pcts.length > 0 ? pcts[pcts.length >> 1] : null;
   const missing = data?.missing ?? [];
@@ -27,7 +27,7 @@ export function SnowpackLegend({ data }: { data: SnowpackData | null }) {
     <div className="max-w-xs rounded-xl border border-line bg-ink/85 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         className="flex w-full items-center gap-2 font-medium text-text"
       >

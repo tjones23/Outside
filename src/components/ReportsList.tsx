@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CATEGORIES, categoryColor, categoryGlyph, categoryName } from "@/lib/categories";
-import { useFilters } from "@/lib/client-store";
+import { useFilters, useReportsRadius } from "@/lib/client-store";
 import { formatMiles, formatUtcTime } from "@/lib/format";
 import { REPORT_RADIUS_OPTIONS, reportsWithin } from "@/lib/nearby";
 import { dayLabel } from "@/lib/reports";
@@ -16,15 +16,15 @@ import { useFilteredData } from "./providers/useFilteredData";
 import { useNow } from "./providers/useNow";
 import { Button, Chip, EmptyState, ErrorNote, Loading } from "./ui/controls";
 
-type Radius = (typeof REPORT_RADIUS_OPTIONS)[number];
-
 /** SPC storm reports, newest first, optionally limited to a radius around you. */
 export function ReportsList() {
   const { reports, filters } = useFilteredData("reports");
   const { reports: feed } = useStormData();
   const location = useLocation();
   const now = useNow();
-  const [radius, setRadius] = useState<Radius>(null);
+  const { radius: savedRadius, setRadius } = useReportsRadius();
+  // The radius kept from last time applies once there's a location to measure from.
+  const radius = location.coord ? savedRadius : null;
   const [selected, setSelected] = useState<StormReport | null>(null);
   const { reset } = useFilters("reports");
 

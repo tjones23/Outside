@@ -4,7 +4,7 @@ import { AttributionControl, getVersion, Map as GLMap, NavigationControl, setWor
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { alertContains, byPriority } from "@/lib/alerts";
-import { useFilters, useSavedLocations } from "@/lib/client-store";
+import { readMapCamera, saveMapCamera, useFilters, useSavedLocations } from "@/lib/client-store";
 import { selectedOutlook } from "@/lib/filters";
 import { forecastProduct } from "@/lib/forecast";
 import { buildStyle, keepOverlays, type StyleOptions } from "@/lib/map-style";
@@ -196,7 +196,8 @@ export default function StormMap({ active }: { active: boolean }) {
     if (fix) flyTo(fix, 8);
   };
 
-  const [pitched, setPitched] = useState(false);
+  // Tilted past the terrain threshold when it was left that way.
+  const [pitched, setPitched] = useState(() => (readMapCamera()?.pitch ?? 0) > TERRAIN_PITCH);
   const style: StyleOptions = { theme, muted: imageryOn, terrain: pitched };
   const { container, gl } = useGLMap(style, setPitched);
 
@@ -425,11 +426,14 @@ function useGLMap(options: StyleOptions, onPitched: (pitched: boolean) => void) 
   });
 
   useEffect(() => {
+    const left = readMapCamera();
     const map = new GLMap({
       container: container.current!,
       style: buildStyle(latest.current),
-      center: [DEFAULT_CENTER[1], DEFAULT_CENTER[0]],
-      zoom: openingZoom(DEFAULT_CENTER[0]),
+      center: left ? [left.lon, left.lat] : [DEFAULT_CENTER[1], DEFAULT_CENTER[0]],
+      zoom: left ? left.zoom : openingZoom(DEFAULT_CENTER[0]),
+      bearing: left?.bearing ?? 0,
+      pitch: left?.pitch ?? 0,
       minZoom: 2,
       maxZoom: 18,
       maxPitch: 70,
@@ -466,20 +470,38 @@ function useGLMap(options: StyleOptions, onPitched: (pitched: boolean) => void) 
  * open on the viewer's location (New York City if it isn't known yet).
  * A location that turns up later still moves the map there, as long as the
  * viewer hasn't panned or zoomed it themselves.
+ *
+ * Once the map is somewhere the viewer chose (moved it, or it found them), it
+ * remembers where it was left and opens there next time instead. The
+ * placeholder opening view isn't remembered, so it can't stick.
  */
 function FitOnShow({ active, home }: { active: boolean; home: LatLng | null }) {
   const { map } = useGL();
+  const [left] = useState(readMapCamera);
   const framed = useRef(false);
-  const homed = useRef(false);
+  const homed = useRef(left !== null);
   const touched = useRef(false);
 
   useEffect(() => {
     const onMove = (e: { originalEvent?: unknown }) => {
       if (e.originalEvent) touched.current = true;
     };
+    const onMoveEnd = () => {
+      if (!touched.current && !homed.current) return;
+      const center = map.getCenter();
+      saveMapCamera({
+        lat: center.lat,
+        lon: center.lng,
+        zoom: map.getZoom(),
+        bearing: map.getBearing(),
+        pitch: map.getPitch(),
+      });
+    };
     map.on("movestart", onMove);
+    map.on("moveend", onMoveEnd);
     return () => {
       map.off("movestart", onMove);
+      map.off("moveend", onMoveEnd);
     };
   }, [map]);
 
@@ -489,17 +511,21 @@ function FitOnShow({ active, home }: { active: boolean; home: LatLng | null }) {
       map.resize();
       if (map.getContainer().clientHeight === 0) return;
       if (!framed.current) {
-        const at = home ?? DEFAULT_CENTER;
-        map.jumpTo({ center: [at[1], at[0]], zoom: openingZoom(at[0]) });
+        if (left) {
+          map.jumpTo({ center: [left.lon, left.lat], zoom: left.zoom, bearing: left.bearing, pitch: left.pitch });
+        } else {
+          const at = home ?? DEFAULT_CENTER;
+          map.jumpTo({ center: [at[1], at[0]], zoom: openingZoom(at[0]) });
+          homed.current = home !== null;
+        }
         framed.current = true;
-        homed.current = home !== null;
       } else if (home && !homed.current && !touched.current) {
         map.flyTo({ center: [home[1], home[0]], zoom: openingZoom(home[0]), duration: 800 });
         homed.current = true;
       }
     }, 0);
     return () => window.clearTimeout(id);
-  }, [active, map, home]);
+  }, [active, map, home, left]);
   return null;
 }
 

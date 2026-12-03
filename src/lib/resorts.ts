@@ -71,6 +71,8 @@ export interface ResortQuery {
   order: string[];
   /** Where distances are measured from; without it, nearest-first falls back to A–Z. */
   from: LatLng | null;
+  /** When given, only these resort ids (the viewer's favorites). */
+  only?: ReadonlySet<string> | null;
 }
 
 const fold = (s: string) =>
@@ -91,6 +93,7 @@ export function queryResorts(resorts: Resort[], q: ResortQuery): ResortRow[] {
     .filter((r) => r.states.includes(q.state))
     .filter((r) => q.passes.length === 0 || q.passes.includes(r.pass))
     .filter((r) => !needle || fold(r.name).includes(needle))
+    .filter((r) => !q.only || q.only.has(r.id))
     .map((resort) => ({ resort, miles: q.from ? distanceMiles(q.from, [resort.lat, resort.lon]) : null }));
 
   const byDistance = (a: ResortRow, b: ResortRow) =>
@@ -119,6 +122,29 @@ export function moveInOrder(ids: string[], id: string, delta: -1 | 1): string[] 
   const next = [...ids];
   [next[i], next[j]] = [next[j], next[i]];
   return next;
+}
+
+/** `list` with the item at `from` taken out and put back in at `to`. */
+export function moveTo<T>(list: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || from >= list.length || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+/**
+ * `list` with the items named in `ids` put in that order, each into one of the
+ * places those items held, and every other item left where it was: reordering
+ * one group of a list without disturbing the rest.
+ */
+export function placeInSlots<T extends { id: string }>(list: T[], ids: string[]): T[] {
+  const byId = new Map(list.map((item) => [item.id, item]));
+  const moving = ids.filter((id) => byId.has(id));
+  const named = new Set(moving);
+  if (named.size !== moving.length) return list;
+  let k = 0;
+  return list.map((item) => (named.has(item.id) ? byId.get(moving[k++])! : item));
 }
 
 /** Miles. A resort whose name changed must be this close to its old self to keep its id. */

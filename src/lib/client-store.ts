@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import type { AlertSort } from "./alerts";
 import { DEFAULT_FILTERS, normalizeAlertsFilters, normalizeFilters, CATEGORY_KEY, type FilterScope } from "./filters";
 import { newId } from "./id";
-import { SKI_PASSES, type ResortSort, type SkiPass } from "./resorts";
+import { REPORT_RADIUS_OPTIONS } from "./nearby";
+import { placeInSlots, SKI_PASSES, type ResortSort, type SkiPass } from "./resorts";
 import { PREF_KEYS, PREF_PREFIX, SYNCED_PREF_KEYS, type PrefValues } from "./synced-prefs";
 import { DEFAULT_THEME_PREFERENCE, parseThemePreference, THEME_STORAGE_KEY, type ThemePreference } from "./theme";
 import type { AlertGroup, FilterSettings, NotificationSettings, SavedLocation, StormCategory } from "./types";
@@ -37,6 +39,7 @@ const LOCATIONS_KEY = PREF_KEYS.locations;
 const NOTIFY_KEY = PREF_KEYS.notify;
 const PLACE_TAB_KEY = PREF_KEYS.placeTab;
 const PLACES_VIEW_KEY = PREF_KEYS.placesView;
+const FAVORITES_VIEW_KEY = PREF_KEYS.favoritesView;
 const RESORT_PREFS_KEY = PREF_KEYS.resortPrefs;
 // v2: every NWS warning, not just tornado and severe thunderstorm. A new key
 // re-records the baseline, so the heat, flood and coastal warnings already in
@@ -284,15 +287,14 @@ export function useSavedLocations() {
     );
   }, []);
 
-  /** One place up or down the list. */
-  const move = useCallback((id: string, delta: -1 | 1) => {
+  /**
+   * Put the places named in `ids` in that order, among the spots they hold now,
+   * so one group (saved places or ski resorts) reorders without moving the other.
+   */
+  const reorder = useCallback((ids: string[]) => {
     const list = readLocations();
-    const i = list.findIndex((l) => l.id === id);
-    const j = i + delta;
-    if (i < 0 || j < 0 || j >= list.length) return;
-    const next = [...list];
-    [next[i], next[j]] = [next[j], next[i]];
-    persist(LOCATIONS_KEY, next);
+    const next = placeInSlots(list, ids);
+    if (next !== list && next.some((l, i) => l !== list[i])) persist(LOCATIONS_KEY, next);
   }, []);
 
   /** Point favorites at their resort's new id (saved place id → resort id). */
@@ -303,7 +305,7 @@ export function useSavedLocations() {
     );
   }, []);
 
-  return { locations, add, remove, rename, move, relink };
+  return { locations, add, remove, rename, reorder, relink };
 }
 
 // --- Notification settings --------------------------------------------------
@@ -364,6 +366,20 @@ export function usePlacesView() {
   return { view, setView };
 }
 
+export const FAVORITES_VIEWS = ["places", "resorts"] as const;
+export type FavoritesView = (typeof FAVORITES_VIEWS)[number];
+
+function parseFavoritesView(value: unknown): FavoritesView {
+  return FAVORITES_VIEWS.includes(value as FavoritesView) ? (value as FavoritesView) : "places";
+}
+
+/** In Favorites, saved places or starred ski resorts: the last one looked at. */
+export function useFavoritesView() {
+  const view = useStored(FAVORITES_VIEW_KEY, parseFavoritesView, "places");
+  const setView = useCallback((next: FavoritesView) => persist(FAVORITES_VIEW_KEY, next), []);
+  return { view, setView };
+}
+
 export interface ResortPrefs {
   /** A state picked by hand; null follows the viewer's location. */
   state: string | null;
@@ -372,9 +388,11 @@ export interface ResortPrefs {
   passes: SkiPass[];
   /** Custom order per state, resort ids. */
   order: Record<string, string[]>;
+  /** Only the starred resorts. */
+  favoritesOnly: boolean;
 }
 
-const DEFAULT_RESORT_PREFS: ResortPrefs = { state: null, sort: "distance", passes: [], order: {} };
+const DEFAULT_RESORT_PREFS: ResortPrefs = { state: null, sort: "distance", passes: [], order: {}, favoritesOnly: false };
 
 function parseResortPrefs(value: unknown): ResortPrefs {
   const r = (value ?? {}) as Record<string, unknown>;
@@ -389,6 +407,7 @@ function parseResortPrefs(value: unknown): ResortPrefs {
     sort: r.sort === "custom" ? "custom" : "distance",
     passes: Array.isArray(r.passes) ? SKI_PASSES.filter((p) => (r.passes as unknown[]).includes(p)) : [],
     order,
+    favoritesOnly: r.favoritesOnly === true,
   };
 }
 
@@ -402,6 +421,118 @@ export function useResortPrefs() {
     persist(RESORT_PREFS_KEY, { ...current, order: { ...current.order, [state]: ids } });
   }, []);
   return { prefs, update, setOrder };
+}
+
+// --- How each page was left ---------------------------------------------------
+
+const ALERT_SORTS: readonly AlertSort[] = ["recent", "severity", "distance"];
+
+export interface AlertsSort {
+  sort: AlertSort;
+  ascending: boolean;
+}
+
+const DEFAULT_ALERTS_SORT: AlertsSort = { sort: "recent", ascending: false };
+
+function parseAlertsSort(value: unknown): AlertsSort {
+  const v = (value ?? {}) as Record<string, unknown>;
+  return {
+    sort: ALERT_SORTS.includes(v.sort as AlertSort) ? (v.sort as AlertSort) : "recent",
+    ascending: v.ascending === true,
+  };
+}
+
+/** The Alerts page's sort and its direction. */
+export function useAlertsSort() {
+  const value = useStored(PREF_KEYS.alertsSort, parseAlertsSort, DEFAULT_ALERTS_SORT);
+  const setSort = useCallback((next: AlertsSort) => persist(PREF_KEYS.alertsSort, next), []);
+  return { ...value, setSort };
+}
+
+export type ReportRadius = (typeof REPORT_RADIUS_OPTIONS)[number];
+
+function parseReportRadius(value: unknown): ReportRadius {
+  return REPORT_RADIUS_OPTIONS.includes(value as ReportRadius) ? (value as ReportRadius) : null;
+}
+
+/** The Reports page's radius around you, or null for everywhere. */
+export function useReportsRadius() {
+  const radius = useStored(PREF_KEYS.reportsRadius, parseReportRadius, null);
+  const setRadius = useCallback((next: ReportRadius) => persist(PREF_KEYS.reportsRadius, next), []);
+  return { radius, setRadius };
+}
+
+const SNOW_HEIGHTS = ["Base", "Mid", "Summit"] as const;
+export type SnowHeight = (typeof SNOW_HEIGHTS)[number];
+
+function parseSnowHeight(value: unknown): SnowHeight {
+  return SNOW_HEIGHTS.includes(value as SnowHeight) ? (value as SnowHeight) : "Mid";
+}
+
+/** The height on the mountain the snow blend shows: the last one picked, for every resort. */
+export function useSnowHeight() {
+  const height = useStored(PREF_KEYS.snowHeight, parseSnowHeight, "Mid");
+  const setHeight = useCallback((next: string) => persist(PREF_KEYS.snowHeight, parseSnowHeight(next)), []);
+  return { height, setHeight };
+}
+
+export interface MapCamera {
+  lat: number;
+  lon: number;
+  zoom: number;
+  bearing: number;
+  pitch: number;
+}
+
+const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+
+export function parseMapCamera(value: unknown): MapCamera | null {
+  const v = (value ?? {}) as Record<string, unknown>;
+  if (![v.lat, v.lon, v.zoom, v.bearing, v.pitch].every(finite)) return null;
+  const [lat, lon, zoom, bearing, pitch] = [v.lat, v.lon, v.zoom, v.bearing, v.pitch] as number[];
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon, zoom, bearing, pitch };
+}
+
+/** Where the map was left, or null if it never has been. */
+export function readMapCamera(): MapCamera | null {
+  return readSnapshot(PREF_KEYS.mapCamera, parseMapCamera, null);
+}
+
+/** Remember where the map is, rounded so a nudge doesn't store noise. */
+export function saveMapCamera(camera: MapCamera): void {
+  const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places;
+  const next: MapCamera = {
+    lat: round(camera.lat, 5),
+    lon: round(camera.lon, 5),
+    zoom: round(camera.zoom, 2),
+    bearing: round(camera.bearing, 1),
+    pitch: round(camera.pitch, 1),
+  };
+  const current = readMapCamera();
+  if (current && (Object.keys(next) as (keyof MapCamera)[]).every((k) => current[k] === next[k])) return;
+  persist(PREF_KEYS.mapCamera, next);
+}
+
+const EMPTY_LEGENDS: Record<string, boolean> = {};
+
+function parseLegends(value: unknown): Record<string, boolean> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return EMPTY_LEGENDS;
+  return Object.fromEntries(Object.entries(value).filter(([, open]) => typeof open === "boolean")) as Record<
+    string,
+    boolean
+  >;
+}
+
+/** Whether the map legend `name` is open: as it was left, else `fallback`. */
+export function useLegendOpen(name: string, fallback: boolean) {
+  const legends = useStored(PREF_KEYS.mapLegends, parseLegends, EMPTY_LEGENDS);
+  const open = legends[name] ?? fallback;
+  const toggle = useCallback(() => {
+    const current = readSnapshot(PREF_KEYS.mapLegends, parseLegends, EMPTY_LEGENDS);
+    persist(PREF_KEYS.mapLegends, { ...current, [name]: !(current[name] ?? fallback) });
+  }, [name, fallback]);
+  return { open, toggle };
 }
 
 // --- Appearance ------------------------------------------------------------

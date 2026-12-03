@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
+import { useSnowHeight } from "@/lib/client-store";
 import { formatDateTime, formatInches, formatSnow, formatSnowRange } from "@/lib/format";
 import { BLEND_MODELS, OPEN_METEO_ATTRIBUTION } from "@/lib/openmeteo";
 import { dayGlyph } from "@/lib/point-forecast";
@@ -419,7 +420,7 @@ export function FifteenDay({
   });
   const nwsFeed = usePointForecast(lat, lon);
   const blend = feed.data;
-  const [height, setHeight] = useState("Mid");
+  const { height, setHeight } = useSnowHeight();
 
   if (!blend) {
     return (

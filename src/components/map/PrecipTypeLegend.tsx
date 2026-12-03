@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLegendOpen } from "@/lib/client-store";
 import { PRECIP_KINDS, PRECIP_SCALES, type PrecipKind } from "@/lib/precip-type";
 import { ScaleBar } from "./ForecastLegend";
 
@@ -8,12 +8,12 @@ const LABEL: Record<PrecipKind, string> = { rain: "Rain", snow: "Snow", mix: "Mi
 
 /** What the rain-and-snow radar's colors mean: one intensity scale per kind (rain, snow, mix). */
 export function PrecipTypeLegend() {
-  const [open, setOpen] = useState(true);
+  const { open, toggle } = useLegendOpen("precipType", true);
   return (
     <div className="w-full max-w-md rounded-xl border border-line bg-ink/85 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         className="flex w-full items-center gap-2 font-medium text-text"
       >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLegendOpen } from "@/lib/client-store";
 import type { RoadLevel, RoadMapData } from "@/lib/roads";
 import { ROAD_COLORS, ROAD_LEVEL_LABEL, ROADWORK_COLOR } from "./roads";
 
@@ -8,13 +8,13 @@ const ORDER: RoadLevel[] = ["clear", "caution", "traction", "chains", "closed"];
 
 /** What the road colors and dots mean — and when there's nothing to show, why. */
 export function RoadsLegend({ data }: { data: RoadMapData | null }) {
-  const [open, setOpen] = useState(false);
+  const { open, toggle } = useLegendOpen("roads", false);
   const off = data !== null && !data.enabled;
   return (
     <div className="max-w-xs rounded-xl border border-line bg-ink/85 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         className="flex w-full items-center gap-2 font-medium text-text"
       >
