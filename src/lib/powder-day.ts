@@ -26,6 +26,18 @@ export interface FreshSnow {
   level: FreshLevel | null;
 }
 
+/**
+ * The highlight for fresh snow, shared by the forecast's rows and the list's
+ * 24-hour tag: a powder day gets an orange wash and edge, a coating just the
+ * edge at half strength. A dusting stays plain, or a snowy week would light
+ * up every row.
+ */
+export function freshHighlight(level: FreshLevel | null): string {
+  if (level === "powder") return "bg-powder/10 shadow-[inset_3px_0_0_var(--color-powder)]";
+  if (level === "coating") return "shadow-[inset_2px_0_0_color-mix(in_oklab,var(--color-powder)_55%,transparent)]";
+  return "";
+}
+
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 export function freshLevel(inches: number): FreshLevel | null {

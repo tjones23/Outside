@@ -3,7 +3,7 @@
 import { useState, type PointerEvent } from "react";
 import { formatInches, formatSnow, formatSnowRange } from "@/lib/format";
 import { BLEND_MODELS, OPEN_METEO_ATTRIBUTION } from "@/lib/openmeteo";
-import { freshLine, freshName, freshSnow, POWDER_IN, type FreshSnow } from "@/lib/powder-day";
+import { freshHighlight, freshLine, freshName, freshSnow, POWDER_IN } from "@/lib/powder-day";
 import type { BlendDay, BlendHour, BlendModelTotal, BlendPeriod, BlendVerification, SnowBlend as SnowBlendData, SnowKind, TypeVerification } from "@/lib/types";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading, Segmented } from "./ui/controls";
@@ -50,16 +50,6 @@ function KindLegend({ powder }: { powder: boolean }) {
   );
 }
 
-/**
- * A row's highlight for its ski day's fresh snow: a powder day gets an orange
- * wash and edge, an overnight coating just the edge at half strength. A
- * dusting stays plain, or a snowy week would light up every row.
- */
-function freshRowClass(fresh: FreshSnow | null): string {
-  if (fresh?.level === "powder") return "bg-powder/10 shadow-[inset_3px_0_0_var(--color-powder)]";
-  if (fresh?.level === "coating") return "shadow-[inset_2px_0_0_color-mix(in_oklab,var(--color-powder)_55%,transparent)]";
-  return "";
-}
 
 
 /**
@@ -435,7 +425,7 @@ export function SnowBlend({
       </div>
       <ul className="divide-y divide-line-soft border-y border-line-soft">
         {days.map((day, i) => (
-          <li key={`${day.date}-${day.nightOnly ? "n" : "d"}`} className={freshRowClass(fresh[i])}>
+          <li key={`${day.date}-${day.nightOnly ? "n" : "d"}`} className={freshHighlight(fresh[i]?.level ?? null)}>
             <details>
               <summary className={`${COLUMNS} cursor-pointer list-none py-1.5 hover:bg-text/5 [&::-webkit-details-marker]:hidden`}>
                 <span className="min-w-0 leading-tight">

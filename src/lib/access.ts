@@ -6,6 +6,8 @@
  * Kept free of Next and the database so it's tested on its own.
  */
 
+import { DEV_LOGIN_PATH } from "./dev-login";
+
 export const LOGIN_PATH = "/login";
 
 /**
@@ -53,8 +55,16 @@ export type Access =
   /** 401: an API call, a Server Action or a file, signed out. */
   | { kind: "deny" };
 
-export function decideAccess(req: { method: string; pathname: string; search: string; signedIn: boolean }): Access {
-  const { method, pathname, search, signedIn } = req;
+export function decideAccess(req: {
+  method: string;
+  pathname: string;
+  search: string;
+  signedIn: boolean;
+  /** Whether this server offers /dev-login (lib/dev-login.ts); it's let through signed out only then. */
+  devLogin?: boolean;
+}): Access {
+  const { method, pathname, search, signedIn, devLogin = false } = req;
+  if (devLogin && pathname === DEV_LOGIN_PATH) return { kind: "allow" };
   if (pathname === LOGIN_PATH && signedIn && (method === "GET" || method === "HEAD")) {
     return { kind: "redirect", to: safeNext(new URLSearchParams(search).get("next")) };
   }
