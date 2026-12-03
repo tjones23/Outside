@@ -2,11 +2,9 @@
 
 import { memo, useMemo, useState } from "react";
 import { collection, point } from "@/lib/map-features";
-import type { RoadsData } from "@/lib/roads";
 import type { Theme } from "@/lib/theme";
 import type { SavedLocation, StormAlert, StormReport } from "@/lib/types";
 import { PlaceSheet } from "../PlaceSheet";
-import { usePoll } from "../providers/usePoll";
 import { useResortData } from "../providers/useResortData";
 import { MapPopup, PopupButton, useOverlay, useOverlayClick, type OverlayLayer } from "./gl";
 import { SAVED_PLACE_ICON } from "./icons";
@@ -86,8 +84,6 @@ export const SavedPlacesLayer = memo(function SavedPlacesLayer({
   );
 });
 
-const MINUTE = 60 * 1000;
-
 /**
  * A saved place opened from the map: the same sheet as on the Places page.
  * A saved resort also gets its resort details and, in Colorado, the drive.
@@ -106,14 +102,12 @@ export function SavedPlaceSheet({
   const isResort = place.resortId !== undefined;
   const data = useResortData(isResort);
   const resort = isResort ? (data?.resorts.find((r) => r.id === place.resortId) ?? null) : null;
-  const roads = usePoll<RoadsData>(isResort ? "/api/roads" : null, 5 * MINUTE, { whenHidden: false, refreshToken: 0 });
   return (
     <PlaceSheet
       place={place}
       resort={resort}
       alerts={alerts}
       reports={reports}
-      roads={isResort ? roads : undefined}
       onClose={onClose}
     />
   );

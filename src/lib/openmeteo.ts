@@ -22,7 +22,12 @@ const PREVIOUS_RUNS_API = "https://previous-runs-api.open-meteo.com/v1/forecast"
 
 export const OPEN_METEO_ATTRIBUTION = "Weather data by Open-Meteo.com (CC BY 4.0)";
 
-/** Days asked of every model; each returns what it has (HRRR 2, ICON 7.5, GFS 16…). */
+/**
+ * Days asked of a model unless it sets its own `days`. Open-Meteo fills a
+ * short-range model's hours past its end with nulls — HRRR asked for 16 days
+ * is 14 days of nulls across every upper-air level — and counts a request's
+ * cost by days and variables, so each model is asked only for what it has.
+ */
 export const FORECAST_DAYS = 16;
 
 /** Weight against lead time: [hours ahead, weight] points, straight lines between, flat past the ends. */
@@ -41,6 +46,8 @@ export interface BlendModel {
   weight: WeightCurve;
   /** Why it's weighted the way it is, for the About page. */
   role: string;
+  /** Days its runs reach, today included, when short of `FORECAST_DAYS`. */
+  days?: number;
   /**
    * The model whose verification against SNOTEL stands in for this one's,
    * when Open-Meteo keeps no previous runs of it: HRDPS borrows HRRR's (both
@@ -66,18 +73,18 @@ export interface BlendModel {
 export const BLEND_MODELS: readonly BlendModel[] = [
   {
     key: "hrrr", id: "ncep_hrrr_conus", name: "HRRR", maker: "NOAA", resolutionKm: 3, kind: "deterministic",
-    weight: [[0, 3], [18, 3], [48, 0]],
+    days: 3, weight: [[0, 3], [18, 3], [48, 0]],
     role: "3 km, hourly runs; resolves individual ridges and lake-effect bands. Leads the first day, gone after two.",
   },
   {
     key: "hrdps", id: "cmc_gem_hrdps", name: "HRDPS", maker: "Environment Canada", resolutionKm: 2.5, kind: "deterministic",
-    weight: [[0, 2.5], [24, 2.5], [48, 0]],
+    days: 3, weight: [[0, 2.5], [24, 2.5], [48, 0]],
     role: "2.5 km, the other high-resolution short-range model. Strong the first day, gone after two.",
     verifiedBy: "hrrr",
   },
   {
     key: "nbm", id: "ncep_nbm_conus", name: "NBM", maker: "NOAA", resolutionKm: 2.5, kind: "deterministic",
-    weight: [[0, 2]],
+    days: 12, weight: [[0, 2]],
     role: "The National Blend of Models: NOAA's own bias-corrected blend at 2.5 km, to 11 days.",
   },
   {
@@ -92,12 +99,12 @@ export const BLEND_MODELS: readonly BlendModel[] = [
   },
   {
     key: "icon", id: "dwd_icon_global", name: "ICON", maker: "DWD (Germany)", resolutionKm: 13, kind: "deterministic",
-    weight: [[0, 1]],
+    days: 9, weight: [[0, 1]],
     role: "The German global model, to 7.5 days.",
   },
   {
     key: "gdps", id: "cmc_gem_gdps", name: "GDPS", maker: "Environment Canada", resolutionKm: 15, kind: "deterministic",
-    weight: [[0, 1]],
+    days: 11, weight: [[0, 1]],
     role: "The Canadian global model, to 10 days.",
   },
   {
@@ -156,7 +163,7 @@ function query(model: BlendModel, lat: number, lon: number, hourly: string[], pa
     ...(elevationM !== null ? { elevation: String(Math.round(elevationM)) } : {}),
     hourly: hourly.join(","),
     models: model.id,
-    ...(past ? { past_days: String(PAST_DAYS), forecast_days: "1" } : { forecast_days: String(FORECAST_DAYS) }),
+    ...(past ? { past_days: String(PAST_DAYS), forecast_days: "1" } : { forecast_days: String(model.days ?? FORECAST_DAYS) }),
     timezone: "auto",
     timeformat: "unixtime",
     wind_speed_unit: "ms",

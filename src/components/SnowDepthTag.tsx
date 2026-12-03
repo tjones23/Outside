@@ -31,18 +31,19 @@ function Tag({
 }
 
 /**
- * The resort's reported snow in the past 24 hours, lit the way the forecast
- * lights a powder day: an orange wash and edge at powder depth, a faint edge
- * for a coating. Nothing new reads dim, so the fresh ones stand out.
+ * Snow in the past 24 hours (the resort's report, or a SNOTEL station's when
+ * the resort has none), lit the way the forecast lights a powder day: an
+ * orange wash and edge at powder depth, a faint edge for a coating. Nothing
+ * new reads dim, so the fresh ones stand out.
  */
-function NewSnowTag({ inches, resort }: { inches: number; resort: string }) {
+function NewSnowTag({ inches, source }: { inches: number; source: string }) {
   const level = freshLevel(inches);
   const highlight = freshHighlight(level);
   return (
     <Tag
       value={`${Math.round(inches * 10) / 10}″`}
       label="24 hr"
-      title={`${resort} reports ${inches}″ of new snow in the past 24 hours${level ? ` (${freshName(level).toLowerCase()})` : ""}`}
+      title={`${source} ${inches}″ of new snow in the past 24 hours${level ? ` (${freshName(level).toLowerCase()})` : ""}`}
       className={highlight ? `rounded py-0.5 pl-2 pr-1 ${highlight}` : "py-0.5 pr-1"}
       valueClassName={level === "powder" ? "text-powder" : inches === 0 ? "text-muted-dim" : ""}
     />
@@ -83,7 +84,7 @@ export function SnowDepthTag({
     if (snow.day1In === null) return base;
     return (
       <span className="flex shrink-0 items-center gap-2">
-        <NewSnowTag inches={snow.day1In} resort={site.name} />
+        <NewSnowTag inches={snow.day1In} source={`${site.name} reports`} />
         {base}
       </span>
     );
@@ -101,11 +102,15 @@ export function SnowDepthTag({
   const near = nearestStation(depths, lat, lon, elevationFt);
   if (!near) return null;
   const { station, miles } = near;
+  const where = `${station.name} SNOTEL, ${station.elevationFt.toLocaleString()} ft, ${miles.toFixed(1)} mi away`;
+  const depth = <Tag value={`${Math.round(station.depthIn)}″`} label="depth" title={`Snow depth at ${where}`} />;
+  // `?? null`: a cached depths list from before stations carried this has no field.
+  const newIn = station.newIn24 ?? null;
+  if (newIn === null) return depth;
   return (
-    <Tag
-      value={`${Math.round(station.depthIn)}″`}
-      label="depth"
-      title={`Snow depth at ${station.name} SNOTEL, ${station.elevationFt.toLocaleString()} ft, ${miles.toFixed(1)} mi away`}
-    />
+    <span className="flex shrink-0 items-center gap-2">
+      <NewSnowTag inches={newIn} source={`${where}, measured`} />
+      {depth}
+    </span>
   );
 }

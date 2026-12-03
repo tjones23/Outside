@@ -43,6 +43,8 @@ export interface SnotelDepth extends SnotelStation {
   depthIn: number;
   /** Unix ms of the newest reading used. */
   at: number;
+  /** New snow over the 24 hours to `at` (see `newSnow`); null without a reading a day back. */
+  newIn24: number | null;
 }
 
 export interface SnotelDay {
@@ -89,17 +91,18 @@ function awdbTime(ms: number): string {
 }
 
 /**
- * Hourly depth at every station in a state over the last several hours.
+ * Hourly depth and snow water at every station in a state over the last day
+ * and a bit, for the latest depth and the new snow since a day before it.
  * AWDB is slow to answer a request for every station at once (half a
- * minute); one per state, side by side, takes a few seconds.
+ * minute); one per state, side by side, takes several seconds.
  */
 export function latestDepthsUrl(state: string, now: number): string {
   return `${AWDB}/data?${new URLSearchParams({
     stationTriplets: `*:${state}:SNTL`,
-    elements: "SNWD",
+    elements: "SNWD,WTEQ",
     duration: "HOURLY",
-    // Station clocks run 7–9 hours behind UTC, so this is the last 7–9 hours of readings.
-    beginDate: awdbTime(now - 16 * 3600_000),
+    // Station clocks run 7–9 hours behind UTC, so this is the last 27–29 hours of readings.
+    beginDate: awdbTime(now - 36 * 3600_000),
     endDate: awdbTime(now + 3600_000),
   })}`;
 }
@@ -305,10 +308,32 @@ export function latestOf(readings: [string, number][], utcOffset: number): { val
   return { value: Math.max(0, sorted[sorted.length >> 1]), at: stationTime(readings.at(-1)![0], utcOffset) };
 }
 
+/**
+ * The latest of `readings` at or before `at`, as `latestOf` takes it, when
+ * the newest of those is within two hours of `at` (a station that skipped
+ * that stretch has no reading to compare).
+ */
+export function readingAt(readings: [string, number][], at: number, utcOffset: number): number | null {
+  const upTo = readings.filter(([t]) => stationTime(t, utcOffset) <= at);
+  const found = latestOf(upTo, utcOffset);
+  return found && at - found.at <= 2 * 3600_000 ? found.value : null;
+}
+
 export function buildDepths(stations: SnotelStation[], data: Map<string, StationSeries>): SnotelDepth[] {
   return stations.flatMap((s) => {
-    const latest = latestOf(data.get(s.id)?.get("SNWD") ?? [], s.utcOffset);
-    return latest ? [{ ...s, depthIn: latest.value, at: latest.at }] : [];
+    const series = data.get(s.id);
+    const depth = series?.get("SNWD") ?? [];
+    const swe = series?.get("WTEQ") ?? [];
+    const latest = latestOf(depth, s.utcOffset);
+    if (!latest) return [];
+    const dayBefore = latest.at - 24 * 3600_000;
+    const newIn = newSnow(
+      readingAt(depth, dayBefore, s.utcOffset),
+      latest.value,
+      readingAt(swe, dayBefore, s.utcOffset),
+      readingAt(swe, latest.at, s.utcOffset),
+    );
+    return [{ ...s, depthIn: latest.value, at: latest.at, newIn24: newIn === null ? null : round1(newIn) }];
   });
 }
 

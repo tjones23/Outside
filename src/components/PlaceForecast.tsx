@@ -3,7 +3,7 @@
 import { formatDateTime, formatInches } from "@/lib/format";
 import { dayGlyph } from "@/lib/point-forecast";
 import type { ForecastDay, PointForecast } from "@/lib/types";
-import { usePoll } from "./providers/usePoll";
+import { usePoll, type Feed } from "./providers/usePoll";
 import { ErrorNote, Loading } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
@@ -31,12 +31,20 @@ function Amount({ inches, decimals }: { inches: number | null; decimals: number 
 
 const COLUMNS = "grid grid-cols-[3.5rem_1.75rem_minmax(0,1fr)_3rem_3.25rem] items-center gap-x-2";
 
-/** A saved place's 7-day NWS forecast, one row per day; open a row for the forecasters' wording. */
-export function PlaceForecast({ lat, lon }: { lat: number; lon: number }) {
-  const feed = usePoll<PointForecast>(`/api/point-forecast?lat=${lat}&lon=${lon}`, 15 * MINUTE, {
+/** A place's NWS forecast, polled; the 15-day view and this table share one feed. */
+export function usePointForecast(lat: number, lon: number): Feed<PointForecast> {
+  return usePoll<PointForecast>(`/api/point-forecast?lat=${lat}&lon=${lon}`, 15 * MINUTE, {
     whenHidden: false,
     refreshToken: 0,
   });
+}
+
+/**
+ * A place's 7-day NWS forecast, one row per day; open a row for the
+ * forecasters' wording. Shown while the 15-day blend loads, or in its place
+ * when the blend can't be had.
+ */
+export function PlaceForecast({ feed }: { feed: Feed<PointForecast> }) {
   const forecast = feed.data;
 
   if (!forecast) {

@@ -2,10 +2,22 @@
 
 import { useState, type PointerEvent } from "react";
 import { useSnowHeight } from "@/lib/client-store";
-import { formatInches, formatSnow, formatSnowRange } from "@/lib/format";
+import { formatDateTime, formatInches, formatSnow, formatSnowRange } from "@/lib/format";
 import { BLEND_MODELS, OPEN_METEO_ATTRIBUTION } from "@/lib/openmeteo";
+import { dayGlyph } from "@/lib/point-forecast";
 import { freshHighlight, freshLine, freshName, freshSnow, POWDER_IN } from "@/lib/powder-day";
-import type { BlendDay, BlendHour, BlendModelTotal, BlendPeriod, BlendVerification, SnowBlend as SnowBlendData, SnowKind, TypeVerification } from "@/lib/types";
+import type {
+  BlendDay,
+  BlendHour,
+  BlendModelTotal,
+  BlendPeriod,
+  BlendVerification,
+  ForecastDay,
+  SnowBlend as SnowBlendData,
+  SnowKind,
+  TypeVerification,
+} from "@/lib/types";
+import { PlaceForecast, usePointForecast } from "./PlaceForecast";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading, Segmented } from "./ui/controls";
 
@@ -229,7 +241,49 @@ function ModelLine({ total }: { total: BlendModelTotal }) {
   );
 }
 
-const COLUMNS = "grid grid-cols-[3.5rem_minmax(0,1fr)_2.75rem_3.75rem] items-center gap-x-2 pl-2";
+const COLUMNS = "grid grid-cols-[3.25rem_1.5rem_minmax(0,1fr)_2.75rem_3.5rem] items-center gap-x-2 pl-2";
+
+/** A row's glyph past NWS's seven days, from the blend: snow, mix, rain or dry. */
+function blendGlyph(day: BlendDay): string {
+  if ((day.snowIn ?? 0) >= 0.5) return day.dayKind === "mix" || day.nightKind === "mix" ? "🌨️" : "❄️";
+  if ((day.precipIn ?? 0) >= 0.05) return "🌧️";
+  return "·";
+}
+
+const temp = (t: number | null) => (t === null ? "—" : `${t}°`);
+
+/** Highs and lows, chance of precipitation and NWS's words for the row; the blend's temperatures past day 7. */
+function DayLine({ day, nws }: { day: BlendDay; nws: ForecastDay | undefined }) {
+  const high = nws ? nws.high : day.high;
+  const low = nws ? nws.low : day.low;
+  return (
+    <span className="block truncate text-xs leading-tight">
+      {high !== null && <span className="font-medium tabular-nums text-text">{temp(high)}</span>}
+      {high !== null && low !== null && <span className="text-muted-dim"> / </span>}
+      {low !== null && <span className="tabular-nums text-muted">{temp(low)}</span>}
+      {nws?.precipChance ? <span className="text-muted"> · {nws.precipChance}%</span> : null}
+      {nws?.summary && <span className="text-muted"> · {nws.summary}</span>}
+    </span>
+  );
+}
+
+/** NWS's forecasters' wording for the row's day and night, and their amounts. */
+function NwsText({ day }: { day: ForecastDay }) {
+  return (
+    <div className="space-y-1.5 text-xs">
+      {day.periods.map((p) => (
+        <p key={p.start}>
+          <span className="font-medium text-text">{p.name}.</span> <span className="text-muted">{p.detail || p.short}</span>
+        </p>
+      ))}
+      {(day.snowIn !== null || day.precipIn !== null) && (
+        <p className="text-muted-dim">
+          NWS: snow {formatInches(day.snowIn, 1)} · precip {formatInches(day.precipIn, 2)}
+        </p>
+      )}
+    </div>
+  );
+}
 
 const feet = (ft: number) => `${Math.round(ft).toLocaleString()} ft`;
 const times = (factor: number) => `×${factor.toFixed(2)}`;
@@ -340,11 +394,14 @@ function blendUrl(lat: number, lon: number, elevationFt: number | null, baseFt: 
 }
 
 /**
- * A saved place's 15-day snow forecast, blended from every model Outside
- * reads. For a resort, `elevationFt` is its mid-mountain and `baseFt` /
- * `topFt` get their own totals.
+ * A place's next 15 days in one list: NWS's forecast for the first seven
+ * (highs and lows, chance of precipitation, the forecasters' words) on each
+ * day of the snow blend from every model Outside reads, which runs on past
+ * NWS's week. While the blend loads, or if it can't be had, NWS's 7-day
+ * table stands in. For a resort, `elevationFt` is its mid-mountain and
+ * `baseFt` / `topFt` get their own totals.
  */
-export function SnowBlend({
+export function FifteenDay({
   lat,
   lon,
   elevationFt = null,
@@ -361,13 +418,26 @@ export function SnowBlend({
     whenHidden: false,
     refreshToken: 0,
   });
+  const nwsFeed = usePointForecast(lat, lon);
   const blend = feed.data;
   const { height, setHeight } = useSnowHeight();
 
   if (!blend) {
-    if (feed.error) return <ErrorNote>{feed.error}</ErrorNote>;
-    return <Loading>Blending the snow models…</Loading>;
+    return (
+      <>
+        {feed.error ? (
+          <ErrorNote>Days 8–15 and the snow blend couldn&rsquo;t be loaded: {feed.error}</ErrorNote>
+        ) : (
+          <Loading>Blending the snow models for 15 days…</Loading>
+        )}
+        <div className="mt-3">
+          <PlaceForecast feed={nwsFeed} />
+        </div>
+      </>
+    );
   }
+  const nwsByDate = new Map((nwsFeed.data?.days ?? []).map((d) => [d.date, d]));
+  const nwsUpdated = nwsFeed.data?.updated ?? null;
 
   const here = blend.elevationM !== null ? feet(blend.elevationM * 3.2808) : null;
   // Mid-mountain and, for a resort, its base and summit, low to high.
@@ -418,14 +488,16 @@ export function SnowBlend({
       )}
 
       <div className={`${COLUMNS} pb-1 text-xs text-muted-dim`}>
-        <span className="col-span-2">
+        <span className="col-span-3">
           <KindLegend powder={fresh.some((f) => f?.level === "powder")} />
         </span>
         <span className="text-right" aria-hidden="true">Snow</span>
         <span className="text-right" aria-hidden="true">Range</span>
       </div>
       <ul className="divide-y divide-line-soft border-y border-line-soft">
-        {days.map((day, i) => (
+        {days.map((day, i) => {
+          const nws = nwsByDate.get(day.date);
+          return (
           <li key={`${day.date}-${day.nightOnly ? "n" : "d"}`} className={freshHighlight(fresh[i]?.level ?? null)}>
             <details>
               <summary className={`${COLUMNS} cursor-pointer list-none py-1.5 hover:bg-text/5 [&::-webkit-details-marker]:hidden`}>
@@ -436,13 +508,20 @@ export function SnowBlend({
                     <span className="sr-only">, {freshName(fresh[i]!.level!)}</span>
                   )}
                 </span>
-                <SnowBar day={day} max={max} />
+                <span className="text-center text-base" aria-hidden="true">
+                  {nws ? dayGlyph(nws) : blendGlyph(day)}
+                </span>
+                <span className="min-w-0 space-y-1">
+                  <DayLine day={day} nws={nws} />
+                  <SnowBar day={day} max={max} />
+                </span>
                 <span className={`text-right tabular-nums ${day.snowIn ? "font-semibold" : "text-muted-dim"}`}>
                   {snow(day.snowIn)}
                 </span>
                 <span className="text-right text-xs tabular-nums text-muted">{range(day)}</span>
               </summary>
               <div className="space-y-2 pb-3 pl-2 pt-1">
+                {nws && <NwsText day={nws} />}
                 {freshLine(fresh[i]) && (
                   <p className={`text-xs font-medium ${fresh[i]?.level === "powder" ? "text-powder" : "text-muted"}`}>{freshLine(fresh[i])}</p>
                 )}
@@ -464,12 +543,22 @@ export function SnowBlend({
               </div>
             </details>
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       {blend.verification && <Verification v={blend.verification} />}
 
       <p className="mt-2 text-xs text-muted-dim">
+        {nwsByDate.size > 0 ? (
+          <>
+            Temperatures, chances and words for the first {nwsByDate.size} days are the National Weather Service&rsquo;s
+            {nwsUpdated ? `, issued ${formatDateTime(nwsUpdated)}` : ""}; after that, the blend&rsquo;s. Snow is the blend
+            throughout: {" "}
+          </>
+        ) : (
+          nwsFeed.error && <>NWS&rsquo;s forecast couldn&rsquo;t be loaded, so temperatures are the blend&rsquo;s. </>
+        )}
         {blend.loaded.length} models blended, weighted by how well each does at each range
         {blend.verification ? " and by how its recent forecasts here compared with what fell" : ""}{blend.verification?.type ? ", with the rain/snow line tuned to what nearby gauges measured" : ""}; each
         one&rsquo;s rain and snow is split and its snow ratio worked out from its own temperatures through the air
