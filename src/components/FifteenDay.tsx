@@ -6,7 +6,19 @@ import { formatDateTime, formatInches, formatSnow, formatSnowRange } from "@/lib
 import { BLEND_MODELS, OPEN_METEO_ATTRIBUTION } from "@/lib/openmeteo";
 import { dayGlyph } from "@/lib/point-forecast";
 import { blizzardHours, hourPhase, hourTier, RAIN_TIERS, SNOW_TIERS, snowTier, TRACE_IN, windLevel, type PrecipTier } from "@/lib/precip-tier";
-import { freshHighlight, freshLine, freshName, freshSnow, POWDER_IN } from "@/lib/powder-day";
+import {
+  BURY_IN,
+  freshHighlight,
+  freshLine,
+  freshSnow,
+  freshTitle,
+  isPowderDay,
+  POWDER_IN,
+  qualityBadge,
+  qualityNote,
+  type FreshSnow,
+  type SnowQuality,
+} from "@/lib/powder-day";
 import type {
   BlendDay,
   BlendHour,
@@ -45,7 +57,31 @@ const KINDS: Record<SnowKind, { label: string; bg: string }> = {
 const KIND_ORDER: SnowKind[] = ["powder", "heavy", "mix"];
 const kindBg = (kind: SnowKind | null) => KINDS[kind ?? "powder"].bg;
 
-function KindLegend({ powder }: { powder: boolean }) {
+/** Each snow quality's tag: what a day will ski like. */
+const QUALITY_TAG: Record<SnowQuality, { chip: string; dot: string; text: string; title: string }> = {
+  powder: { chip: "border-powder/60 bg-powder/15 text-powder", dot: "bg-powder", text: "text-powder", title: `${POWDER_IN}″ or more of light, dry snow from 4 PM the day before to 4 PM, with no rain to spoil it` },
+  heavy: { chip: "border-snow-heavy/60 bg-snow-heavy/15 text-text", dot: "bg-snow-heavy", text: "text-text", title: "Mostly heavy, wet snow: good for groomers, too dense for deep turns" },
+  crust: { chip: "border-muted-dim/60 bg-muted-dim/15 text-muted", dot: "bg-muted-dim", text: "text-muted", title: `Rain since the day before, with under ${BURY_IN}″ of snow on top: icy or slushy` },
+  rain: { chip: "border-rain/60 bg-rain/15 text-rain", dot: "bg-rain", text: "text-rain", title: "Rain, sleet or freezing rain while the lifts run" },
+};
+const QUALITY_ORDER: SnowQuality[] = ["powder", "heavy", "crust", "rain"];
+const QUALITY_LEGEND: Record<SnowQuality, string> = { powder: "Powder day", heavy: "Groomers", crust: "Icy", rain: "Rain or sleet" };
+
+function QualityChip({ fresh }: { fresh: FreshSnow | null }) {
+  const badge = qualityBadge(fresh);
+  if (!badge) return null;
+  const tag = QUALITY_TAG[badge.quality];
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center rounded-full border px-1.5 text-[10px] font-semibold leading-4 ${tag.chip}`}
+      title={tag.title}
+    >
+      {badge.label}
+    </span>
+  );
+}
+
+function KindLegend({ qualities }: { qualities: Set<SnowQuality> }) {
   return (
     <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label="Snow types">
       {KIND_ORDER.map((k) => (
@@ -54,12 +90,12 @@ function KindLegend({ powder }: { powder: boolean }) {
           {KINDS[k].label}
         </li>
       ))}
-      {powder && (
-        <li className="flex items-center gap-1.5 font-medium text-powder" title={`${POWDER_IN}″ or more from 4 PM the day before to 4 PM`}>
-          <span className="inline-block h-2.5 w-1 rounded-sm bg-powder" aria-hidden="true" />
-          Powder day
+      {QUALITY_ORDER.filter((q) => qualities.has(q)).map((q) => (
+        <li key={q} className={`flex items-center gap-1.5 font-medium ${QUALITY_TAG[q].text}`} title={QUALITY_TAG[q].title}>
+          <span className={`inline-block h-2.5 w-1 rounded-sm ${QUALITY_TAG[q].dot}`} aria-hidden="true" />
+          {QUALITY_LEGEND[q]}
         </li>
-      )}
+      ))}
     </ul>
   );
 }
@@ -316,6 +352,157 @@ function HourlyChart({ day, index }: { day: BlendDay; index: number }) {
   );
 }
 
+/** The ski window's slots: the day before 6 AM–4 PM, overnight 4 PM–9 AM, the lifts 9 AM–4 PM. */
+const WINDOW_SEGMENTS = [
+  { key: "before", label: "Day before", from: 0, hours: 10, slot: (h: number) => h - 6 },
+  { key: "overnight", label: "Overnight", from: 10, hours: 17, slot: (h: number) => 10 + ((h - 16 + 24) % 24) },
+  { key: "during", label: "Lifts 9–4", from: 27, hours: 7, slot: (h: number) => 27 + (h - 9) },
+] as const;
+const WINDOW_SLOTS = 34;
+
+/**
+ * What the ski day's verdict rests on, as one strip: the day before's rain,
+ * the overnight snow and what falls while the lifts run, each hour's snow
+ * above the line in its type's color and rain below it. Rain before the
+ * open freezes into a crust; rain after it soaks the day; light snow over
+ * the top is the real money.
+ */
+function SkiWindow({ fresh }: { fresh: FreshSnow }) {
+  const title = freshTitle(fresh);
+  const line = freshLine(fresh);
+  const note = qualityNote(fresh);
+  const all = WINDOW_SEGMENTS.flatMap((seg) => fresh.window[seg.key].map((h) => ({ h, slot: seg.slot(h.hour) })));
+  const anySnow = all.some(({ h }) => h.snowIn >= TRACE_IN);
+  const anyRain = all.some(({ h }) => h.rainIn >= TRACE_IN);
+  if (!line && !anySnow && !anyRain) return null;
+
+  const snowTop = Math.max(SNOW_TIERS.heavy, ...all.map(({ h }) => h.snowIn));
+  const rainTop = Math.max(RAIN_TIERS.heavy, ...all.map(({ h }) => h.rainIn));
+  const w = 100 / WINDOW_SLOTS;
+  const bar = (slot: number) => ({ left: `calc(${slot * w}% + 1px)`, width: `calc(${w}% - 2px)` });
+  const tag = fresh.quality ? QUALITY_TAG[fresh.quality] : null;
+  const powderDay = isPowderDay(fresh);
+
+  return (
+    <div className={`rounded-xl border px-3 pb-2 pt-2 ${powderDay ? "border-powder/50 bg-powder/5" : "border-line bg-surface-2"}`}>
+      <div className="mb-1 text-xs">
+        <p className={`font-semibold ${tag ? tag.text : "text-text"}`}>{line ?? title ?? "The ski day"}</p>
+        {note && <p className="mt-0.5 text-muted">{note}</p>}
+      </div>
+      <div
+        className="relative"
+        role="img"
+        aria-label={`From the day before to 4 PM: ${[
+          fresh.rainBeforeIn > 0 && `${formatInches(fresh.rainBeforeIn, 2)} of rain before the open`,
+          fresh.powderIn > 0 && `${formatInches(fresh.powderIn, 1)} of powder`,
+          fresh.heavyIn > 0 && `${formatInches(fresh.heavyIn, 1)} of heavy snow`,
+          fresh.rainDuringIn > 0 && `${formatInches(fresh.rainDuringIn, 2)} of rain while the lifts run`,
+        ]
+          .filter(Boolean)
+          .join(", ") || "dry"}`}
+      >
+        {/* Night behind the overnight stretch; the lifts' hours lit faintly. */}
+        <span className="absolute inset-y-0 rounded bg-line/50" style={{ left: `${(10 + 2) * w}%`, width: `${12 * w}%` }} />
+        <span
+          className={`absolute inset-y-0 rounded ${powderDay ? "bg-powder/10" : "bg-text/5"}`}
+          style={{ left: `${27 * w}%`, width: `${7 * w}%` }}
+        />
+        <div className="relative h-10" aria-hidden="true">
+          <span className="absolute inset-x-0 border-t border-dashed border-line" style={{ bottom: `${(SNOW_TIERS.heavy / snowTop) * 100}%` }} />
+          {all.map(({ h, slot }) =>
+            h.snowIn < TRACE_IN ? null : (
+              <span
+                key={h.time}
+                className={`absolute bottom-0 rounded-t-sm ${kindBg(h.kind)} ${slot < 10 ? "opacity-50" : ""}`}
+                style={{ ...bar(slot), height: `max(${(h.snowIn / snowTop) * 100}%, 2px)` }}
+              />
+            ),
+          )}
+        </div>
+        <span className="relative block border-t border-line" aria-hidden="true" />
+        <div className="relative h-4" aria-hidden="true">
+          {all.map(({ h, slot }) =>
+            h.rainIn < TRACE_IN ? null : (
+              <span
+                key={h.time}
+                className="absolute top-0 rounded-b-sm bg-rain"
+                style={{ ...bar(slot), height: `max(${Math.min(100, (h.rainIn / rainTop) * 100)}%, 2px)` }}
+              />
+            ),
+          )}
+        </div>
+        {/* The open: what's before it is the morning's snow (or crust), what's after is the day's. */}
+        <span className="pointer-events-none absolute inset-y-0 border-l-2 border-text/50" style={{ left: `${27 * w}%` }} aria-hidden="true" />
+        <span className="pointer-events-none absolute inset-y-0 border-l border-dotted border-line" style={{ left: `${10 * w}%` }} aria-hidden="true" />
+      </div>
+      <div className="relative mt-1 h-3 text-[10px] leading-none text-muted-dim" aria-hidden="true">
+        {WINDOW_SEGMENTS.map((seg) => (
+          <span
+            key={seg.key}
+            className={`absolute truncate ${seg.key === "during" ? "font-medium text-text" : ""}`}
+            style={{ left: `${seg.from * w}%`, width: `${seg.hours * w}%` }}
+          >
+            {seg.label}
+          </span>
+        ))}
+      </div>
+      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] tabular-nums text-muted">
+        {fresh.powderIn > 0 && <span><span className="font-medium text-text">{formatInches(fresh.powderIn, 1)}</span> powder</span>}
+        {fresh.heavyIn > 0 && <span><span className="font-medium text-text">{formatInches(fresh.heavyIn, 1)}</span> heavy, wet</span>}
+        {fresh.rainBeforeIn > 0 && <span><span className="font-medium text-rain">{formatInches(fresh.rainBeforeIn, 2)}</span> rain before the open</span>}
+        {fresh.rainDuringIn > 0 && <span><span className="font-medium text-rain">{formatInches(fresh.rainDuringIn, 2)}</span> rain on the lifts</span>}
+        {fresh.window.before.length === 0 && <span className="text-muted-dim">Day before not in the forecast</span>}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The days ahead worth knowing about before tapping into any: every powder
+ * day, or, with none, the deep days that come in heavy or wet, so a big
+ * number doesn't pass for the real thing.
+ */
+function PowderOutlook({ days, fresh }: { days: BlendDay[]; fresh: (FreshSnow | null)[] }) {
+  const name = (i: number) => (i === 0 ? dayLabel(days[i], 0) : `${dayLabel(days[i], i)} ${shortDate(days[i].date)}`);
+  const powder = fresh.flatMap((f, i) => (isPowderDay(f) ? [{ f: f!, i }] : []));
+  if (powder.length > 0) {
+    return (
+      <div className="mb-3 rounded-xl border border-powder/50 bg-powder/10 px-3 py-2 text-xs">
+        <p className="font-semibold text-powder">
+          {powder.length === 1 ? "Powder day ahead" : `${powder.length} powder days ahead`}
+        </p>
+        <ul className="mt-1 space-y-0.5">
+          {powder.map(({ f, i }) => (
+            <li key={days[i].date} className="tabular-nums text-text">
+              <span className="font-medium">{name(i)}</span>
+              <span className="text-muted">
+                {" "}
+                · {formatInches(f.powderIn, 1)} of light, dry snow
+                {f.overnightIn >= f.duringIn ? " overnight" : " while the lifts run"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  const deep = fresh.flatMap((f, i) => (f?.level === "powder" && f.quality !== "powder" ? [{ f: f!, i }] : []));
+  if (deep.length === 0) return null;
+  return (
+    <div className="mb-3 rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs">
+      <p className="font-medium text-text">No true powder in sight</p>
+      <ul className="mt-1 space-y-0.5">
+        {deep.map(({ f, i }) => (
+          <li key={days[i].date} className="tabular-nums text-muted">
+            <span className="font-medium text-text">{name(i)}</span> · {formatInches(f.inches, 1)},{" "}
+            {f.quality === "heavy" ? "heavy and wet: groomers" : f.quality === "rain" ? "but rain while the lifts run" : "over a rain crust"}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function ModelLine({ total }: { total: BlendModelTotal }) {
   const model = NAMES.get(total.key);
   return (
@@ -346,16 +533,19 @@ function blendGlyph(day: BlendDay): string {
 const temp = (t: number | null) => (t === null ? "—" : `${t}°`);
 
 /** Highs and lows, chance of precipitation and NWS's words for the row; the blend's temperatures past day 7. */
-function DayLine({ day, nws }: { day: BlendDay; nws: ForecastDay | undefined }) {
+function DayLine({ day, nws, fresh }: { day: BlendDay; nws: ForecastDay | undefined; fresh: FreshSnow | null }) {
   const high = nws ? nws.high : day.high;
   const low = nws ? nws.low : day.low;
   return (
-    <span className="block truncate text-xs leading-tight">
+    <span className="flex min-w-0 items-center gap-1.5 text-xs leading-tight">
+      <QualityChip fresh={fresh} />
+      <span className="min-w-0 truncate">
       {high !== null && <span className="font-medium tabular-nums text-text">{temp(high)}</span>}
       {high !== null && low !== null && <span className="text-muted-dim"> / </span>}
       {low !== null && <span className="tabular-nums text-muted">{temp(low)}</span>}
       {nws?.precipChance ? <span className="text-muted"> · {nws.precipChance}%</span> : null}
       {nws?.summary && <span className="text-muted"> · {nws.summary}</span>}
+      </span>
     </span>
   );
 }
@@ -580,9 +770,11 @@ export function FifteenDay({
         </div>
       )}
 
+      <PowderOutlook days={days} fresh={fresh} />
+
       <div className={`${COLUMNS} pb-1 text-xs text-muted-dim`}>
         <span className="col-span-3">
-          <KindLegend powder={fresh.some((f) => f?.level === "powder")} />
+          <KindLegend qualities={new Set(fresh.flatMap((f) => (qualityBadge(f) ? [qualityBadge(f)!.quality] : [])))} />
         </span>
         <span className="text-right" aria-hidden="true">Snow</span>
         <span className="text-right" aria-hidden="true">Range</span>
@@ -591,21 +783,21 @@ export function FifteenDay({
         {days.map((day, i) => {
           const nws = nwsByDate.get(day.date);
           return (
-          <li key={`${day.date}-${day.nightOnly ? "n" : "d"}`} className={freshHighlight(fresh[i]?.level ?? null)}>
+          <li key={`${day.date}-${day.nightOnly ? "n" : "d"}`} className={freshHighlight(fresh[i]?.level ?? null, fresh[i]?.quality ?? null)}>
             <details>
               <summary className={`${COLUMNS} cursor-pointer list-none py-1.5 hover:bg-text/5 [&::-webkit-details-marker]:hidden`}>
                 <span className="min-w-0 leading-tight">
-                  <span className={`block font-medium ${fresh[i]?.level === "powder" ? "text-powder" : ""}`}>{dayLabel(day, i)}</span>
+                  <span className={`block font-medium ${isPowderDay(fresh[i]) ? "text-powder" : ""}`}>{dayLabel(day, i)}</span>
                   <span className="block text-xs text-muted-dim">{shortDate(day.date)}</span>
-                  {fresh[i]?.level && fresh[i]?.level !== "dusting" && (
-                    <span className="sr-only">, {freshName(fresh[i]!.level!)}</span>
+                  {fresh[i] && freshTitle(fresh[i]!) && (fresh[i]?.level !== "dusting" || fresh[i]?.quality === "rain" || fresh[i]?.quality === "crust") && (
+                    <span className="sr-only">, {freshTitle(fresh[i]!)}</span>
                   )}
                 </span>
                 <span className="text-center text-base" aria-hidden="true">
                   {nws ? dayGlyph(nws) : blendGlyph(day)}
                 </span>
                 <span className="min-w-0 space-y-1">
-                  <DayLine day={day} nws={nws} />
+                  <DayLine day={day} nws={nws} fresh={fresh[i]} />
                   <SnowBar day={day} max={max} />
                 </span>
                 <span className={`text-right tabular-nums ${day.snowIn ? "font-semibold" : "text-muted-dim"}`}>
@@ -615,9 +807,7 @@ export function FifteenDay({
               </summary>
               <div className="space-y-2 pb-3 pl-2 pt-1">
                 {nws && <NwsText day={nws} />}
-                {freshLine(fresh[i]) && (
-                  <p className={`text-xs font-medium ${fresh[i]?.level === "powder" ? "text-powder" : "text-muted"}`}>{freshLine(fresh[i])}</p>
-                )}
+                {fresh[i] && <SkiWindow fresh={fresh[i]!} />}
                 <p className="text-xs text-muted">
                   {!day.nightOnly && <>Day {snow(day.dayIn)}{kindNote(day.dayKind)} · </>}Night {snow(day.nightIn)}
                   {kindNote(day.nightKind)}
@@ -655,7 +845,7 @@ export function FifteenDay({
         {blend.loaded.length} models blended, weighted by how well each does at each range
         {blend.verification ? " and by how its recent forecasts here compared with what fell" : ""}{blend.verification?.type ? ", with the rain/snow line tuned to what nearby gauges measured" : ""}; each
         one&rsquo;s rain and snow is split and its snow ratio worked out from its own temperatures through the air
-        above this spot{here && ` (${here})`}. An orange row is a powder day: {POWDER_IN}″ or more of fresh snow, not mixed with rain, from 4 PM the day before through 4 PM, overnight or while the lifts run; a faint orange edge, a coating of 1–3″. Snow under 10.5:1 counts as heavy and wet; a quarter or more of the
+        above this spot{here && ` (${here})`}. An orange row is a powder day: {POWDER_IN}″ or more of light, dry snow, not mixed with rain, from 4 PM the day before through 4 PM, overnight or while the lifts run; a faint orange edge, a coating of 1–3″. A blue row is as deep but mostly heavy and wet: groomers, not trees. Rain while the lifts run makes it a rain day, and rain since the day before&rsquo;s morning leaves an icy crust (or slush, if it doesn&rsquo;t freeze) unless {BURY_IN}″ or more of snow has covered it. Snow under 10.5:1 counts as heavy and wet; a quarter or more of the
         water as rain, or a tenth as sleet or freezing rain, makes it a mix. The range runs from the lowest to the highest model. Tap a day for
         each model.
         {failed.length > 0 && ` Missing this time: ${failed.join(", ")}.`}{" "}
