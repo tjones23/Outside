@@ -330,10 +330,14 @@ export function useNotificationSettings() {
 
 // --- Place sheet tab ----------------------------------------------------------
 
-export const PLACE_TABS = ["forecast", "snow", "reports", "cams"] as const;
+export const PLACE_TABS = ["forecast", "conditions", "travel", "cams"] as const;
 export type PlaceTab = (typeof PLACE_TABS)[number];
 
+/** Tabs from before the 15-day / Conditions / Getting there split, and where they went. */
+const OLD_PLACE_TABS: Record<string, PlaceTab> = { snow: "forecast", reports: "travel" };
+
 function parsePlaceTab(value: unknown): PlaceTab {
+  if (typeof value === "string" && value in OLD_PLACE_TABS) return OLD_PLACE_TABS[value];
   return PLACE_TABS.includes(value as PlaceTab) ? (value as PlaceTab) : "forecast";
 }
 

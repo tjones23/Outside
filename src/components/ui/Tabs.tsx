@@ -61,7 +61,7 @@ export function Tabs<T extends string>({
             aria-controls={tabPanelId(idPrefix, t.value)}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(t.value)}
-            className={`flex-1 rounded-full px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
+            className={`flex-auto whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
               on ? "bg-accent font-medium text-accent-ink" : "text-muted hover:bg-surface-2 hover:text-text"
             }`}
           >

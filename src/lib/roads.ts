@@ -598,38 +598,39 @@ export function isNotable(issue: RoadIssue): boolean {
   return !issue.upcoming && (LEVEL_RANK[issue.level] <= LEVEL_RANK.traction || issue.kind === "conditions" || issue.kind === "slow");
 }
 
-function issueOrder(a: RoadIssue, b: RoadIssue): number {
+export function issueOrder(a: RoadIssue, b: RoadIssue): number {
   if (a.upcoming !== b.upcoming) return a.upcoming ? 1 : -1;
   if (a.upcoming) return (a.startsAt ?? "").localeCompare(b.startsAt ?? "");
   return LEVEL_RANK[a.level] - LEVEL_RANK[b.level] || KIND_RANK[a.kind] - KIND_RANK[b.kind];
 }
 
-function formatMinutes(minutes: number): string {
+export function formatMinutes(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
-/** One resort's drive: the stretches of road on it, what's happening there, and how long it's taking. */
-export function buildResortRoads(access: ResortAccess, feeds: RoadFeeds): ResortRoads {
-  // Stretches in the order you drive them.
-  const segments: SegmentStatus[] = [];
-  for (const leg of access.legs) {
-    const along = (feeds.segments ?? [])
+/** COtrip's stretches of road on the legs, in the order you drive them. */
+export function stretchesAlong(legs: Leg[], all: RoadSegment[]): RoadSegment[] {
+  const out: RoadSegment[] = [];
+  for (const leg of legs) {
+    const along = all
       .filter((s) => segmentOnLeg(leg, s.route, s.fromMile, s.toMile))
       .sort((a, b) => (leg.from <= leg.to ? a.fromMile - b.fromMile : b.fromMile - a.fromMile));
-    for (const s of along) {
-      if (!segments.some((x) => x.id === s.id)) {
-        segments.push({ id: s.id, route: s.route, name: s.name, conditions: s.conditions, level: s.level });
-      }
-    }
+    for (const s of along) if (!out.some((x) => x.id === s.id)) out.push(s);
   }
+  return out;
+}
 
+/**
+ * Incidents and planned events on the legs, plus a "conditions" issue for
+ * each stretch with snow, ice or a closure reported. Unsorted.
+ */
+export function issuesAlong(legs: Leg[], feeds: RoadFeeds, segments: SegmentStatus[]): RoadIssue[] {
   const issues: RoadIssue[] = [...(feeds.incidents ?? []), ...(feeds.planned ?? [])].filter((i) =>
-    onLegs(access.legs, i.route, i.fromMile, i.toMile),
+    onLegs(legs, i.route, i.fromMile, i.toMile),
   );
-
   for (const s of segments) {
     if (s.level === "clear") continue;
     issues.push({
@@ -649,6 +650,21 @@ export function buildResortRoads(access: ResortAccess, feeds: RoadFeeds): Resort
       at: null,
     });
   }
+  return issues;
+}
+
+export const segmentStatus = (s: RoadSegment): SegmentStatus => ({
+  id: s.id,
+  route: s.route,
+  name: s.name,
+  conditions: s.conditions,
+  level: s.level,
+});
+
+/** One resort's drive: the stretches of road on it, what's happening there, and how long it's taking. */
+export function buildResortRoads(access: ResortAccess, feeds: RoadFeeds): ResortRoads {
+  const segments = stretchesAlong(access.legs, feeds.segments ?? []).map(segmentStatus);
+  const issues = issuesAlong(access.legs, feeds, segments);
 
   const travel: TravelStatus[] = [];
   for (const route of access.travel) {
