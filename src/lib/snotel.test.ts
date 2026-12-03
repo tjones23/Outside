@@ -65,7 +65,32 @@ describe("latestOf", () => {
   it("gives every reporting station its depth", () => {
     const parsed = parseData(data(ATWATER.id, { SNWD: [["2026-10-14 13:00", 7], ["2026-10-14 14:00", 6], ["2026-10-14 15:00", 6]] }));
     const [d] = buildDepths([ATWATER, { ...ATWATER, id: "1:UT:SNTL" }], parsed);
-    expect(d).toMatchObject({ id: ATWATER.id, depthIn: 6, at: Date.parse("2026-10-14T23:00:00Z") });
+    expect(d).toMatchObject({ id: ATWATER.id, depthIn: 6, at: Date.parse("2026-10-14T23:00:00Z"), newIn24: null });
+  });
+
+  it("gives the new snow since a day before the latest reading", () => {
+    const parsed = parseData(
+      data(ATWATER.id, {
+        SNWD: [["2026-10-13 14:00", 20], ["2026-10-13 15:00", 21], ["2026-10-14 13:00", 26], ["2026-10-14 14:00", 26], ["2026-10-14 15:00", 26]],
+        WTEQ: [["2026-10-13 15:00", 5], ["2026-10-14 15:00", 5.4]],
+      }),
+    );
+    expect(buildDepths([ATWATER], parsed)[0].newIn24).toBe(5);
+  });
+
+  it("reads a small rise without new water as settling, not snow", () => {
+    const parsed = parseData(
+      data(ATWATER.id, {
+        SNWD: [["2026-10-13 15:00", 20], ["2026-10-14 15:00", 21]],
+        WTEQ: [["2026-10-13 15:00", 5], ["2026-10-14 15:00", 5]],
+      }),
+    );
+    expect(buildDepths([ATWATER], parsed)[0].newIn24).toBe(0);
+  });
+
+  it("has no 24-hour figure when the day-before readings are missing", () => {
+    const parsed = parseData(data(ATWATER.id, { SNWD: [["2026-10-13 09:00", 20], ["2026-10-14 15:00", 26]] }));
+    expect(buildDepths([ATWATER], parsed)[0].newIn24).toBeNull();
   });
 });
 
