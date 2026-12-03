@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decideAccess } from "@/lib/access";
+import { devLoginEnabled } from "@/lib/dev-login";
 import { relyingParty } from "@/lib/request-source";
 import { contentSecurityPolicy, staticSecurityHeaders } from "@/lib/security-headers";
 import { findSession, SESSION_COOKIE } from "@/server/accounts";
@@ -57,6 +58,7 @@ export function proxy(request: NextRequest) {
     pathname: request.nextUrl.pathname,
     search: request.nextUrl.search,
     signedIn: signedIn(request),
+    devLogin: devLoginEnabled(process.env),
   });
 
   if (access.kind === "redirect") {

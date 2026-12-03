@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { freshLevel, freshLine, freshSnow, type FreshSnow } from "./powder-day";
+import { freshHighlight, freshLevel, freshLine, freshSnow, type FreshSnow } from "./powder-day";
 import type { BlendDay, BlendHour, SnowKind } from "./types";
 
 /** A 6 AM–6 AM day whose hours snow as `snowAt` says. */
@@ -94,5 +94,14 @@ describe("freshLine", () => {
   it("has nothing for a day without fresh snow", () => {
     expect(freshLine(fresh(0, 0.1))).toBeNull();
     expect(freshLine(null)).toBeNull();
+  });
+});
+
+describe("freshHighlight", () => {
+  it("washes a powder day, edges a coating, and leaves the rest plain", () => {
+    expect(freshHighlight("powder")).toContain("bg-powder/10");
+    expect(freshHighlight("coating")).toContain("inset_2px");
+    expect(freshHighlight("dusting")).toBe("");
+    expect(freshHighlight(null)).toBe("");
   });
 });

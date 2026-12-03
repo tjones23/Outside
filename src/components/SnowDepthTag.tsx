@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDateTime } from "@/lib/format";
+import { freshHighlight, freshLevel, freshName } from "@/lib/powder-day";
 import { baseText, conditionsSite, type ResortConditions } from "@/lib/resort-conditions";
 import { nearestStation, type SnotelDepth } from "@/lib/snotel";
 import { usePoll } from "./providers/usePoll";
@@ -8,12 +9,43 @@ import { Spinner } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
 
-function Tag({ value, label, title }: { value: string; label: string; title: string }) {
+function Tag({
+  value,
+  label,
+  title,
+  className = "",
+  valueClassName = "",
+}: {
+  value: string;
+  label: string;
+  title: string;
+  className?: string;
+  valueClassName?: string;
+}) {
   return (
-    <span className="shrink-0 text-right leading-tight" title={title}>
-      <span className="block text-sm font-semibold tabular-nums">{value}</span>
+    <span className={`shrink-0 text-right leading-tight ${className}`} title={title}>
+      <span className={`block text-sm font-semibold tabular-nums ${valueClassName}`}>{value}</span>
       <span className="block text-[11px] text-muted-dim">{label}</span>
     </span>
+  );
+}
+
+/**
+ * The resort's reported snow in the past 24 hours, lit the way the forecast
+ * lights a powder day: an orange wash and edge at powder depth, a faint edge
+ * for a coating. Nothing new reads dim, so the fresh ones stand out.
+ */
+function NewSnowTag({ inches, resort }: { inches: number; resort: string }) {
+  const level = freshLevel(inches);
+  const highlight = freshHighlight(level);
+  return (
+    <Tag
+      value={`${Math.round(inches * 10) / 10}″`}
+      label="24 hr"
+      title={`${resort} reports ${inches}″ of new snow in the past 24 hours${level ? ` (${freshName(level).toLowerCase()})` : ""}`}
+      className={highlight ? `rounded py-0.5 pl-2 pr-1 ${highlight}` : "py-0.5 pr-1"}
+      valueClassName={level === "powder" ? "text-powder" : inches === 0 ? "text-muted-dim" : ""}
+    />
   );
 }
 
@@ -47,7 +79,14 @@ export function SnowDepthTag({
   const snow = feed.data?.snow;
   if (site && snow && snow.baseIn !== null) {
     const when = snow.updatedAt !== null ? `, updated ${formatDateTime(new Date(snow.updatedAt).toISOString())}` : "";
-    return <Tag value={baseText(snow)} label="base" title={`Base depth from ${site.name}'s snow report${when}`} />;
+    const base = <Tag value={baseText(snow)} label="base" title={`Base depth from ${site.name}'s snow report${when}`} />;
+    if (snow.day1In === null) return base;
+    return (
+      <span className="flex shrink-0 items-center gap-2">
+        <NewSnowTag inches={snow.day1In} resort={site.name} />
+        {base}
+      </span>
+    );
   }
   // Spin in the spot while the resort's report (or SNOTEL) loads, rather than flashing SNOTEL's number first.
   if ((site && !feed.data && !feed.error) || depths === null) {
