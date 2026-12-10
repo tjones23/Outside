@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
 
 /**
@@ -12,8 +13,23 @@ const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
+/**
+ * Which build this is, for the browser's stored feed copies (`src/lib/feed-cache.ts`):
+ * a copy written by another build is ignored, so a change to a feed's shape
+ * never meets an old copy. The commit, so every build of the same code agrees.
+ */
+function buildTag(): string {
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return "unknown";
+  }
+}
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+
+  env: { OUTSIDE_BUILD: buildTag() },
 
   cacheLife: {
     // Warnings are issued and cancelled minute to minute; NWS itself caches

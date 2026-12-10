@@ -4,10 +4,10 @@ import { formatDateTime } from "@/lib/format";
 import { freshHighlight, freshLevel, freshName } from "@/lib/powder-day";
 import { baseText, conditionsSite, type ResortConditions } from "@/lib/resort-conditions";
 import { nearestStation, type SnotelDepth } from "@/lib/snotel";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 import { Spinner } from "./ui/controls";
 
-const MINUTE = 60 * 1000;
 
 function Tag({
   value,
@@ -73,7 +73,7 @@ export function SnowDepthTag({
   // Same URL as the place sheet's panel, so both share one server cache entry.
   const feed = usePoll<ResortConditions>(
     site ? `/api/resort-conditions?id=${encodeURIComponent(site.resortId)}` : null,
-    10 * MINUTE,
+    FEED_POLICIES.resortConditions,
     { whenHidden: false, refreshToken: 0 },
   );
 

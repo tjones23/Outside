@@ -3,10 +3,10 @@
 import { formatDateTime, formatInches } from "@/lib/format";
 import { dayGlyph } from "@/lib/point-forecast";
 import type { ForecastDay, PointForecast } from "@/lib/types";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll, type Feed } from "./providers/usePoll";
 import { ErrorNote, Loading } from "./ui/controls";
 
-const MINUTE = 60 * 1000;
 
 /** "Wed" for a local date string; the first row keeps NWS's "Today" or "Tonight". */
 function dayLabel(day: ForecastDay, index: number): string {
@@ -33,7 +33,7 @@ const COLUMNS = "grid grid-cols-[3.5rem_1.75rem_minmax(0,1fr)_3rem_3.25rem] item
 
 /** A place's NWS forecast, polled; the 15-day view and this table share one feed. */
 export function usePointForecast(lat: number, lon: number): Feed<PointForecast> {
-  return usePoll<PointForecast>(`/api/point-forecast?lat=${lat}&lon=${lon}`, 15 * MINUTE, {
+  return usePoll<PointForecast>(`/api/point-forecast?lat=${lat}&lon=${lon}`, FEED_POLICIES.pointForecast, {
     whenHidden: false,
     refreshToken: 0,
   });

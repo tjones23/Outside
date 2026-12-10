@@ -14,9 +14,9 @@ import { planNotifications } from "@/lib/notifications";
 import { planRoadNotifications } from "@/lib/road-notifications";
 import type { RoadsData } from "@/lib/roads";
 import { useStormData } from "./providers/StormDataProvider";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 
-const MINUTE = 60 * 1000;
 
 /**
  * Turns each new alerts poll into notifications, while any tab is open.
@@ -85,7 +85,7 @@ export function AlertNotifier() {
   // what's already posted; a reload keeps it, so whatever started while the
   // app was closed is still announced (see road-notifications.ts).
   const watchRoads = settings.roadAlerts && locations.some((l) => l.resortId);
-  const roads = usePoll<RoadsData>(watchRoads ? "/api/roads" : null, 5 * MINUTE, { whenHidden: true, refreshToken: 0 });
+  const roads = usePoll<RoadsData>(watchRoads ? "/api/roads" : null, FEED_POLICIES.roads, { whenHidden: true, refreshToken: 0 });
   const roadData = roads.data;
   const roadsAt = roads.updatedAt;
 
