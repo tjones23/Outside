@@ -5,12 +5,12 @@ import { formatDateTime, formatSnow } from "@/lib/format";
 import {
   baseText,
   terrainCounts,
-  type Difficulty,
   type Lift,
   type ResortConditions as Conditions,
   type Trail,
 } from "@/lib/resort-conditions";
 import { hasTrailMap } from "@/lib/trail-map";
+import { TRAIL_SYMBOL } from "@/lib/trail-symbols";
 import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading, SectionTitle } from "./ui/controls";
@@ -22,16 +22,6 @@ const TrailMap = dynamic(() => import("./map/TrailMap"), {
   loading: () => <Loading>Loading the trail map…</Loading>,
 });
 
-/** Ski-map trail symbols; the colors are the signs', not the theme's. */
-const SYMBOL: Record<Difficulty, { glyph: string; color?: string; label: string }> = {
-  green: { glyph: "●", color: "#2f9e44", label: "Green" },
-  blue: { glyph: "■", color: "#1c7ed6", label: "Blue" },
-  "blue-black": { glyph: "■◆", label: "Blue-black" },
-  black: { glyph: "◆", label: "Black" },
-  "double-black": { glyph: "◆◆", label: "Double black" },
-  park: { glyph: "▲", color: "#f08c00", label: "Terrain park" },
-  other: { glyph: "○", label: "Other" },
-};
 
 const when = (ms: number) => formatDateTime(new Date(ms).toISOString());
 
@@ -63,7 +53,7 @@ function Stat({ label, value, strong = false }: { label: string; value: string; 
 }
 
 function TrailRow({ trail }: { trail: Trail }) {
-  const s = SYMBOL[trail.difficulty];
+  const s = TRAIL_SYMBOL[trail.difficulty];
   return (
     <li className="flex items-baseline gap-2 py-1">
       <span className="w-6 shrink-0 text-center text-xs" style={{ color: s.color }} title={s.label} aria-label={s.label}>
