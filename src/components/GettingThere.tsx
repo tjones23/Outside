@@ -9,11 +9,11 @@ import { formatDateTime, formatMiles } from "@/lib/format";
 import { NEARBY_RADIUS_MILES, type NearbyReport } from "@/lib/nearby";
 import type { LatLng, StormAlert, StormReport } from "@/lib/types";
 import { useLocation } from "./providers/LocationProvider";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 import { Dot, duration, IssueRow, LEVEL_LABEL } from "./ResortRoads";
 import { ErrorNote, Loading, SectionTitle } from "./ui/controls";
 
-const MINUTE = 60 * 1000;
 
 /** A tenth of a degree, about 7 miles: enough to pick the nearest town, no more of where you are than that. */
 const coarse = (n: number) => Math.round(n * 10) / 10;
@@ -148,7 +148,7 @@ function LegCard({
 function Drive({ resortId, resortName, alerts, onAlert }: { resortId: string; resortName: string; alerts: StormAlert[]; onAlert: (a: StormAlert) => void }) {
   const location = useLocation();
   const you = location.coord ? `&lat=${coarse(location.coord[0])}&lon=${coarse(location.coord[1])}` : "";
-  const feed = usePoll<DrivePlan>(`/api/drive?resort=${resortId}${you}`, 5 * MINUTE, { whenHidden: false, refreshToken: 0 });
+  const feed = usePoll<DrivePlan>(`/api/drive?resort=${resortId}${you}`, FEED_POLICIES.drive, { whenHidden: false, refreshToken: 0 });
   const plan = feed.data;
 
   if (!plan) {

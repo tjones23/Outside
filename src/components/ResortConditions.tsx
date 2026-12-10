@@ -11,10 +11,10 @@ import {
 } from "@/lib/resort-conditions";
 import { hasTrailMap } from "@/lib/trail-map";
 import { TRAIL_SYMBOL } from "@/lib/trail-symbols";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading, SectionTitle } from "./ui/controls";
 
-const MINUTE = 60 * 1000;
 
 // MapLibre needs `window` and WebGL, and only resorts with a trail map load it.
 const TrailMap = dynamic(() => import("./map/TrailMap"), {
@@ -75,7 +75,7 @@ const ofTotal = (open: number, total: number | null) => (total === null ? String
  * its snow report, and its lifts and open trails.
  */
 export function ResortConditions({ resortId }: { resortId: string }) {
-  const feed = usePoll<Conditions>(`/api/resort-conditions?id=${encodeURIComponent(resortId)}`, 10 * MINUTE, {
+  const feed = usePoll<Conditions>(`/api/resort-conditions?id=${encodeURIComponent(resortId)}`, FEED_POLICIES.resortConditions, {
     whenHidden: false,
     refreshToken: 0,
   });

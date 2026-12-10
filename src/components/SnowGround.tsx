@@ -2,10 +2,10 @@
 
 import { formatClock, formatInches, formatSnow } from "@/lib/format";
 import { SNOTEL_RADIUS_MILES, type SnotelReport } from "@/lib/snotel";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading, SectionTitle } from "./ui/controls";
 
-const MINUTE = 60 * 1000;
 
 /** Where the depth comes from, in one line. */
 function stationLine(report: SnotelReport): string {
@@ -25,7 +25,7 @@ function stationLine(report: SnotelReport): string {
  */
 export function SnowGround({ lat, lon, elevationFt }: { lat: number; lon: number; elevationFt: number | null }) {
   const url = `/api/snow-ground?lat=${lat}&lon=${lon}${elevationFt !== null ? `&elev=${elevationFt}` : ""}`;
-  const feed = usePoll<{ snotel: SnotelReport | null }>(url, 30 * MINUTE, { whenHidden: false, refreshToken: 0 });
+  const feed = usePoll<{ snotel: SnotelReport | null }>(url, FEED_POLICIES.snowGround, { whenHidden: false, refreshToken: 0 });
 
   if (!feed.data) {
     return (

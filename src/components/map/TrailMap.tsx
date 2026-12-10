@@ -122,6 +122,25 @@ function fill(gl: GLMap, pts: Position[], padding: number, top: number) {
   }
 }
 
+/**
+ * Shapes files by resort. They're static, built with the app and only
+ * changed by a new build, so one load per resort per page is enough; a
+ * failed load is forgotten so the next open tries again.
+ */
+const shapesLoads = new Map<string, Promise<Shapes>>();
+
+function loadShapes(resortId: string): Promise<Shapes> {
+  let load = shapesLoads.get(resortId);
+  if (!load) {
+    load = fetch(trailMapUrl(resortId)).then((r) =>
+      r.ok ? (r.json() as Promise<Shapes>) : Promise.reject(new Error(`HTTP ${r.status}`)),
+    );
+    load.catch(() => shapesLoads.delete(resortId));
+    shapesLoads.set(resortId, load);
+  }
+  return load;
+}
+
 /** The shapes file, loaded once per resort. */
 function useShapes(resortId: string): { shapes: Shapes | null; error: string | null } {
   const [state, setState] = useState<{ id: string; shapes: Shapes | null; error: string | null }>({
@@ -131,8 +150,7 @@ function useShapes(resortId: string): { shapes: Shapes | null; error: string | n
   });
   useEffect(() => {
     let live = true;
-    fetch(trailMapUrl(resortId))
-      .then((r) => (r.ok ? (r.json() as Promise<Shapes>) : Promise.reject(new Error(`HTTP ${r.status}`))))
+    loadShapes(resortId)
       .then((shapes) => live && setState({ id: resortId, shapes, error: null }))
       .catch(() => live && setState({ id: resortId, shapes: null, error: "The trail map didn't load." }));
     return () => {
