@@ -235,9 +235,9 @@ async function main(): Promise<void> {
     const stations = await fetchSnotelStations();
     const { stations: pack, missing } = await fetchSnowpack(stations, Date.now());
     if (missing.length > 0) throw new Error(`${missing.join(", ")} didn't load`);
-    const pcts = pack.flatMap((s) => (s.pctMedian === null ? [] : [s.pctMedian])).sort((a, b) => a - b);
+    const pcts = pack.map((s) => s.pctMedian).sort((a, b) => a - b);
     const typical = pcts.length > 0 ? `${pcts[pcts.length >> 1]}%` : "?";
-    return `${pack.length}/${stations.length} stations, ${pcts.length} with a median; typical ${typical} of median`;
+    return `${pack.length}/${stations.length} stations with a median; typical ${typical} of median`;
   });
 
   for (const product of ["PrecipFlag", "SeamlessHSR"] as MrmsProduct[]) {

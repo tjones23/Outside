@@ -10,7 +10,7 @@ import { snowpackIcon } from "./icons";
  * SNOTEL snowpack: a snowflake per station in NRCS's colors, with its
  * water's share of median at its heart. About 900 stations, so they
  * collide at a West-wide zoom and fill in closer; the high-country stations
- * keep their place.
+ * keep their place. Stations without a median to compare against aren't sent.
  */
 
 const SNOWPACK_LAYERS: OverlayLayer[] = [
@@ -30,10 +30,9 @@ const SNOWPACK_LAYERS: OverlayLayer[] = [
 /**
  * Lowest first. In a crowded spot the station with the deepest usual
  * snowpack wins: the high sites carry the water, while low ones with a
- * couple of inches swing to 0% or 400% on one storm. Stations without a
- * median go last.
+ * couple of inches swing to 0% or 400% on one storm.
  */
-const order = (s: SnowpackStation) => (s.pctMedian === null ? 10_000 : -(s.medianPeakIn ?? 0));
+const order = (s: SnowpackStation) => -(s.medianPeakIn ?? 0);
 
 const inches = (n: number | null) => (n === null ? null : `${n.toFixed(1)}″`);
 
@@ -42,7 +41,7 @@ export const SnowpackLayer = memo(function SnowpackLayer({ stations }: { station
     () =>
       collection(
         stations.map((s, i) =>
-          point([s.lat, s.lon], { i, icon: snowpackIcon(snowpackBand(s.pctMedian), s.pctMedian, s.sweIn), order: order(s) }),
+          point([s.lat, s.lon], { i, icon: snowpackIcon(snowpackBand(s.pctMedian), s.pctMedian), order: order(s) }),
         ),
       ),
     [stations],
@@ -70,9 +69,9 @@ export const SnowpackLayer = memo(function SnowpackLayer({ stations }: { station
       <strong className="block">{shown.name}</strong>
       <span className="mt-1 flex items-center gap-2">
         <span className="rounded px-1.5 py-0.5 text-xs font-bold tabular-nums" style={{ background: band.color, color: band.text }}>
-          {shown.pctMedian === null ? "—" : `${shown.pctMedian}%`}
+          {shown.pctMedian}%
         </span>
-        <span className="text-muted">{shown.pctMedian === null ? band.label : "of median"}</span>
+        <span className="text-muted">of median</span>
       </span>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
         {rows
