@@ -1,9 +1,10 @@
 "use client";
 
 import { memo, useMemo, useState } from "react";
+import { useSavedLocations } from "@/lib/client-store";
 import { collection, point } from "@/lib/map-features";
 import type { Theme } from "@/lib/theme";
-import type { SavedLocation, StormAlert, StormReport } from "@/lib/types";
+import { isSkiPlace, type SavedLocation, type StormAlert, type StormReport } from "@/lib/types";
 import { PlaceSheet } from "../PlaceSheet";
 import { useResortData } from "../providers/useResortData";
 import { MapPopup, PopupButton, useOverlay, useOverlayClick, type OverlayLayer } from "./gl";
@@ -102,10 +103,13 @@ export function SavedPlaceSheet({
   const isResort = place.resortId !== undefined;
   const data = useResortData(isResort);
   const resort = isResort ? (data?.resorts.find((r) => r.id === place.resortId) ?? null) : null;
+  const { setSkiing } = useSavedLocations();
   return (
     <PlaceSheet
       place={place}
       resort={resort}
+      ski={isSkiPlace(place)}
+      onSkiingChange={isResort ? undefined : (skiing) => setSkiing(place.id, skiing)}
       alerts={alerts}
       reports={reports}
       onClose={onClose}
