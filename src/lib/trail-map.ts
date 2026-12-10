@@ -11,12 +11,20 @@
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type { Difficulty, LiftStatus, TerrainStatus } from "./resort-conditions";
 
-interface TrailMapSite {
+export interface TrailMapSite {
   /**
    * Report name → OpenStreetMap name, for spellings no key reconciles. Keys
    * are compared as `nameKey`s, so only the letters matter.
    */
   aliases?: Record<string, string>;
+  /** The resort's mountains, labeled on the map. `at` is [lon, lat], near each summit. */
+  peaks?: { name: string; at: [number, number] }[];
+  /**
+   * How the map first looks at the resort: the compass direction the view
+   * faces (from the base area, as the resort's own trail map is drawn) and
+   * the tilt. Omitted: north up, flat.
+   */
+  view?: { bearing: number; pitch: number };
 }
 
 /** By OpenSkiMap ski area id (the resort ids in `public/resorts.json`): the resorts with a built trail map. */
@@ -24,12 +32,22 @@ const TRAIL_MAPS: Record<string, TrailMapSite> = {
   // Keystone
   "7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67": {
     aliases: { Jackwacker: "Jackwhacker" },
+    // Summits at the tops of their lifts: Summit Express, Santiago Express, Outback Express.
+    peaks: [
+      { name: "Dercum Mountain", at: [-105.9408, 39.5793] },
+      { name: "North Peak", at: [-105.9352, 39.5597] },
+      { name: "The Outback", at: [-105.9203, 39.5450] },
+    ],
+    // From River Run and the Mountain House lots, looking south up Dercum.
+    view: { bearing: 180, pitch: 50 },
   },
 };
 
 export const TRAIL_MAP_RESORTS: readonly string[] = Object.keys(TRAIL_MAPS);
 
 export const hasTrailMap = (resortId: string) => Object.hasOwn(TRAIL_MAPS, resortId);
+
+export const trailMapSite = (resortId: string): TrailMapSite => TRAIL_MAPS[resortId] ?? {};
 
 export const trailMapUrl = (resortId: string) => `/trail-maps/${resortId}.json`;
 
