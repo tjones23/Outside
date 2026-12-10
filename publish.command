@@ -68,7 +68,7 @@ else
   git push origin main || fail "Push failed."
 fi
 
-echo "→ Publishing $(git rev-parse --short HEAD) on $SERVER…"
+echo "→ Publishing $(git rev-parse --short HEAD) on ${SERVER}…"
 echo
 # The server ignores any command sent and runs its own; output streams back.
 ssh -i "$KEY" \
