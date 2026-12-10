@@ -73,7 +73,7 @@ export const SavedPlacesLayer = memo(function SavedPlacesLayer({
   return (
     <MapPopup at={[picked.lat, picked.lon]} offset={14} onClose={() => setPickedId((id) => (id === picked.id ? null : id))}>
       <strong className="block">
-        <span aria-hidden="true" className="text-accent">
+        <span aria-hidden="true" className="text-gold">
           ★
         </span>{" "}
         {picked.name}

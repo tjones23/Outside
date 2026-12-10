@@ -2,7 +2,7 @@ import { PASS_LABEL, type SkiPass } from "@/lib/resorts";
 
 const STYLE: Record<SkiPass, string> = {
   epic: "border-snow/50 text-snow",
-  ikon: "border-accent/50 text-accent",
+  ikon: "border-gold/50 text-gold",
   independent: "border-line text-muted",
 };
 

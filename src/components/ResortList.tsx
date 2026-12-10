@@ -205,7 +205,7 @@ export function ResortList({
                       onClick={() => onToggleFavorite(resort)}
                       aria-pressed={starred}
                       aria-label={starred ? `Remove ${resort.name} from favorites` : `Add ${resort.name} to favorites`}
-                      className={`shrink-0 py-3 pl-4 pr-1 text-lg leading-none ${starred ? "text-accent" : "text-muted-dim hover:text-text"}`}
+                      className={`shrink-0 py-3 pl-4 pr-1 text-lg leading-none ${starred ? "text-gold" : "text-muted-dim hover:text-text"}`}
                     >
                       {starred ? "★" : "☆"}
                     </button>
