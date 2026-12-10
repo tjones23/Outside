@@ -24,8 +24,9 @@ import { ErrorNote, Loading } from "../ui/controls";
 
 /**
  * A resort's runs and lifts on a small map of their own, colored by the
- * resort's status: open runs bold in their sign's color, closed ones faint
- * and dashed, and runs the report doesn't name fainter still.
+ * resort's status: open runs bold in their sign's color, closed ones a flat
+ * grey, and runs the report doesn't name fainter still. Lifts likewise: open
+ * ones a solid line in the lift color, closed ones grey and dashed.
  */
 
 setWorkerUrl(`/map-worker?v=${getVersion()}`);
@@ -265,6 +266,10 @@ export default function TrailMap({ resortId, terrain }: { resortId: string; terr
       // Open and on-hold runs in their sign's color; closed ones a flat grey.
       const runColor = ["match", ["get", "status"], "closed", ink.closed, "unlisted", ink.unlisted, ["get", "color"]];
       const isUp = ["any", isOpen, ["==", ["get", "status"], "hold"]];
+      // Running (or on hold) lifts solid in the lift color; closed ones grey and dashed,
+      // so a glance tells which are turning.
+      const liftColor = ["match", ["get", "status"], "closed", ink.closed, "unlisted", ink.unlisted, ["get", "color"]];
+      const liftDash = ["case", isUp, ["literal", [1, 0]], ["literal", [3, 1.5]]];
       /**
        * A line width at zoom 12 and 16: open runs bold, closed a step thinner;
        * `lift`, a lift's fixed width. (Zoom can't sit inside a `case`, so the case goes in each stop.)
@@ -309,10 +314,10 @@ export default function TrailMap({ resortId, terrain }: { resortId: string; terr
         source: SOURCE,
         filter: isLift as never,
         paint: {
-          "line-color": ["get", "color"],
-          "line-width": ["case", isOpen, 2, 1.5] as never,
-          "line-opacity": ["case", isOpen, 1, 0.7] as never,
-          "line-dasharray": [3, 1.5],
+          "line-color": liftColor as never,
+          "line-width": ["case", isUp, 2, 1.5] as never,
+          "line-opacity": ["match", ["get", "status"], "open", 1, "hold", 0.75, "unlisted", 0.5, 0.85] as never,
+          "line-dasharray": liftDash as never,
         },
       });
       // The lit run or lift: a soft glow in its own color, an outline, and the line at full strength.
@@ -322,7 +327,7 @@ export default function TrailMap({ resortId, terrain }: { resortId: string; terr
         source: LIT,
         layout: round,
         paint: {
-          "line-color": ["case", isLift, ["get", "color"], runColor] as never,
+          "line-color": ["case", isLift, liftColor, runColor] as never,
           "line-width": runWidth(1.6, 9, 12) as never,
           "line-opacity": 0.3,
           "line-blur": 3,
@@ -348,7 +353,7 @@ export default function TrailMap({ resortId, terrain }: { resortId: string; terr
         type: "line",
         source: LIT,
         filter: isLift as never,
-        paint: { "line-color": ["get", "color"], "line-width": 3.5, "line-dasharray": [3, 1.5] },
+        paint: { "line-color": liftColor as never, "line-width": 3.5, "line-dasharray": liftDash as never },
       });
       gl.addLayer({
         id: LAYERS.labels,
