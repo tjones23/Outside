@@ -173,6 +173,10 @@ function hourLine(h: BlendHour, blizzard: boolean, ski: boolean): string {
   return parts.filter(Boolean).join(" · ");
 }
 
+/** The snow area's height, px, and the room a scale label needs. */
+const SNOW_AREA_PX = 64;
+const LABEL_GAP_PX = 11;
+
 const WIND_BG = ["", "bg-muted-dim/50", "bg-muted", "bg-text/80"] as const;
 
 /**
@@ -226,6 +230,17 @@ function HourlyChart({ day, index, ski }: { day: BlendDay; index: number; ski: b
 
   // Where the moderate and heavy lines sit, as a share of the snow area's height.
   const at = (inches: number) => `${(inches / top) * 100}%`;
+  // The scale's labels sit in a gutter beside the bars, centered on their
+  // lines; one that would crowd a label already placed is left out, heavy first.
+  const scaleLabels: { y: number; text: string }[] = [];
+  for (const l of [
+    { inches: SNOW_TIERS.heavy, text: "heavy" },
+    { inches: top, text: `${formatInches(top, 1)}/hr`, only: peak > SNOW_TIERS.heavy },
+    { inches: SNOW_TIERS.moderate, text: "mod." },
+  ]) {
+    const y = (l.inches / top) * SNOW_AREA_PX;
+    if (l.only !== false && scaleLabels.every((p) => Math.abs(p.y - y) >= LABEL_GAP_PX)) scaleLabels.push({ y, text: l.text });
+  }
 
   return (
     <div className="relative rounded-xl border border-line bg-surface-2 px-3 pb-2 pt-2">
@@ -235,111 +250,110 @@ function HourlyChart({ day, index, ski }: { day: BlendDay; index: number; ski: b
           {shown !== null ? hourLine(hours[shown], blizzard[shown], ski) : "Dry"}
         </span>
       </div>
-      <div
-        className="relative touch-none select-none"
-        role="img"
-        aria-label={`Each hour: ${label.join("; ")}`}
-        onPointerMove={pick}
-        onPointerDown={pick}
-        onPointerLeave={() => setPicked(null)}
-      >
-        {/* Night, 6 PM to 6 AM, behind every row. */}
-        <span className="absolute inset-y-0 rounded bg-line/50" style={{ left: `${12 * slotWidth}%`, width: `${12 * slotWidth}%` }} />
-
-        {anyWind && (
-          <div className="relative mb-1 h-1" aria-hidden="true">
-            {hours.map((h, i) =>
-              wind[i] === 0 ? null : (
-                <span
-                  key={h.time}
-                  className={`absolute inset-y-0 rounded-sm ${blizzard[i] ? "bg-blizzard" : WIND_BG[wind[i]]} ${dim(i)}`}
-                  style={bar(i)}
-                />
-              ),
-            )}
+      <div className="flex gap-1.5">
+        {/* The scale, beside the bars rather than over them. */}
+        <div className="w-9 shrink-0 text-right text-[10px] leading-none tabular-nums text-muted-dim" aria-hidden="true">
+          {anyWind && <div className="mb-1 h-1" />}
+          <div className="relative" style={{ height: SNOW_AREA_PX }}>
+            {scaleLabels.map((l) => (
+              <span key={l.text} className="absolute right-0" style={{ bottom: l.y - 5 }}>
+                {l.text}
+              </span>
+            ))}
           </div>
-        )}
-
-        <div className="relative h-16" aria-hidden="true">
-          <span className="absolute inset-x-0 border-t border-dashed border-line" style={{ bottom: at(SNOW_TIERS.heavy) }} />
-          <span className="absolute inset-x-0 border-t border-dotted border-line" style={{ bottom: at(SNOW_TIERS.moderate) }} />
-          <span
-            className="absolute left-0 text-[10px] leading-none tabular-nums text-muted-dim"
-            style={{ bottom: `calc(${at(SNOW_TIERS.heavy)} - 11px)` }}
-          >
-            heavy {formatInches(SNOW_TIERS.heavy, 0)}/hr
-          </span>
-          {/* Past two inches an hour the lines crowd the baseline; the heavy label is enough. */}
-          {top <= 2 && (
-            <span
-              className="absolute left-0 text-[10px] leading-none tabular-nums text-muted-dim"
-              style={{ bottom: `calc(${at(SNOW_TIERS.moderate)} - 11px)` }}
-            >
-              moderate
-            </span>
-          )}
-          {peak > SNOW_TIERS.heavy && (
-            <span className="absolute left-0 top-0 text-[10px] leading-none tabular-nums text-muted-dim">
-              {formatInches(top, 1)}/hr
-            </span>
-          )}
-          {hours.map((h, i) =>
-            h.snowIn < TRACE_IN ? null : (
-              <span
-                key={h.time}
-                className={`absolute bottom-0 rounded-t-sm ${kindBg(h.kind)} ${dim(i)}`}
-                style={{ ...bar(i), height: `max(${(h.snowIn / top) * 100}%, 2px)` }}
-              />
-            ),
+          <span className="block border-t border-transparent" />
+          {anyRain && (
+            <div className="relative h-5">
+              <span className="absolute right-0 top-1.5 text-rain">rain</span>
+            </div>
           )}
         </div>
+        <div className="min-w-0 flex-1">
+          <div
+            className="relative touch-none select-none"
+            role="img"
+            aria-label={`Each hour: ${label.join("; ")}`}
+            onPointerMove={pick}
+            onPointerDown={pick}
+            onPointerLeave={() => setPicked(null)}
+          >
+            {/* Night, 6 PM to 6 AM, behind every row. */}
+            <span className="absolute inset-y-0 rounded bg-line/50" style={{ left: `${12 * slotWidth}%`, width: `${12 * slotWidth}%` }} />
 
-        <span className="relative block border-t border-line" aria-hidden="true" />
+            {anyWind && (
+              <div className="relative mb-1 h-1" aria-hidden="true">
+                {hours.map((h, i) =>
+                  wind[i] === 0 ? null : (
+                    <span
+                      key={h.time}
+                      className={`absolute inset-y-0 rounded-sm ${blizzard[i] ? "bg-blizzard" : WIND_BG[wind[i]]} ${dim(i)}`}
+                      style={bar(i)}
+                    />
+                  ),
+                )}
+              </div>
+            )}
 
-        {anyRain && (
-          <div className="relative h-5" aria-hidden="true">
-            <span
-              className="absolute inset-x-0 border-t border-dotted border-line"
-              style={{ top: `${(RAIN_TIERS.moderate / rainTop) * 100}%` }}
-            />
-            <span className="absolute bottom-0 left-0 text-[10px] leading-none text-rain">rain</span>
-            {hours.map((h, i) =>
-              h.rainIn < TRACE_IN ? null : (
+            <div className="relative" style={{ height: SNOW_AREA_PX }} aria-hidden="true">
+              <span className="absolute inset-x-0 border-t border-dashed border-line" style={{ bottom: at(SNOW_TIERS.heavy) }} />
+              <span className="absolute inset-x-0 border-t border-dotted border-line" style={{ bottom: at(SNOW_TIERS.moderate) }} />
+              {hours.map((h, i) =>
+                h.snowIn < TRACE_IN ? null : (
+                  <span
+                    key={h.time}
+                    className={`absolute bottom-0 rounded-t-sm ${kindBg(h.kind)} ${dim(i)}`}
+                    style={{ ...bar(i), height: `max(${(h.snowIn / top) * 100}%, 2px)` }}
+                  />
+                ),
+              )}
+            </div>
+
+            <span className="relative block border-t border-line" aria-hidden="true" />
+
+            {anyRain && (
+              <div className="relative h-5" aria-hidden="true">
                 <span
-                  key={h.time}
-                  className={`absolute top-0 rounded-b-sm bg-rain ${dim(i)}`}
-                  style={{ ...bar(i), height: `max(${Math.min(100, (h.rainIn / rainTop) * 100)}%, 2px)` }}
+                  className="absolute inset-x-0 border-t border-dotted border-line"
+                  style={{ top: `${(RAIN_TIERS.moderate / rainTop) * 100}%` }}
                 />
-              ),
+                {hours.map((h, i) =>
+                  h.rainIn < TRACE_IN ? null : (
+                    <span
+                      key={h.time}
+                      className={`absolute top-0 rounded-b-sm bg-rain ${dim(i)}`}
+                      style={{ ...bar(i), height: `max(${Math.min(100, (h.rainIn / rainTop) * 100)}%, 2px)` }}
+                    />
+                  ),
+                )}
+              </div>
+            )}
+
+            {shown !== null && (
+              <span
+                className="pointer-events-none absolute inset-y-0 border-l border-text/40"
+                style={{ left: `${(first + shown + 0.5) * slotWidth}%` }}
+              />
             )}
           </div>
-        )}
-
-        {shown !== null && (
-          <span
-            className="pointer-events-none absolute inset-y-0 border-l border-text/40"
-            style={{ left: `${(first + shown + 0.5) * slotWidth}%` }}
-          />
-        )}
+          <div className="relative mt-1 h-3 text-[10px] leading-none text-muted-dim" aria-hidden="true">
+            {[0, 6, 12, 18].map((slot) => (
+              <span key={slot} className="absolute" style={{ left: `${slot * slotWidth}%` }}>
+                {shortClock((slot + 6) % 24)}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="relative mt-1 h-3 text-[10px] leading-none text-muted-dim" aria-hidden="true">
-        {[0, 6, 12, 18].map((slot) => (
-          <span key={slot} className="absolute" style={{ left: `${slot * slotWidth}%` }}>
-            {shortClock((slot + 6) % 24)}
-          </span>
-        ))}
-      </div>
-      {(anyRain || anyWind || index >= 2) && (
-        <p className="mt-1 text-[10px] text-muted-dim">
-          {[
-            anyRain && "Snow above the line, rain below it (its own scale, dotted at moderate).",
-            anyWind && (anyBlizzard ? "Top strip: wind, red for blizzard." : "Top strip: wind."),
-            index >= 2 && "This far out most models step every 3–6 hours, so bursts are smoothed: the heaviest hours may be heavier.",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        </p>
-      )}
+      <p className="mt-1 text-[10px] text-muted-dim">
+        {[
+          `Dashed: heavy, ${formatInches(SNOW_TIERS.heavy, 0)} an hour or more; dotted: moderate, from ½″.`,
+          anyRain && "Snow above the line, rain below it (its own scale, dotted at moderate).",
+          anyWind && (anyBlizzard ? "Top strip: wind, red for blizzard." : "Top strip: wind."),
+          index >= 2 && "This far out most models step every 3–6 hours, so bursts are smoothed: the heaviest hours may be heavier.",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      </p>
       {/* Clip a wrapper, not the table: browsers don't reliably clip a table's caption. */}
       <div className="sr-only">
         <table>
