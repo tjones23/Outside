@@ -250,7 +250,7 @@ function drawSnowpack(band: SnowpackBand, value: string, ratio: number) {
   return el;
 }
 
-/** A saved place: a star in the favorites' amber, like the ★ in the lists. */
+/** A saved place: a star in --gold (the dark theme’s), like the ★ in the lists. */
 export const SAVED_PLACE_ICON = "place";
 const STAR_SIZE = 24;
 const STAR_MARGIN = 3;

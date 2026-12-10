@@ -9,9 +9,9 @@ import { adjusted, rgbComponents, toHex } from "./color";
 import type { Theme } from "./theme";
 
 /**
- * The basemap ("Explore"): a vector map in the spirit of Apple Maps' Explore
- * mode — soft land cover, blue water, white roads and terrain shading —
- * drawn by MapLibre GL.
+ * The basemap ("Explore"): a vector map laid out like Apple Maps' Explore
+ * mode — land cover, water, roads and terrain shading — but in near-greyscale
+ * (see PALETTE), drawn by MapLibre GL.
  *
  * Everything here is free and keyless, like the rest of Outside:
  * - streets, land cover and labels: OpenFreeMap's OpenMapTiles-schema tiles
@@ -64,63 +64,70 @@ interface Palette {
   parkLabel: string;
 }
 
-/** Light is Apple's daytime Explore palette, by eye; dark is its night map. */
+/**
+ * Near-greyscale, so the map never competes with what's drawn on it: radar
+ * greens, snow whites, hazard teals and blues all read as data, not as
+ * forest, ice or water. Land cover is told apart by lightness alone, with
+ * only a trace of green; water keeps a faint slate cast so coasts and lakes
+ * still read. Ice and snowfields stay a step off pure white, which belongs to
+ * the snow layers.
+ */
 const PALETTE: Record<Theme, Palette> = {
   light: {
-    land: "#F3F2EE",
-    residential: "#ECEAE5",
-    grass: "#DCEBCB",
-    wood: "#C9E2B4",
-    park: "#C4E5B0",
-    farmland: "#EEF1E6",
-    sand: "#F3EBD5",
-    ice: "#FFFFFF",
-    wetland: "#D3E7D3",
-    rock: "#E6E3DD",
-    water: "#9FD3F6",
-    building: "#E3E0DA",
-    runway: "#E2E2E6",
-    road: "#FFFFFF",
-    roadCasing: "#D9D5CC",
-    motorway: "#FFF4C7",
-    motorwayCasing: "#E5CF85",
-    path: "#D3CDBF",
-    rail: "#C9C5BD",
-    shadow: "rgba(70, 82, 95, 0.55)",
-    highlight: "rgba(255, 255, 255, 0.45)",
-    label: "#33333A",
-    labelMinor: "#5C5C66",
+    land: "#ECECEB",
+    residential: "#E6E6E6",
+    grass: "#E4E6E3",
+    wood: "#DCDFDB",
+    park: "#DADDD9",
+    farmland: "#E9EAE8",
+    sand: "#EEEDEA",
+    ice: "#F3F4F5",
+    wetland: "#E0E3E2",
+    rock: "#E2E2E1",
+    water: "#C8D1D8",
+    building: "#DDDDDC",
+    runway: "#DEDEDF",
+    road: "#F8F8F8",
+    roadCasing: "#D0D0D0",
+    motorway: "#FAFAFA",
+    motorwayCasing: "#BEBEBE",
+    path: "#CFCFCE",
+    rail: "#C4C4C4",
+    shadow: "rgba(60, 62, 66, 0.5)",
+    highlight: "rgba(255, 255, 255, 0.4)",
+    label: "#38383D",
+    labelMinor: "#66666D",
     labelHalo: "rgba(255, 255, 255, 0.9)",
-    waterLabel: "#3B7DBA",
-    parkLabel: "#3F7A35",
+    waterLabel: "#56687A",
+    parkLabel: "#5C665C",
   },
   dark: {
-    land: "#26272B",
-    residential: "#2B2C31",
-    grass: "#27332B",
-    wood: "#25352A",
-    park: "#26392B",
-    farmland: "#2A2E2A",
-    sand: "#34322C",
-    ice: "#3A3D44",
-    wetland: "#26332F",
-    rock: "#2E2F33",
-    water: "#1C3048",
-    building: "#323339",
-    runway: "#3A3B40",
-    road: "#4B4C53",
-    roadCasing: "#1E1F22",
-    motorway: "#6B6250",
-    motorwayCasing: "#2A271F",
-    path: "#45464C",
-    rail: "#45464C",
+    land: "#232425",
+    residential: "#28292A",
+    grass: "#252826",
+    wood: "#232624",
+    park: "#242725",
+    farmland: "#262827",
+    sand: "#2C2B29",
+    ice: "#333538",
+    wetland: "#242827",
+    rock: "#2A2B2C",
+    water: "#14181C",
+    building: "#2F3032",
+    runway: "#363739",
+    road: "#424346",
+    roadCasing: "#1C1D1E",
+    motorway: "#525357",
+    motorwayCasing: "#222325",
+    path: "#3C3D40",
+    rail: "#3C3D40",
     shadow: "rgba(0, 0, 0, 0.6)",
-    highlight: "rgba(255, 255, 255, 0.08)",
-    label: "#E8E8ED",
-    labelMinor: "#AEAEB8",
-    labelHalo: "rgba(20, 20, 24, 0.9)",
-    waterLabel: "#7FB4E6",
-    parkLabel: "#8CC48A",
+    highlight: "rgba(255, 255, 255, 0.07)",
+    label: "#E4E4E8",
+    labelMinor: "#A8A8B0",
+    labelHalo: "rgba(20, 20, 22, 0.9)",
+    waterLabel: "#8C9CAD",
+    parkLabel: "#929C92",
   },
 };
 
@@ -345,8 +352,8 @@ function labelLayers(c: Palette): LayerSpecification[] {
   ];
 }
 
-/** While radar or a forecast plays, the base's colors fade so forest and water don't read as precipitation. */
-const MUTED_SATURATION = 0.35;
+/** While radar or a forecast plays, the base drops its last traces of color, water's slate included. */
+const MUTED_SATURATION = 0;
 
 function mutedPalette(c: Palette): Palette {
   const mute = (color: string) => {

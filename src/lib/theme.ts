@@ -25,8 +25,8 @@ export const SYSTEM_LIGHT_QUERY = "(prefers-color-scheme: light)";
 
 /** Browser chrome (`theme-color`) for each theme — the page's `--ink`. */
 export const THEME_COLOR: Record<Theme, string> = {
-  dark: "#08080b",
-  light: "#f5f5f7",
+  dark: "#090d0e",
+  light: "#f2f6f5",
 };
 
 export function parseThemePreference(value: unknown): ThemePreference {
