@@ -139,6 +139,14 @@ export function FavoritesList({
                   <span className="flex items-center gap-2">
                     <span className="truncate font-medium">{loc.name}</span>
                     {resort && <PassBadge pass={resort.pass} />}
+                    {!loc.resortId && loc.skiing && (
+                      <span
+                        className="shrink-0 rounded-full border border-powder/60 bg-powder/15 px-1.5 text-[10px] font-semibold leading-4 text-powder"
+                        title="Marked as a place to ski"
+                      >
+                        Ski
+                      </span>
+                    )}
                   </span>
                   <StatusLine status={status} />
                   <RoadLine roads={resort ? roads[resort.id] : undefined} />

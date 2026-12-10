@@ -235,6 +235,17 @@ export interface SavedLocation {
   addedAt: number;
   /** Set when it was saved from the ski resort list. */
   resortId?: string;
+  /**
+   * Marked by you as a place to ski (a backcountry spot, say), so it gets the
+   * ski forecast: powder days, the ski window, what's on the ground. A saved
+   * resort is always one.
+   */
+  skiing?: boolean;
+}
+
+/** Whether a saved place gets the ski features: every resort, and any place you've marked for skiing. */
+export function isSkiPlace(place: Pick<SavedLocation, "resortId" | "skiing">): boolean {
+  return place.resortId !== undefined || place.skiing === true;
 }
 
 /** One NWS forecast period ("Tonight", "Wednesday"), with the grid's amounts over its hours. */

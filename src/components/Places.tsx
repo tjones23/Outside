@@ -5,7 +5,7 @@ import { useHydrated, usePlacesView, useSavedLocations, type PlacesView } from "
 import { relinkFavorites, type Resort } from "@/lib/resorts";
 import type { ResortRoads, RoadsData } from "@/lib/roads";
 import type { SnotelDepth } from "@/lib/snotel";
-import type { LatLng, SnowDepths } from "@/lib/types";
+import { isSkiPlace, type LatLng, type SnowDepths } from "@/lib/types";
 import { AddLocationForm } from "./AddLocationForm";
 import { FavoritesList } from "./FavoritesList";
 import { PageHeader } from "./PageHeader";
@@ -37,7 +37,7 @@ function roundHere(coord: LatLng | null): LatLng | null {
 export function Places() {
   const { view, setView } = usePlacesView();
   const hydrated = useHydrated();
-  const { locations, add, remove, reorder, relink } = useSavedLocations();
+  const { locations, add, remove, setSkiing, reorder, relink } = useSavedLocations();
   const { allAlerts, reports } = useFilteredData("reports");
   const location = useLocation();
   const here = roundHere(location.coord);
@@ -84,13 +84,21 @@ export function Places() {
     [favoriteOf, add, remove],
   );
 
-  let sheet: { place: PlacePoint; resort: Resort | null; actions?: ReactNode } | null = null;
+  let sheet: {
+    place: PlacePoint;
+    resort: Resort | null;
+    ski?: boolean;
+    onSkiingChange?: (skiing: boolean) => void;
+    actions?: ReactNode;
+  } | null = null;
   if (open?.kind === "saved") {
     const saved = locations.find((l) => l.id === open.id);
     if (saved) {
       sheet = {
         place: saved,
         resort: saved.resortId ? (resortsById.get(saved.resortId) ?? null) : null,
+        ski: isSkiPlace(saved),
+        onSkiingChange: saved.resortId ? undefined : (skiing) => setSkiing(saved.id, skiing),
         actions: (
           <Button
             variant="danger"
@@ -186,6 +194,8 @@ export function Places() {
           key={open?.kind === "here" ? "here" : open?.id}
           place={sheet.place}
           resort={sheet.resort}
+          ski={sheet.ski}
+          onSkiingChange={sheet.onSkiingChange}
           alerts={allAlerts}
           reports={reports}
           actions={sheet.actions}
