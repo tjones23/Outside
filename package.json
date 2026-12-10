@@ -14,7 +14,8 @@
     "check:webcams": "tsx scripts/check-webcams.ts",
     "build:borders": "tsx scripts/build-borders.ts",
     "build:resorts": "tsx scripts/build-resorts.ts",
-    "accounts": "tsx scripts/accounts.ts"
+    "accounts": "tsx scripts/accounts.ts",
+    "build:trail-maps": "tsx scripts/build-trail-maps.ts"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.0.0",

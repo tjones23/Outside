@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { formatDateTime, formatSnow } from "@/lib/format";
 import {
   baseText,
@@ -9,10 +10,17 @@ import {
   type ResortConditions as Conditions,
   type Trail,
 } from "@/lib/resort-conditions";
+import { hasTrailMap } from "@/lib/trail-map";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading, SectionTitle } from "./ui/controls";
 
 const MINUTE = 60 * 1000;
+
+// MapLibre needs `window` and WebGL, and only resorts with a trail map load it.
+const TrailMap = dynamic(() => import("./map/TrailMap"), {
+  ssr: false,
+  loading: () => <Loading>Loading the trail map…</Loading>,
+});
 
 /** Ski-map trail symbols; the colors are the signs', not the theme's. */
 const SYMBOL: Record<Difficulty, { glyph: string; color?: string; label: string }> = {
@@ -140,6 +148,8 @@ export function ResortConditions({ resortId }: { resortId: string }) {
               terrain.openPercent != null && <Stat label="Terrain open" value={`${terrain.openPercent}%`} />
             )}
           </div>
+
+          {hasTrailMap(resortId) && terrain.trails.length > 0 && <TrailMap resortId={resortId} terrain={terrain} />}
 
           {/* Some resorts (Aspen) publish only how many lifts are open, not which. */}
           {terrain.lifts.length > 0 && (
