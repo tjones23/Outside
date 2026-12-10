@@ -7,6 +7,7 @@ import { midFt, moveInOrder, moveTo, type Resort } from "@/lib/resorts";
 import type { ResortRoads } from "@/lib/roads";
 import type { SnotelDepth } from "@/lib/snotel";
 import { isSkiPlace, type LatLng, type SavedLocation, type StormAlert, type StormReport } from "@/lib/types";
+import { CurrentWeatherTag } from "./CurrentWeatherTag";
 import { PassBadge } from "./PassBadge";
 import { RoadLine } from "./ResortRoads";
 import { SnowDepthTag } from "./SnowDepthTag";
@@ -28,7 +29,8 @@ function StatusLine({ status }: { status: LocationStatus }) {
 /**
  * Saved places (where you are pinned on top) or starred ski resorts, one group
  * at a time, each in the order you've put it, with a one-line storm status and,
- * for resorts and places marked for skiing, the snow depth and past day's snow.
+ * on the right, the snow depth and past day's snow for resorts and places
+ * marked for skiing, or this hour's weather for everywhere else.
  */
 export function FavoritesList({
   locations,
@@ -102,6 +104,7 @@ export function FavoritesList({
                     <span className="block font-medium">Where you are</span>
                     <StatusLine status={savedLocationStatus({ lat: here[0], lon: here[1] }, alerts, reports)} />
                   </span>
+                  <CurrentWeatherTag lat={here[0]} lon={here[1]} />
                   <span className="text-muted-dim" aria-hidden="true">
                     ›
                   </span>
@@ -150,7 +153,7 @@ export function FavoritesList({
                   <StatusLine status={status} />
                   <RoadLine roads={resort ? roads[resort.id] : undefined} />
                 </span>
-                {isSkiPlace(loc) && (
+                {isSkiPlace(loc) ? (
                   <SnowDepthTag
                     depths={depths}
                     lat={loc.lat}
@@ -158,6 +161,8 @@ export function FavoritesList({
                     elevationFt={resort ? midFt(resort) : null}
                     resortId={resort?.id}
                   />
+                ) : (
+                  <CurrentWeatherTag lat={loc.lat} lon={loc.lon} />
                 )}
               </>
             );

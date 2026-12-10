@@ -4,8 +4,10 @@ import { formatInches } from "./format";
 import {
   amountBetween,
   buildDays,
+  currentWeather,
   dayGlyph,
   forecastGlyph,
+  hourlyUrl,
   parseCoord,
   parseDuration,
   parseGridAmounts,
@@ -214,5 +216,46 @@ describe("formatInches", () => {
     expect(formatInches(0.55, 2)).toBe("0.55″");
     expect(formatInches(0, 2)).toBe("0");
     expect(formatInches(null, 1)).toBe("—");
+  });
+});
+
+describe("hourlyUrl", () => {
+  it("is the forecast URL's /hourly sibling", () => {
+    expect(hourlyUrl("https://api.weather.gov/gridpoints/SLC/108,169/forecast")).toBe(
+      "https://api.weather.gov/gridpoints/SLC/108,169/forecast/hourly",
+    );
+  });
+});
+
+describe("currentWeather", () => {
+  const hour = (start: string, end: string, temperature: number, short: string) => ({
+    name: "",
+    start,
+    end,
+    isDaytime: true,
+    temperature,
+    precipChance: null,
+    short,
+    detail: "",
+  });
+  const forecast = {
+    updated: null,
+    periods: [
+      hour("2026-12-10T09:00:00-07:00", "2026-12-10T10:00:00-07:00", 28, "Sunny"),
+      hour("2026-12-10T10:00:00-07:00", "2026-12-10T11:00:00-07:00", 31, "Partly Sunny"),
+      hour("2026-12-10T11:00:00-07:00", "2026-12-10T12:00:00-07:00", 33, "Mostly Cloudy"),
+    ],
+  };
+
+  it("picks the hour covering now", () => {
+    expect(currentWeather(forecast, at("2026-12-10T10:30:00-07:00"))).toMatchObject({ temperature: 31, short: "Partly Sunny" });
+  });
+
+  it("falls back to the next hour when the forecast starts later", () => {
+    expect(currentWeather(forecast, at("2026-12-10T08:15:00-07:00"))).toMatchObject({ temperature: 28 });
+  });
+
+  it("is null once every hour has passed", () => {
+    expect(currentWeather(forecast, at("2026-12-10T12:00:00-07:00"))).toBeNull();
   });
 });
