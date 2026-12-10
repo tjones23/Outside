@@ -16,6 +16,7 @@ import { ResortConditions } from "./ResortConditions";
 import { SnowGround } from "./SnowGround";
 import { Sheet } from "./ui/Sheet";
 import { tabId, tabPanelId, Tabs } from "./ui/Tabs";
+import { Switch } from "./ui/controls";
 
 export interface PlacePoint {
   name: string;
@@ -30,11 +31,15 @@ const feet = (ft: number) => `${ft.toLocaleString()} ft`;
  * snow blend); for a ski resort, its conditions (the resort's own report,
  * lifts and trails, and SNOTEL's depth); getting there (alerts here, the
  * drive for a Colorado resort, storm reports nearby); and a resort's cams.
- * Used for saved places, where you are, and ski resorts.
+ * Used for saved places, where you are, and ski resorts. A saved place you've
+ * marked for skiing gets the ski forecast and what's on the ground too; the
+ * rest of a resort's (its report, lifts, cams, pass) has no source for it.
  */
 export function PlaceSheet({
   place,
   resort,
+  ski = false,
+  onSkiingChange,
   alerts,
   reports,
   actions,
@@ -43,6 +48,10 @@ export function PlaceSheet({
   place: PlacePoint;
   /** Set for a ski resort, saved or not. */
   resort?: Resort | null;
+  /** A place to ski: a resort (even before its details load) or a saved place marked for skiing. */
+  ski?: boolean;
+  /** Set for a saved place that isn't a resort, to mark it for skiing or not. */
+  onSkiingChange?: (skiing: boolean) => void;
   alerts: StormAlert[];
   reports: StormReport[];
   actions?: ReactNode;
@@ -53,11 +62,12 @@ export function PlaceSheet({
   const { tab: chosen, setTab } = usePlaceTab();
   const hasFeed = resort ? webcamFeed(resort.id) !== null : false;
   const hasCams = hasFeed || Boolean(resort?.webcams);
-  // The last tab chosen, unless this place hasn't got it (Cams and
-  // Conditions are resorts' only); the choice itself is kept for the next
+  const skiSpot = ski || Boolean(resort);
+  // The last tab chosen, unless this place hasn't got it (Cams are resorts'
+  // only, Conditions places to ski's); the choice itself is kept for the next
   // place that does.
   const tab: PlaceTab =
-    (chosen === "cams" && !hasCams) || (chosen === "conditions" && !resort) ? "forecast" : chosen;
+    (chosen === "cams" && !hasCams) || (chosen === "conditions" && !skiSpot) ? "forecast" : chosen;
   const [seen, setSeen] = useState<Set<PlaceTab>>(() => new Set([tab]));
   const choose = (next: PlaceTab) => {
     setTab(next);
@@ -110,6 +120,16 @@ export function PlaceSheet({
           {place.lat.toFixed(3)}, {place.lon.toFixed(3)}
         </p>
       )}
+      {onSkiingChange && (
+        <div className="mt-2 rounded-xl border border-line bg-surface-2 px-3">
+          <Switch
+            label="Place to ski"
+            description="Adds powder days, the ski window and the snow on the ground, as for a resort."
+            checked={ski}
+            onChange={onSkiingChange}
+          />
+        </div>
+      )}
 
       <Tabs
         label="Place details"
@@ -118,7 +138,7 @@ export function PlaceSheet({
         onChange={choose}
         tabs={[
           { value: "forecast", label: "15-day" },
-          ...(resort ? [{ value: "conditions" as const, label: "Conditions" }] : []),
+          ...(skiSpot ? [{ value: "conditions" as const, label: "Conditions" }] : []),
           { value: "travel", label: travelLabel },
           ...(hasCams ? [{ value: "cams" as const, label: "Cams" }] : []),
         ]}
@@ -135,12 +155,13 @@ export function PlaceSheet({
           elevationFt={resort ? midFt(resort) : null}
           baseFt={resort?.baseFt ?? null}
           topFt={resort?.topFt ?? null}
+          ski={skiSpot}
         />
       </TabPanel>
-      {resort && (
+      {skiSpot && (
         <TabPanel ids={ids} value="conditions" tab={tab} seen={seen}>
-          {conditionsSite(resort.id) && <ResortConditions resortId={resort.id} />}
-          <SnowGround lat={place.lat} lon={place.lon} elevationFt={midFt(resort)} />
+          {resort && conditionsSite(resort.id) && <ResortConditions resortId={resort.id} />}
+          <SnowGround lat={place.lat} lon={place.lon} elevationFt={resort ? midFt(resort) : null} />
         </TabPanel>
       )}
       <TabPanel ids={ids} value="travel" tab={tab} seen={seen}>

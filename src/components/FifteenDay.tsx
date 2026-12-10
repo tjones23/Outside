@@ -56,6 +56,11 @@ const KINDS: Record<SnowKind, { label: string; bg: string }> = {
 };
 const KIND_ORDER: SnowKind[] = ["powder", "heavy", "mix"];
 const kindBg = (kind: SnowKind | null) => KINDS[kind ?? "powder"].bg;
+/**
+ * A snow type's name. "Powder" is a skier's word, so anywhere that isn't a
+ * place to ski calls the same light, dry snow just that.
+ */
+const kindLabel = (kind: SnowKind, ski: boolean) => (kind === "powder" && !ski ? "Light, dry" : KINDS[kind].label);
 
 /** Each snow quality's tag: what a day will ski like. */
 const QUALITY_TAG: Record<SnowQuality, { chip: string; dot: string; text: string; title: string }> = {
@@ -81,13 +86,13 @@ function QualityChip({ fresh }: { fresh: FreshSnow | null }) {
   );
 }
 
-function KindLegend({ qualities }: { qualities: Set<SnowQuality> }) {
+function KindLegend({ qualities, ski }: { qualities: Set<SnowQuality>; ski: boolean }) {
   return (
     <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label="Snow types">
       {KIND_ORDER.map((k) => (
         <li key={k} className="flex items-center gap-1.5">
           <span className={`inline-block h-2.5 w-2.5 rounded-sm ${KINDS[k].bg}`} aria-hidden="true" />
-          {KINDS[k].label}
+          {kindLabel(k, ski)}
         </li>
       ))}
       {QUALITY_ORDER.filter((q) => qualities.has(q)).map((q) => (
@@ -107,7 +112,7 @@ function KindLegend({ qualities }: { qualities: Set<SnowQuality> }) {
  * color, and the models' spread as a faint track behind it; all rows on one
  * scale so days compare at a glance.
  */
-function SnowBar({ day, max }: { day: BlendDay; max: number }) {
+function SnowBar({ day, max, ski }: { day: BlendDay; max: number; ski: boolean }) {
   const pct = (v: number | null) => (v === null || max <= 0 ? 0 : Math.min(100, (v / max) * 100));
   const lo = pct(day.lowIn);
   const hi = pct(day.highIn);
@@ -115,7 +120,7 @@ function SnowBar({ day, max }: { day: BlendDay; max: number }) {
     { key: "day", inches: day.dayIn, kind: day.dayKind },
     { key: "night", inches: day.nightIn, kind: day.nightKind },
   ].filter((h) => pct(h.inches) > 0);
-  const kinds = halves.map((h) => (h.kind ? KINDS[h.kind].label.toLowerCase() : null)).filter(Boolean);
+  const kinds = halves.map((h) => (h.kind ? kindLabel(h.kind, ski).toLowerCase() : null)).filter(Boolean);
   return (
     <span
       className="relative block h-3"
@@ -153,13 +158,13 @@ function windWords(h: BlendHour): string {
   return gust !== null && gust >= wind + 5 ? `wind ${wind}, gusts ${gust} mph` : `wind ${wind} mph`;
 }
 
-function hourLine(h: BlendHour, blizzard: boolean): string {
+function hourLine(h: BlendHour, blizzard: boolean, ski: boolean): string {
   const parts = [clock(h.hour)];
   const phase = hourPhase(h);
   const tier = hourTier(h);
   const word = tier ? `${TIER_WORD[tier]} ` : "";
   if (blizzard) parts.push("blizzard");
-  if (phase === "snow") parts.push(`${formatInches(h.snowIn, 2)} ${word}snow`, h.kind ? KINDS[h.kind].label.toLowerCase() : "");
+  if (phase === "snow") parts.push(`${formatInches(h.snowIn, 2)} ${word}snow`, h.kind ? kindLabel(h.kind, ski).toLowerCase() : "");
   else if (phase === "mix") parts.push(`${formatInches(h.snowIn, 2)} snow + ${formatInches(h.rainIn, 2)} rain`, `${word}mix`);
   else if (phase === "rain") parts.push(`${formatInches(h.rainIn, 2)} ${word}rain`);
   else parts.push("dry");
@@ -177,7 +182,7 @@ const WIND_BG = ["", "bg-muted-dim/50", "bg-muted", "bg-text/80"] as const;
  * A strip along the top shows the wind, red where it's a blizzard. Tap or
  * hover for an hour's numbers.
  */
-function HourlyChart({ day, index }: { day: BlendDay; index: number }) {
+function HourlyChart({ day, index, ski }: { day: BlendDay; index: number; ski: boolean }) {
   const hours = day.hours ?? [];
   const peakIndex = hours.reduce((best, h, i) => (h.snowIn > (hours[best]?.snowIn ?? -1) ? i : best), 0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -227,7 +232,7 @@ function HourlyChart({ day, index }: { day: BlendDay; index: number }) {
       <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
         <span className="shrink-0 font-medium text-text">Hour by hour</span>
         <span className={`truncate tabular-nums ${shown !== null && blizzard[shown] ? "text-blizzard" : "text-muted"}`}>
-          {shown !== null ? hourLine(hours[shown], blizzard[shown]) : "Dry"}
+          {shown !== null ? hourLine(hours[shown], blizzard[shown], ski) : "Dry"}
         </span>
       </div>
       <div
@@ -342,7 +347,7 @@ function HourlyChart({ day, index }: { day: BlendDay; index: number }) {
           <tbody>
             {hours.map((h, i) => (
               <tr key={h.time}>
-                <td>{hourLine(h, blizzard[i])}</td>
+                <td>{hourLine(h, blizzard[i], ski)}</td>
               </tr>
             ))}
           </tbody>
@@ -663,7 +668,7 @@ interface Height {
 const order = (key: string) => ["Base", "Mid", "Summit"].indexOf(key);
 
 /** " (powder)" after a half's total, when it has a type. */
-const kindNote = (kind: SnowKind | null) => (kind ? ` (${KINDS[kind].label.toLowerCase()})` : "");
+const kindNote = (kind: SnowKind | null, ski: boolean) => (kind ? ` (${kindLabel(kind, ski).toLowerCase()})` : "");
 
 /** Query string for a spot, with a resort's heights when known. */
 function blendUrl(lat: number, lon: number, elevationFt: number | null, baseFt: number | null, topFt: number | null): string {
@@ -682,7 +687,9 @@ function blendUrl(lat: number, lon: number, elevationFt: number | null, baseFt: 
  * day of the snow blend from every model Outside reads, which runs on past
  * NWS's week. While the blend loads, or if it can't be had, NWS's 7-day
  * table stands in. For a resort, `elevationFt` is its mid-mountain and
- * `baseFt` / `topFt` get their own totals.
+ * `baseFt` / `topFt` get their own totals. Only a place to ski (`ski`) gets
+ * the skier's read of the snow: powder days, the ski window and each day's
+ * quality; anywhere else gets the weather alone.
  */
 export function FifteenDay({
   lat,
@@ -690,12 +697,15 @@ export function FifteenDay({
   elevationFt = null,
   baseFt = null,
   topFt = null,
+  ski = false,
 }: {
   lat: number;
   lon: number;
   elevationFt?: number | null;
   baseFt?: number | null;
   topFt?: number | null;
+  /** A resort, or a saved place marked for skiing. */
+  ski?: boolean;
 }) {
   const feed = usePoll<SnowBlendData>(blendUrl(lat, lon, elevationFt, baseFt, topFt), 30 * MINUTE, {
     whenHidden: false,
@@ -734,7 +744,8 @@ export function FifteenDay({
 
   const max = Math.max(1, ...days.map((d) => Math.max(d.highIn ?? 0, d.snowIn ?? 0)));
   const failed = blend.failed.map((k) => NAMES.get(k)?.name ?? k);
-  const fresh = days.map((_, i) => freshSnow(days, i));
+  // The ski read of each day; none at all for a place that isn't for skiing.
+  const fresh = days.map((_, i) => (ski ? freshSnow(days, i) : null));
 
   return (
     <div className="text-sm">
@@ -770,11 +781,11 @@ export function FifteenDay({
         </div>
       )}
 
-      <PowderOutlook days={days} fresh={fresh} />
+      {ski && <PowderOutlook days={days} fresh={fresh} />}
 
       <div className={`${COLUMNS} pb-1 text-xs text-muted-dim`}>
         <span className="col-span-3">
-          <KindLegend qualities={new Set(fresh.flatMap((f) => (qualityBadge(f) ? [qualityBadge(f)!.quality] : [])))} />
+          <KindLegend qualities={new Set(fresh.flatMap((f) => (qualityBadge(f) ? [qualityBadge(f)!.quality] : [])))} ski={ski} />
         </span>
         <span className="text-right" aria-hidden="true">Snow</span>
         <span className="text-right" aria-hidden="true">Range</span>
@@ -798,7 +809,7 @@ export function FifteenDay({
                 </span>
                 <span className="min-w-0 space-y-1">
                   <DayLine day={day} nws={nws} fresh={fresh[i]} />
-                  <SnowBar day={day} max={max} />
+                  <SnowBar day={day} max={max} ski={ski} />
                 </span>
                 <span className={`text-right tabular-nums ${day.snowIn ? "font-semibold" : "text-muted-dim"}`}>
                   {snow(day.snowIn)}
@@ -809,15 +820,15 @@ export function FifteenDay({
                 {nws && <NwsText day={nws} />}
                 {fresh[i] && <SkiWindow fresh={fresh[i]!} />}
                 <p className="text-xs text-muted">
-                  {!day.nightOnly && <>Day {snow(day.dayIn)}{kindNote(day.dayKind)} · </>}Night {snow(day.nightIn)}
-                  {kindNote(day.nightKind)}
+                  {!day.nightOnly && <>Day {snow(day.dayIn)}{kindNote(day.dayKind, ski)} · </>}Night {snow(day.nightIn)}
+                  {kindNote(day.nightKind, ski)}
                   {day.ratio !== null && <> · {day.ratio}:1 snow ratio</>}
                   {day.precipIn !== null && <> · {formatInches(day.precipIn, 2)} water</>}
                   {(day.high !== null || day.low !== null) && (
                     <> · {day.high !== null ? `${day.high}°` : "—"} / {day.low !== null ? `${day.low}°` : "—"}</>
                   )}
                 </p>
-                <HourlyChart day={day} index={i} />
+                <HourlyChart day={day} index={i} ski={ski} />
                 <ul className="space-y-0.5 text-xs">
                   {day.models.map((m) => (
                     <ModelLine key={m.key} total={m} />
@@ -845,7 +856,13 @@ export function FifteenDay({
         {blend.loaded.length} models blended, weighted by how well each does at each range
         {blend.verification ? " and by how its recent forecasts here compared with what fell" : ""}{blend.verification?.type ? ", with the rain/snow line tuned to what nearby gauges measured" : ""}; each
         one&rsquo;s rain and snow is split and its snow ratio worked out from its own temperatures through the air
-        above this spot{here && ` (${here})`}. An orange row is a powder day: {POWDER_IN}″ or more of light, dry snow, not mixed with rain, from 4 PM the day before through 4 PM, overnight or while the lifts run; a faint orange edge, a coating of 1–3″. A blue row is as deep but mostly heavy and wet: groomers, not trees. Rain while the lifts run makes it a rain day, and rain since the day before&rsquo;s morning leaves an icy crust (or slush, if it doesn&rsquo;t freeze) unless {BURY_IN}″ or more of snow has covered it. Snow under 10.5:1 counts as heavy and wet; a quarter or more of the
+        above this spot{here && ` (${here})`}.{" "}
+        {ski && (
+          <>
+            An orange row is a powder day: {POWDER_IN}″ or more of light, dry snow, not mixed with rain, from 4 PM the day before through 4 PM, overnight or while the lifts run; a faint orange edge, a coating of 1–3″. A blue row is as deep but mostly heavy and wet: groomers, not trees. Rain while the lifts run makes it a rain day, and rain since the day before&rsquo;s morning leaves an icy crust (or slush, if it doesn&rsquo;t freeze) unless {BURY_IN}″ or more of snow has covered it.{" "}
+          </>
+        )}
+        Snow under 10.5:1 counts as heavy and wet; a quarter or more of the
         water as rain, or a tenth as sleet or freezing rain, makes it a mix. The range runs from the lowest to the highest model. Tap a day for
         each model.
         {failed.length > 0 && ` Missing this time: ${failed.join(", ")}.`}{" "}

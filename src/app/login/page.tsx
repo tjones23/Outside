@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginPanel } from "@/components/LoginPanel";
+import { Logo } from "@/components/Logo";
 import { Loading } from "@/components/ui/controls";
 import { safeNext } from "@/lib/access";
 import { canSignUp, requestInfo } from "@/server/auth";
@@ -17,8 +18,8 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <h1 className="mb-1 text-center text-3xl font-semibold tracking-tight">
-          Out<span className="text-accent">side</span>
+        <h1 className="mb-1 flex justify-center text-3xl">
+          <Logo markClassName="h-10 w-10" />
         </h1>
         <p className="mb-6 text-center text-sm text-muted">Sign in to continue.</p>
         <Suspense fallback={<Loading className="justify-center py-6">Checking…</Loading>}>

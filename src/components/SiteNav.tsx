@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { formatAgo } from "@/lib/format";
+import { Logo } from "./Logo";
 import { useAccount } from "./providers/AccountProvider";
 import { useStormData } from "./providers/StormDataProvider";
 import { useFilteredData } from "./providers/useFilteredData";
@@ -40,8 +41,8 @@ export function SiteHeader() {
       style={{ height: "var(--header-h)" }}
     >
       <div className="mx-auto flex h-full max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <Link href="/" className="shrink-0 text-lg font-semibold tracking-tight">
-          Out<span className="text-accent">side</span>
+        <Link href="/" aria-label="Outside — map" className="shrink-0 text-lg">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-1 sm:flex">

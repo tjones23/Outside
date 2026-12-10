@@ -15,17 +15,17 @@ export const SNOWPACK_MAX_AGE_DAYS = 4;
 /**
  * Below this median (inches of water) the percentage says more about the
  * calendar than the snow — 0.3″ against a median of 0.1″ is "300%" — so the
- * station shows its water without a percentage.
+ * station is left off, along with those too young to have a median.
  */
 export const MIN_MEDIAN_IN = 0.5;
 
 export interface SnowpackStation extends SnotelStation {
   /** Snow water equivalent, inches. */
   sweIn: number;
-  /** The 1991–2020 median for this day, inches; null for a station too young to have one. */
-  medianIn: number | null;
-  /** `sweIn` as a whole percent of `medianIn`; null without a median worth dividing by. */
-  pctMedian: number | null;
+  /** The 1991–2020 median for this day, inches; at least `MIN_MEDIAN_IN`. */
+  medianIn: number;
+  /** `sweIn` as a whole percent of `medianIn`. */
+  pctMedian: number;
   /** The median season's peak water, inches, when AWDB knows it. */
   medianPeakIn: number | null;
   /** Station-local date of the reading, "2026-11-30". */
@@ -39,9 +39,9 @@ export interface SnowpackData {
 }
 
 /** The bands NRCS colors its snowpack maps by: share of median, lower bound inclusive. */
-export type SnowpackBand = "na" | "lt50" | "50" | "70" | "90" | "110" | "130" | "150";
+export type SnowpackBand = "lt50" | "50" | "70" | "90" | "110" | "130" | "150";
 
-export const SNOWPACK_BANDS: { band: Exclude<SnowpackBand, "na">; min: number; label: string; color: string; text: string }[] = [
+export const SNOWPACK_BANDS: { band: SnowpackBand; min: number; label: string; color: string; text: string }[] = [
   { band: "lt50", min: -Infinity, label: "Under 50%", color: "#b91c1c", text: "#ffffff" },
   { band: "50", min: 50, label: "50–69%", color: "#ea580c", text: "#ffffff" },
   { band: "70", min: 70, label: "70–89%", color: "#facc15", text: "#18181b" },
@@ -50,17 +50,14 @@ export const SNOWPACK_BANDS: { band: Exclude<SnowpackBand, "na">; min: number; l
   { band: "130", min: 130, label: "130–149%", color: "#3b82f6", text: "#ffffff" },
   { band: "150", min: 150, label: "150% or more", color: "#1e3a8a", text: "#ffffff" },
 ];
-export const NO_MEDIAN = { label: "No median yet", color: "#d4d4d8", text: "#18181b" };
-
-export function snowpackBand(pct: number | null): SnowpackBand {
-  if (pct === null) return "na";
+export function snowpackBand(pct: number): SnowpackBand {
   let band: SnowpackBand = "lt50";
   for (const b of SNOWPACK_BANDS) if (pct >= b.min) band = b.band;
   return band;
 }
 
 export function bandStyle(band: SnowpackBand): { color: string; text: string; label: string } {
-  return band === "na" ? NO_MEDIAN : SNOWPACK_BANDS.find((b) => b.band === band)!;
+  return SNOWPACK_BANDS.find((b) => b.band === band)!;
 }
 
 /** "2026-12-01" for a moment, in UTC: AWDB reads dates as station-local, so a day either side covers every zone. */
@@ -140,19 +137,22 @@ export function parseSnowpack(json: unknown): Map<string, Reading> {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Join readings to stations, leaving off the quiet ones. */
+/**
+ * Join readings to stations, leaving off the quiet ones and those without a
+ * median worth dividing by: a bare water total read as confusing next to the
+ * percentages.
+ */
 export function buildSnowpack(stations: SnotelStation[], readings: Map<string, Reading>, now: number): SnowpackStation[] {
   const oldest = day(now - SNOWPACK_MAX_AGE_DAYS * 86400_000);
   return stations.flatMap((s): SnowpackStation[] => {
     const r = readings.get(s.id);
-    if (!r || r.date < oldest) return [];
-    const median = r.medianIn === null ? null : Math.max(0, r.medianIn);
+    if (!r || r.date < oldest || r.medianIn === null || r.medianIn < MIN_MEDIAN_IN) return [];
     return [
       {
         ...s,
         sweIn: round1(r.sweIn),
-        medianIn: median === null ? null : round1(median),
-        pctMedian: median !== null && median >= MIN_MEDIAN_IN ? Math.round((r.sweIn / median) * 100) : null,
+        medianIn: round1(r.medianIn),
+        pctMedian: Math.round((r.sweIn / r.medianIn) * 100),
         medianPeakIn: r.medianPeakIn === null ? null : round1(r.medianPeakIn),
         date: r.date,
       },

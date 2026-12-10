@@ -69,8 +69,8 @@ const GROUND: Record<Theme, string> = { dark: "#0b0b10", light: "#e3e3e3" };
 /** Behind tilted terrain, a sky that fades into haze at the horizon. */
 const HAZE = { "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6 } as const;
 const SKY: Record<Theme, SkySpecification> = {
-  light: { "sky-color": "#9cc8ef", "horizon-color": "#e6eef5", "fog-color": "#f3f2ee", ...HAZE },
-  dark: { "sky-color": "#0d1626", "horizon-color": "#1e2635", "fog-color": "#26272b", ...HAZE },
+  light: { "sky-color": "#9cc8ef", "horizon-color": "#e6eef5", "fog-color": "#ececeb", ...HAZE },
+  dark: { "sky-color": "#0d1626", "horizon-color": "#1e2635", "fog-color": "#232425", ...HAZE },
 };
 
 export interface StyleOptions {

@@ -5,7 +5,7 @@ import { useSavedLocations } from "@/lib/client-store";
 import type { GeocodeResult } from "@/lib/types";
 import { useLocation } from "./providers/LocationProvider";
 import { Sheet } from "./ui/Sheet";
-import { Button, ErrorNote } from "./ui/controls";
+import { Button, ErrorNote, Switch } from "./ui/controls";
 
 /**
  * Save a place by searching for it, or from where you are now.
@@ -20,6 +20,7 @@ export function AddLocationForm({ onClose }: { onClose: () => void }) {
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<{ lat: number; lon: number; name: string } | null>(null);
+  const [skiing, setSkiing] = useState(false);
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,7 +49,7 @@ export function AddLocationForm({ onClose }: { onClose: () => void }) {
     event.preventDefault();
     if (!pending) return;
     const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-    add(name || pending.name, pending.lat, pending.lon);
+    add(name || pending.name, pending.lat, pending.lon, undefined, skiing);
     onClose();
   }
 
@@ -69,6 +70,12 @@ export function AddLocationForm({ onClose }: { onClose: () => void }) {
               className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-text focus:border-accent/60 focus:outline-none"
             />
           </label>
+          <Switch
+            label="Place to ski"
+            description="A backcountry spot or anywhere you ski: adds powder days, the ski window and the snow on the ground. You can change this later."
+            checked={skiing}
+            onChange={setSkiing}
+          />
           <div className="flex gap-2">
             <Button type="submit" variant="primary">
               Save place

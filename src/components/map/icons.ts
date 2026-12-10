@@ -204,13 +204,11 @@ export function snowflakePath(cx: number, cy: number, r: number): string {
 
 /**
  * A SNOTEL station: a snowflake in NRCS's band color with its share of
- * median on a tag at its heart, or — without a median worth dividing by —
- * its water in inches.
+ * median on a tag at its heart.
  */
-export const snowpackIcon = (band: SnowpackBand, pct: number | null, sweIn: number) =>
-  `swe:${band}:${pct === null ? `${Math.round(sweIn)}in` : pct}`;
+export const snowpackIcon = (band: SnowpackBand, pct: number) => `swe:${band}:${pct}`;
 
-const SWE_BANDS = new Set<string>(["na", ...SNOWPACK_BANDS.map((b) => b.band)]);
+const SWE_BANDS = new Set<string>(SNOWPACK_BANDS.map((b) => b.band));
 const FLAKE_SIZE = 36;
 const FLAKE_RADIUS = 15;
 
@@ -221,7 +219,7 @@ function drawSnowpack(band: SnowpackBand, value: string, ratio: number) {
   const flake = new Path2D(snowflakePath(c, c, FLAKE_RADIUS));
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  // A dark rim under the colored arms keeps pale bands (yellow, grey) visible on a light map.
+  // A dark rim under the colored arms keeps pale bands (yellow) visible on a light map.
   ctx.strokeStyle = "rgb(0 0 0 / 0.6)";
   ctx.lineWidth = 6;
   ctx.stroke(flake);
@@ -233,7 +231,7 @@ function drawSnowpack(band: SnowpackBand, value: string, ratio: number) {
   ctx.stroke(flake);
   ctx.shadowColor = "transparent";
 
-  const label = value.endsWith("in") ? `${value.slice(0, -2)}″` : `${value}%`;
+  const label = `${value}%`;
   ctx.font = "700 9px system-ui, sans-serif";
   const w = Math.min(FLAKE_SIZE - 2, ctx.measureText(label).width + 6);
   ctx.beginPath();
@@ -250,7 +248,7 @@ function drawSnowpack(band: SnowpackBand, value: string, ratio: number) {
   return el;
 }
 
-/** A saved place: a star in the favorites' amber, like the ★ in the lists. */
+/** A saved place: a star in --gold (the dark theme’s), like the ★ in the lists. */
 export const SAVED_PLACE_ICON = "place";
 const STAR_SIZE = 24;
 const STAR_MARGIN = 3;
@@ -288,7 +286,7 @@ function draw(id: string, ratio: number): HTMLCanvasElement | null {
   if (kind === "rws" && SURFACE_KINDS.includes(value as SurfaceKind) && /^(-?\d{1,3}p?|na)$/.test(extra ?? "")) {
     return drawStation(value as SurfaceKind, extra, ratio);
   }
-  if (kind === "swe" && SWE_BANDS.has(value) && /^(\d{1,4}|\d{1,3}in)$/.test(extra ?? "")) {
+  if (kind === "swe" && SWE_BANDS.has(value) && /^\d{1,4}$/.test(extra ?? "")) {
     return drawSnowpack(value as SnowpackBand, extra, ratio);
   }
   if (id === SAVED_PLACE_ICON) return drawStar(ratio);

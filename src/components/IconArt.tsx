@@ -1,41 +1,33 @@
+import { CAP_PATH, PEAKS_PATH, WAVE_PATH } from "./Logo";
+
+/** Flat teal tile, deep-teal peaks and wave, white snowcap. */
+const TILE = "#3fb5a3";
+const INK = "#0b2b28";
+const SNOW = "#ffffff";
+
 /**
- * The app icon, drawn in JSX for `next/og`: a gold radar sweep on the ink
- * ground, with a red cell caught in it.
+ * The app icon, drawn in JSX for `next/og`: the Outside mark (see Logo.tsx)
+ * on a flat teal tile. The mark fills ~70% of the tile, inside the safe zone
+ * for maskable icons.
  */
 export function IconArt({ size }: { size: number }) {
-  const ring = (d: number, w: number, o: number) => ({
-    position: "absolute" as const,
-    left: (size - d) / 2,
-    top: (size - d) / 2,
-    width: d,
-    height: d,
-    borderRadius: d,
-    border: `${w}px solid rgba(255, 194, 71, ${o})`,
-  });
+  const mark = size * 0.7;
   return (
     <div
       style={{
         width: size,
         height: size,
-        background: "#08080b",
+        background: TILE,
         display: "flex",
-        position: "relative",
+        alignItems: "center",
+        justifyContent: "center",
       }}
     >
-      <div style={ring(size * 0.72, size * 0.035, 0.35)} />
-      <div style={ring(size * 0.48, size * 0.035, 0.6)} />
-      <div style={ring(size * 0.24, size * 0.04, 1)} />
-      <div
-        style={{
-          position: "absolute",
-          left: size * 0.6,
-          top: size * 0.26,
-          width: size * 0.13,
-          height: size * 0.13,
-          borderRadius: size,
-          background: "#ff3b30",
-        }}
-      />
+      <svg width={mark} height={mark} viewBox="0 0 32 32">
+        <path d={PEAKS_PATH} fill={INK} />
+        <path d={CAP_PATH} fill={SNOW} />
+        <path d={WAVE_PATH} fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
     </div>
   );
 }

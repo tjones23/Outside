@@ -1,10 +1,17 @@
 @import "tailwindcss";
 
 /**
- * Outside shares WhatsGood's palette: a near-black ground, low-chroma
- * surfaces, and gold used sparingly. Here the dark ground does a second job —
+ * A flat teal scheme: a near-black ground and surfaces with a faint cool
+ * cast, and one teal accent used for the interface itself — the selected tab,
+ * a switch that's on, a link, the logo. The dark ground does a second job:
  * warnings, radar and outlook colors are the brightest things on the page,
  * which is exactly where attention should go.
+ *
+ * The accent never encodes data. Teal sits close to several hazard colors
+ * (NWS hazard teals, snowpack cyan, radar greens), so it stays on controls
+ * and off the map; the map's ground and basemap stay neutral so data colors
+ * read true. Saved-place stars and the Ikon badge use --gold, and rain is a
+ * sky blue, so neither can be mistaken for an accent-colored control.
  *
  * Dark is the default; `data-theme="light"` on <html> (see lib/theme.ts)
  * swaps in the light set below.
@@ -12,18 +19,23 @@
 :root {
   color-scheme: dark;
 
-  --ink: #08080b;
-  --surface: #121218;
-  --surface-2: #1b1b23;
-  --line: #2a2a35;
-  --line-soft: #1f1f28;
+  --ink: #090d0e;
+  --surface: #111819;
+  --surface-2: #182122;
+  --line: #273233;
+  --line-soft: #1c2627;
 
-  --text: #f3f3f6;
-  --muted: #9a9aa8;
-  --muted-dim: #6e6e7c;
+  --text: #eff4f3;
+  --muted: #95a4a3;
+  --muted-dim: #6b7b7a;
 
-  --accent: #ffc247;
-  --accent-ink: #1a1200;
+  /* Flat teal. Checked (OKLab) against every map and chart color. */
+  --accent: #4cc2b0;
+  --accent-ink: #062320;
+  /* The snowcap in the logo: a pale tint of the accent. */
+  --logo-cap: #d6f3ee;
+  /* Saved places (the ★ in lists and on the map) and the Ikon badge. */
+  --gold: #ffc247;
 
   /* Storm categories — the same hues as the mobile app's markers. */
   --tornado: #ff3b30;
@@ -34,10 +46,14 @@
   /* Snow type: wet and heavy, and mixed with rain or ice. Powder is --snow. */
   --snow-heavy: #3f55d6;
   --snow-mix: #d070b8;
-  /* The hour-by-hour chart: rain below its baseline, and blizzard hours in its wind strip. */
-  --rain: #33b6c4;
+  /*
+   * The hour-by-hour chart: rain below its baseline, and blizzard hours in its
+   * wind strip. Rain is a sky blue, bluer than the teal accent it sits beside;
+   * it's nearer snow's blue, but the baseline keeps the two apart.
+   */
+  --rain: #45aee0;
   --blizzard: #ff6b5e;
-  /* Powder days in the snow forecast: orange-gold, apart from the gold accent. */
+  /* Powder days in the snow forecast: orange-gold, apart from --gold. */
   --powder: #ffa23a;
 
   /* Alert kinds. */
@@ -55,31 +71,35 @@
 
 /*
  * The same roles on a pale ground. Surfaces sit *above* the ground here, so
- * cards are white; the accent darkens to a deep amber, since the dark theme's
- * gold is unreadable as text on white.
+ * cards are white; the accent deepens to a dark teal, since the dark theme's
+ * is too light to read as text on white.
  */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --ink: #f5f5f7;
+  --ink: #f2f6f5;
   --surface: #ffffff;
   --snow: #2f6fd6;
   --snow-heavy: #23349a;
   --snow-mix: #a63d9a;
-  --rain: #0b7f8c;
+  --rain: #0a74a8;
   --blizzard: #c8302a;
   /* Deep amber: 5:1 on white, so it reads as text too. */
   --powder: #b45309;
-  --surface-2: #ededf1;
-  --line: #d6d6de;
-  --line-soft: #e6e6eb;
+  --surface-2: #e8eeed;
+  --line: #d0dbda;
+  --line-soft: #e1e9e8;
 
-  --text: #16161d;
-  --muted: #555563;
-  --muted-dim: #74747f;
+  --text: #13201f;
+  --muted: #4e5e5d;
+  --muted-dim: #6c7a79;
 
-  --accent: #9c6300;
+  /* Deep teal: 5.6:1 on white, so it reads as text too. */
+  --accent: #0d7468;
   --accent-ink: #ffffff;
+  --logo-cap: #9fd8cf;
+  /* Deep amber, readable as text on white. */
+  --gold: #9c6300;
 
   --map-ground: #e3e3e3;
   --shadow: rgb(0 0 0 / 0.18);
@@ -102,6 +122,7 @@
   --color-muted-dim: var(--muted-dim);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-gold: var(--gold);
   --color-tornado: var(--tornado);
   --color-wind: var(--wind);
   --color-hail: var(--hail);

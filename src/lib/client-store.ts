@@ -246,6 +246,7 @@ function parseLocations(value: unknown): SavedLocation[] {
         lon: r.lon,
         addedAt: typeof r.addedAt === "number" ? r.addedAt : 0,
         ...(typeof r.resortId === "string" ? { resortId: r.resortId } : {}),
+        ...(r.skiing === true ? { skiing: true } : {}),
       },
     ];
   });
@@ -258,18 +259,22 @@ function readLocations(): SavedLocation[] {
 export function useSavedLocations() {
   const locations = useStored(LOCATIONS_KEY, parseLocations, EMPTY_LOCATIONS);
 
-  const add = useCallback((name: string, lat: number, lon: number, resortId?: string): SavedLocation => {
-    const location: SavedLocation = {
-      id: newId(),
-      name: name.trim() || "Saved place",
-      lat,
-      lon,
-      addedAt: Date.now(),
-      ...(resortId ? { resortId } : {}),
-    };
-    persist(LOCATIONS_KEY, [...readLocations(), location]);
-    return location;
-  }, []);
+  const add = useCallback(
+    (name: string, lat: number, lon: number, resortId?: string, skiing = false): SavedLocation => {
+      const location: SavedLocation = {
+        id: newId(),
+        name: name.trim() || "Saved place",
+        lat,
+        lon,
+        addedAt: Date.now(),
+        ...(resortId ? { resortId } : {}),
+        ...(skiing && !resortId ? { skiing: true } : {}),
+      };
+      persist(LOCATIONS_KEY, [...readLocations(), location]);
+      return location;
+    },
+    [],
+  );
 
   const remove = useCallback((id: string) => {
     persist(
@@ -284,6 +289,20 @@ export function useSavedLocations() {
     persist(
       LOCATIONS_KEY,
       readLocations().map((l) => (l.id === id ? { ...l, name: trimmed } : l)),
+    );
+  }, []);
+
+  /** Mark a saved place as a place to ski, or not. Resorts are always ski places, so they're left alone. */
+  const setSkiing = useCallback((id: string, skiing: boolean) => {
+    persist(
+      LOCATIONS_KEY,
+      readLocations().map((l) => {
+        if (l.id !== id || l.resortId !== undefined) return l;
+        const next = { ...l };
+        if (skiing) next.skiing = true;
+        else delete next.skiing;
+        return next;
+      }),
     );
   }, []);
 
@@ -305,7 +324,7 @@ export function useSavedLocations() {
     );
   }, []);
 
-  return { locations, add, remove, rename, reorder, relink };
+  return { locations, add, remove, rename, setSkiing, reorder, relink };
 }
 
 // --- Notification settings --------------------------------------------------
