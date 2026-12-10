@@ -4,6 +4,7 @@ import { useState } from "react";
 import { formatAgo, formatClock } from "@/lib/format";
 import type { ResortWebcams, WebcamImage } from "@/lib/webcams";
 import { useNow } from "./providers/useNow";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading } from "./ui/controls";
 
@@ -21,7 +22,7 @@ const link = "underline underline-offset-2 hover:text-text";
 export function ResortCams({ resortId, hasFeed, pageUrl }: { resortId: string; hasFeed: boolean; pageUrl: string | null }) {
   const feed = usePoll<ResortWebcams & { fetchedAt: number }>(
     hasFeed ? `/api/webcams?id=${encodeURIComponent(resortId)}` : null,
-    5 * MINUTE,
+    FEED_POLICIES.webcams,
     { whenHidden: false, refreshToken: 0 },
   );
   const now = useNow();

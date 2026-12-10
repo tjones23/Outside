@@ -1,10 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { fetchFeed, isFresh, loadFeed, msUntilStale, peekFeed, subscribeFeed, type FeedEntry } from "@/lib/feed-cache";
+import { intervalPolicy, type FeedPolicy } from "@/lib/feed-policies";
 
 /**
- * Poll one `/api/*` route while the page is open.
+ * Poll one `/api/*` route while the page is open, through the shared feed
+ * cache (`lib/feed-cache.ts`).
  *
+ * - `policy` says how long a response stays current (also the poll
+ *   interval), how long an older one may be shown while refreshing, and
+ *   whether it's kept on the device — see `lib/feed-policies.ts`. A plain
+ *   number is a poll interval with in-memory caching only.
+ * - A current copy is used as is: opening the same place again, or a second
+ *   component asking for the same URL, makes no request. An out-of-date but
+ *   still usable copy is shown at once while the new one loads.
  * - `url === null` switches the feed off (no requests, no data).
  * - Data is keyed by URL, so switching products never shows the previous
  *   product's data under the new name — unless `keepPrevious` is set, which
@@ -20,97 +30,102 @@ export interface Feed<T> {
   data: T | null;
   error: string | null;
   loading: boolean;
-  /** Unix ms of the last successful poll. */
+  /** Unix ms the data shown was received. */
   updatedAt: number | null;
 }
 
-interface State<T> {
+interface Status {
   key: string | null;
-  data: T | null;
   error: string | null;
   inFlight: boolean;
-  updatedAt: number | null;
 }
 
-async function readError(response: Response): Promise<string> {
-  try {
-    const body = (await response.json()) as { error?: unknown };
-    if (typeof body.error === "string") return body.error;
-  } catch {
-    // Not JSON — fall through.
-  }
-  return `The server answered ${response.status}.`;
-}
+const NO_ENTRY = () => undefined;
 
 export function usePoll<T>(
   url: string | null,
-  intervalMs: number,
+  policyOrInterval: FeedPolicy | number,
   options: { whenHidden: boolean; keepPrevious?: boolean; refreshToken: number },
 ): Feed<T> {
   const { whenHidden, keepPrevious = false, refreshToken } = options;
-  const [state, setState] = useState<State<T>>({
-    key: null,
-    data: null,
-    error: null,
-    inFlight: false,
-    updatedAt: null,
-  });
+  const { freshMs, keepMs, persist } =
+    typeof policyOrInterval === "number" ? intervalPolicy(policyOrInterval) : policyOrInterval;
+
+  const [status, setStatus] = useState<Status>({ key: null, error: null, inFlight: false });
+  const [last, setLast] = useState<{ url: string; data: unknown } | null>(null);
+  const tokenRef = useRef(refreshToken);
+
+  const subscribe = useCallback((onChange: () => void) => (url ? subscribeFeed(url, onChange) : () => {}), [url]);
+  const entry = useSyncExternalStore(
+    subscribe,
+    useCallback(() => (url ? peekFeed<T>(url) : undefined), [url]),
+    NO_ENTRY,
+  );
 
   useEffect(() => {
     if (!url) return;
+    const policy: FeedPolicy = { freshMs, keepMs, persist };
     let cancelled = false;
-    let controller: AbortController | null = null;
-    let lastPoll = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const forced = tokenRef.current !== refreshToken;
+    tokenRef.current = refreshToken;
 
-    const poll = async () => {
-      controller?.abort();
-      const mine = new AbortController();
-      controller = mine;
-      lastPoll = Date.now();
-      setState((s) => ({ ...s, inFlight: true }));
-      try {
-        const response = await fetch(url, { signal: mine.signal, cache: "no-store" });
-        if (!response.ok) throw new Error(await readError(response));
-        const data = (await response.json()) as T;
-        if (cancelled || mine.signal.aborted) return;
-        setState({ key: url, data, error: null, inFlight: false, updatedAt: Date.now() });
-      } catch (error) {
-        if (cancelled || mine.signal.aborted) return;
-        const message =
-          error instanceof TypeError ? "Can't reach the Outside server." : (error as Error).message;
-        setState((s) => ({ ...s, error: message, inFlight: false }));
+    const remember = (e: FeedEntry | undefined) => {
+      if (e && !cancelled) setLast({ url, data: e.data });
+    };
+    const unsubscribe = subscribeFeed(url, () => remember(peekFeed(url)));
+
+    const schedule = (ms: number) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void check(false), ms);
+    };
+
+    const check = async (force: boolean) => {
+      clearTimeout(timer);
+      const held = await loadFeed(url, policy);
+      if (cancelled) return;
+      remember(held);
+      if (!force && held && isFresh(held, policy, Date.now())) {
+        setStatus((s) => (s.key === url && !s.inFlight ? s : { key: url, error: null, inFlight: false }));
+        schedule(msUntilStale(held, policy, Date.now()));
+        return;
       }
+      // A background tab waits; `onVisible` catches up.
+      if (!force && !whenHidden && document.hidden) return;
+      setStatus((s) => ({ key: url, error: s.key === url ? s.error : null, inFlight: true }));
+      try {
+        await fetchFeed(url, policy);
+        if (cancelled) return;
+        setStatus({ key: url, error: null, inFlight: false });
+      } catch (error) {
+        if (cancelled) return;
+        setStatus({ key: url, error: (error as Error).message, inFlight: false });
+      }
+      schedule(policy.freshMs);
     };
 
-    const tick = () => {
-      if (!whenHidden && document.hidden) return;
-      void poll();
-    };
-
-    // Coming back to a tab that sat hidden past its interval: catch up now.
     const onVisible = () => {
-      if (!document.hidden && Date.now() - lastPoll >= intervalMs) void poll();
+      if (!document.hidden) void check(false);
     };
 
-    const first = setTimeout(tick, 0);
-    const timer = setInterval(tick, intervalMs);
+    const first = setTimeout(() => void check(forced), 0);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
-      controller?.abort();
       clearTimeout(first);
-      clearInterval(timer);
+      clearTimeout(timer);
+      unsubscribe();
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [url, intervalMs, whenHidden, refreshToken]);
+  }, [url, freshMs, keepMs, persist, whenHidden, refreshToken]);
 
   if (!url) return { data: null, error: null, loading: false, updatedAt: null };
-  const current = state.key === url;
-  const data = current || keepPrevious ? state.data : null;
+  const current = status.key === url;
+  const previous = keepPrevious && last ? (last.data as T) : null;
   return {
-    data,
-    error: state.error,
-    loading: state.inFlight || !current,
-    updatedAt: current ? state.updatedAt : null,
+    data: entry ? entry.data : previous,
+    error: current ? status.error : null,
+    loading: current ? status.inFlight : !entry,
+    updatedAt: entry ? entry.at : null,
   };
 }

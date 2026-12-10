@@ -31,10 +31,10 @@ import type {
   TypeVerification,
 } from "@/lib/types";
 import { PlaceForecast, usePointForecast } from "./PlaceForecast";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 import { ErrorNote, Loading, Segmented } from "./ui/controls";
 
-const MINUTE = 60 * 1000;
 const NAMES = new Map(BLEND_MODELS.map((m) => [m.key, m]));
 
 function dayLabel(day: BlendDay, index: number): string {
@@ -707,7 +707,7 @@ export function FifteenDay({
   /** A resort, or a saved place marked for skiing. */
   ski?: boolean;
 }) {
-  const feed = usePoll<SnowBlendData>(blendUrl(lat, lon, elevationFt, baseFt, topFt), 30 * MINUTE, {
+  const feed = usePoll<SnowBlendData>(blendUrl(lat, lon, elevationFt, baseFt, topFt), FEED_POLICIES.snowBlend, {
     whenHidden: false,
     refreshToken: 0,
   });

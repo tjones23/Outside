@@ -13,12 +13,12 @@ import { PlaceSheet, type PlacePoint } from "./PlaceSheet";
 import { ResortList } from "./ResortList";
 import { useLocation } from "./providers/LocationProvider";
 import { useFilteredData } from "./providers/useFilteredData";
+import { FEED_POLICIES } from "@/lib/feed-policies";
 import { usePoll } from "./providers/usePoll";
 import { useResortData } from "./providers/useResortData";
 import { tabId, tabPanelId, Tabs } from "./ui/Tabs";
 import { Button } from "./ui/controls";
 
-const MINUTE = 60 * 1000;
 const EMPTY_DEPTHS: SnotelDepth[] = [];
 const NO_ROADS: Record<string, ResortRoads> = {};
 
@@ -53,14 +53,14 @@ export function Places() {
     const moves = relinkFavorites(locations, data.resorts);
     if (moves.size > 0) relink(moves);
   }, [data, locations, relink]);
-  const depthsFeed = usePoll<SnowDepths>(hydrated ? "/api/snow-depth" : null, 30 * MINUTE, {
+  const depthsFeed = usePoll<SnowDepths>(hydrated ? "/api/snow-depth" : null, FEED_POLICIES.snowDepths, {
     whenHidden: false,
     refreshToken: 0,
   });
   // `null` while the first load is in flight, so the rows can show a spinner in place of a depth.
   const depths = depthsFeed.data?.stations ?? (depthsFeed.error ? EMPTY_DEPTHS : null);
   // Colorado resorts' drives, from COtrip — only while resorts are on screen.
-  const roadsFeed = usePoll<RoadsData>(hydrated && needResorts ? "/api/roads" : null, 5 * MINUTE, {
+  const roadsFeed = usePoll<RoadsData>(hydrated && needResorts ? "/api/roads" : null, FEED_POLICIES.roads, {
     whenHidden: false,
     refreshToken: 0,
   });
