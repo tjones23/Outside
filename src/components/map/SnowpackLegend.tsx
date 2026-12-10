@@ -1,7 +1,7 @@
 "use client";
 
 import { useLegendOpen } from "@/lib/client-store";
-import { MIN_MEDIAN_IN, NO_MEDIAN, SNOWPACK_BANDS, type SnowpackData } from "@/lib/snowpack";
+import { SNOWPACK_BANDS, type SnowpackData } from "@/lib/snowpack";
 import { stateName } from "@/lib/us-states";
 import { snowflakePath } from "./icons";
 
@@ -20,7 +20,7 @@ function Flake({ color }: { color: string }) {
 /** NRCS's snowpack bands, and the West-wide median of the stations' shares. */
 export function SnowpackLegend({ data }: { data: SnowpackData | null }) {
   const { open, toggle } = useLegendOpen("snowpack", false);
-  const pcts = (data?.stations ?? []).flatMap((s) => (s.pctMedian === null ? [] : [s.pctMedian])).sort((a, b) => a - b);
+  const pcts = (data?.stations ?? []).map((s) => s.pctMedian).sort((a, b) => a - b);
   const typical = pcts.length > 0 ? pcts[pcts.length >> 1] : null;
   const missing = data?.missing ?? [];
   return (
@@ -50,10 +50,6 @@ export function SnowpackLegend({ data }: { data: SnowpackData | null }) {
               {b.label}
             </li>
           ))}
-          <li className="flex items-center gap-2 text-muted">
-            <Flake color={NO_MEDIAN.color} />
-            Water in inches — no median, or under {MIN_MEDIAN_IN}″
-          </li>
           <li className="pt-1 text-muted-dim">
             USDA NRCS SNOTEL, yesterday&apos;s midnight reading. Early in the season small amounts swing the percentage a lot.
           </li>

@@ -70,26 +70,24 @@ describe("snowpack", () => {
     expect(() => parseSnowpack({})).toThrow();
   });
 
-  it("works out the share of median, skipping quiet stations and tiny medians", () => {
+  it("works out the share of median, skipping quiet stations and those without a median", () => {
     const ids = ["303:CO:SNTL", "1030:CO:SNTL", "1344:CO:SNTL", "500:CO:SNTL", "999:CO:SNTL"];
     const out = buildSnowpack(ids.map(station), parseSnowpack(ANSWER), NOW);
     expect(out.map((s) => [s.id, s.pctMedian])).toEqual([
       // Median 0.8″ clears the floor: 0.3 / 0.8 = 37.5, which floats to just under.
       ["303:CO:SNTL", 37],
       ["1030:CO:SNTL", 53],
-      ["1344:CO:SNTL", null],
     ]);
   });
 
-  it("leaves the percentage off a median too small to divide by", () => {
+  it("leaves off a station whose median is too small to divide by", () => {
     const readings = parseSnowpack([
       { stationTriplet: "700:UT:SNTL", data: [{ stationElement: { elementCode: "WTEQ" }, values: [{ date: "2026-11-30", value: 0.4, median: 0.1 }] }] },
     ]);
-    expect(buildSnowpack([station("700:UT:SNTL")], readings, NOW)[0]).toMatchObject({ sweIn: 0.4, medianIn: 0.1, pctMedian: null });
+    expect(buildSnowpack([station("700:UT:SNTL")], readings, NOW)).toEqual([]);
   });
 
   it("bands the way NRCS does", () => {
-    expect(snowpackBand(null)).toBe("na");
     expect(snowpackBand(12)).toBe("lt50");
     expect(snowpackBand(50)).toBe("50");
     expect(snowpackBand(89)).toBe("70");
