@@ -286,3 +286,38 @@ export function dayGlyph(day: ForecastDay): string {
   const glyphs = day.periods.map((p) => forecastGlyph(p.short, p.isDaytime));
   return glyphs.reduce((a, b) => (GLYPH_RANK.indexOf(b) < GLYPH_RANK.indexOf(a) ? b : a));
 }
+
+// --- Current conditions -----------------------------------------------------------
+
+/** What a saved place's row shows on the right when it isn't a ski place. */
+export interface CurrentWeather {
+  /** °F. */
+  temperature: number | null;
+  /** NWS's wording for the hour, "Partly Sunny". */
+  short: string;
+  isDaytime: boolean;
+  /** When the hour starts, ISO. */
+  start: string;
+}
+
+/**
+ * The cell's hourly forecast. NWS serves it at `/forecast/hourly` beside
+ * the day-and-night `/forecast`, so it's derived rather than read from
+ * `/points` — a points entry cached before this existed still works.
+ */
+export function hourlyUrl(forecastUrl: string): string {
+  return `${forecastUrl.replace(/\/+$/, "")}/hourly`;
+}
+
+/**
+ * The hourly period covering `now`, as current conditions: NWS's hourly
+ * forecast rather than a station reading, since a station can be miles off
+ * and thousands of feet away from a saved spot. Falls back to the first
+ * upcoming hour; null when the forecast has nothing from now on.
+ */
+export function currentWeather(forecast: PeriodForecast, now: number): CurrentWeather | null {
+  const live = forecast.periods.filter((p) => Date.parse(p.end) > now);
+  const hour = live.find((p) => Date.parse(p.start) <= now) ?? live[0];
+  if (!hour) return null;
+  return { temperature: hour.temperature, short: hour.short, isDaytime: hour.isDaytime, start: hour.start };
+}

@@ -573,8 +573,9 @@ export async function fetchGridAmounts(gridUrl: string): Promise<GridAmounts> {
  * Per-visitor and site-wide ceilings on forecast lookups. Each new spot is
  * up to three NWS requests under this server's shared identity, and the
  * coordinates come from the browser, so without these anyone could walk the
- * map one cache miss at a time. Opening a place counts once; an open place
- * re-polls every 15 minutes.
+ * map one cache miss at a time. Opening a place counts once, as does each
+ * non-ski row of the saved places list (for its current conditions); both
+ * re-poll every 15 minutes.
  */
 const POINT_VISITOR_WINDOW_MS = 10 * 60 * 1000;
 const POINT_VISITOR_MAX = 60;

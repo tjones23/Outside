@@ -2,7 +2,15 @@ import { cacheLife } from "next/cache";
 import { airNowHour, hourIso } from "../air-quality";
 import { buildNdfdFrames, forecastProduct, pickNdfdTimes } from "../forecast";
 import { BLEND_MODELS, type DeterministicRun, type ModelRun, type PreviousRuns } from "../openmeteo";
-import { buildDays, type GridAmounts, type PeriodForecast, type PointInfo } from "../point-forecast";
+import {
+  buildDays,
+  currentWeather,
+  hourlyUrl,
+  type CurrentWeather,
+  type GridAmounts,
+  type PeriodForecast,
+  type PointInfo,
+} from "../point-forecast";
 import { buildBlend, type BandRequest } from "../snow-blend";
 import { buildPast } from "../snow-past";
 import { verify } from "../snow-verify";
@@ -445,6 +453,31 @@ export async function getPointForecast(lat: number, lon: number, now: number): P
       amountsMissing: !grid.ok,
     },
   };
+}
+
+/** A cell's hourly forecast. Same lifetime as the day-and-night wording: a new hour every hour. */
+async function getHourly(forecastUrl: string): Promise<Fetched<PeriodForecast>> {
+  "use cache";
+  try {
+    const value = await fetchPeriods(hourlyUrl(forecastUrl));
+    cacheLife("pointForecast");
+    return { ok: true, value };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/**
+ * A spot's conditions this hour, for a saved place's row. Not itself cached:
+ * the hour is picked at `now` from the cached hourly forecast. `null` when
+ * NWS has no hour from now on.
+ */
+export async function getCurrentWeather(lat: number, lon: number, now: number): Promise<Fetched<CurrentWeather | null>> {
+  const point = await getPoint(lat, lon);
+  if (!point.ok) return point;
+  const hourly = await getHourly(point.value.forecastUrl);
+  if (!hourly.ok) return hourly;
+  return { ok: true, value: currentWeather(hourly.value, now) };
 }
 
 /** Keep each model's run about as long as the model takes to run again. */
