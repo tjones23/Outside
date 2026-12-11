@@ -1,15 +1,21 @@
+import { ECMWF_MAX_NATIVE_ZOOM, type EcmwfView } from "./ecmwf-render";
 import type { ForecastFrames, ForecastProductId, RadarFrame } from "./types";
 
 /**
  * Forecast animations — what the weather is predicted to do, frame by frame.
  *
- * Two free, keyless sources:
+ * Three free, keyless sources:
  *
  * - **HRRR simulated radar** from the Iowa Environmental Mesonet, which renders
  *   NOAA's High-Resolution Rapid Refresh model (3 km, run hourly) as map tiles,
  *   every 15 minutes out to 18 hours. Outside steps through it hourly. IEM
  *   publishes a small JSON per forecast minute naming the run behind it, so
  *   each frame carries its own valid time even while a new run is landing.
+ *
+ * - **ECMWF's IFS**, the European global model, drawn by this server from its
+ *   open data as precipitation colored rain, snow, mix or ice: a forecast
+ *   radar loop and a running total, out to ten days (`ecmwf.ts`,
+ *   `ecmwf-render.ts`).
  *
  * - **The National Digital Forecast Database** (NWS's official gridded
  *   forecast, which forecasters build from the models) over its WMS:
@@ -28,6 +34,8 @@ export interface ForecastProductInfo {
   maxNativeZoom: number;
   /** The NDFD WMS layer and element, for NWS forecast products. */
   ndfd?: { layer: string; element: string };
+  /** Which view of ECMWF's precipitation, for ECMWF products (drawn by this server). */
+  ecmwf?: EcmwfView;
 }
 
 export const FORECAST_PRODUCTS: readonly ForecastProductInfo[] = [
@@ -39,6 +47,8 @@ export const FORECAST_PRODUCTS: readonly ForecastProductInfo[] = [
   { id: "ndfd-pop", name: "Chance of rain (12-hour)", source: "NWS forecast (NDFD)", units: "%", maxNativeZoom: 8, ndfd: { layer: "ndfd.conus.pop12", element: "pop12" } },
   { id: "ndfd-sky", name: "Cloud cover", source: "NWS forecast (NDFD)", units: "%", maxNativeZoom: 8, ndfd: { layer: "ndfd.conus.sky", element: "sky" } },
   { id: "ndfd-snow", name: "Snow (6-hour total)", source: "NWS forecast (NDFD)", units: "inches", maxNativeZoom: 8, ndfd: { layer: "ndfd.conus.snowamt", element: "snowamt" } },
+  { id: "ecmwf-rate", name: "Future rain & snow (ECMWF)", source: "ECMWF IFS open data", units: "inches an hour", maxNativeZoom: ECMWF_MAX_NATIVE_ZOOM, ecmwf: "rate" },
+  { id: "ecmwf-total", name: "Precip total, 10 days (ECMWF)", source: "ECMWF IFS open data", units: "inches of water from now", maxNativeZoom: ECMWF_MAX_NATIVE_ZOOM, ecmwf: "total" },
 ];
 
 const BY_ID = new Map(FORECAST_PRODUCTS.map((p) => [p.id, p]));

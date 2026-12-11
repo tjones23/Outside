@@ -614,7 +614,9 @@ export type ForecastProductId =
   | "ndfd-qpf"
   | "ndfd-sky"
   | "ndfd-pop"
-  | "ndfd-snow";
+  | "ndfd-snow"
+  | "ecmwf-total"
+  | "ecmwf-rate";
 
 export interface ForecastFrames {
   product: ForecastProductId;
@@ -623,6 +625,8 @@ export interface ForecastFrames {
   /** Unix seconds of the model run behind the newest frames, when known. */
   runTime: number | null;
   attribution: string;
+  /** Frames this server draws are still being fetched: poll again soon. */
+  pending?: boolean;
 }
 
 // --- Wind -----------------------------------------------------------------------

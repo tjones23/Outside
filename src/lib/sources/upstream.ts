@@ -501,6 +501,7 @@ export async function fetchHrrrFrames(): Promise<ForecastFrames> {
 /** A product's frames as of `now` — uncached, for `check:sources`. */
 export async function fetchForecast(id: ForecastProductId, now: number): Promise<ForecastFrames> {
   const product = forecastProduct(id);
+  if (product.ecmwf) throw new Error("ECMWF frames come from this server's ECMWF store, not a fetch");
   if (!product.ndfd) return fetchHrrrFrames();
   return buildNdfdFrames(product, pickNdfdTimes(await fetchNdfdTimes(product.ndfd.layer), now));
 }

@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { airNowHour, hourIso } from "../air-quality";
 import { buildNdfdFrames, forecastProduct, pickNdfdTimes } from "../forecast";
+import { ecmwfForecast } from "./ecmwf-frames";
 import { BLEND_MODELS, type DeterministicRun, type ModelRun, type PreviousRuns } from "../openmeteo";
 import {
   buildDays,
@@ -321,6 +322,7 @@ async function getNdfdTimes(layer: string): Promise<Fetched<string[]>> {
  */
 export async function getForecast(id: ForecastProductId, now: number): Promise<Fetched<ForecastFrames>> {
   const product = forecastProduct(id);
+  if (product.ecmwf) return ecmwfForecast(id, product.ecmwf, now);
   if (!product.ndfd) return getHrrrFrames();
   const times = await getNdfdTimes(product.ndfd.layer);
   if (!times.ok) return times;

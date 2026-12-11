@@ -181,7 +181,7 @@ async function refresh(nowMs: number): Promise<void> {
     for (const step of wanted) {
       if (have.has(step)) continue;
       try {
-        await storeStep(run, step);
+        await withRetries(() => storeStep(run, step));
         have.add(step);
         notify();
       } catch (error) {
@@ -214,13 +214,25 @@ async function storeStep(run: number, step: number): Promise<void> {
   const index = await fetchEcmwfIndex(run, step);
   if (index === null) throw new Error("its index isn't published");
   const ranges = parseEcmwfIndex(index, step);
-  const fields = Object.fromEntries(
-    await Promise.all(
-      ECMWF_PARAMS.map(async (param) => [param, cropField(parseCcsdsGrib2(await fetchEcmwfField(run, step, ranges[param])))] as const),
-    ),
-  ) as Record<EcmwfParam, Float32Array>;
+  // One field at a time: the portal drops connections when asked for several at once.
+  const fields = {} as Record<EcmwfParam, Float32Array>;
+  for (const param of ECMWF_PARAMS) fields[param] = cropField(parseCcsdsGrib2(await fetchEcmwfField(run, step, ranges[param])));
   const bytes = encodeStep({ tp: toMillimetres(fields.tp), sf: toMillimetres(fields.sf), ptype: ptypeCodes(fields.ptype) });
   await writeAtomic(runDir(run), `${step}.bin`, await deflateAsync(bytes));
+}
+
+/** Waits before each retry of a step: the portal's dropped connections usually clear within seconds. */
+const RETRY_WAITS_MS = [2_000, 8_000];
+
+async function withRetries<T>(fn: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (attempt >= RETRY_WAITS_MS.length) throw error;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_WAITS_MS[attempt]));
+    }
+  }
 }
 
 async function writeAtomic(dir: string, name: string, data: Uint8Array | string): Promise<void> {
