@@ -6,7 +6,8 @@
  * Shapes come from OpenSkiMap's run and lift exports, which are
  * OpenStreetMap data (© OpenStreetMap contributors, ODbL). Resort ids are
  * OpenSkiMap's ski area ids, so a run belongs to a resort when OpenSkiMap
- * lists that area among the run's `skiAreas`.
+ * lists that area (or one of the resort's `skiAreas`, where the entry names
+ * them) among the run's `skiAreas`.
  *
  * The exports are close to a gigabyte, one feature per line, so they're read
  * line by line rather than parsed whole.
@@ -19,7 +20,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
-import { TRAIL_MAP_RESORTS, type TrailMapProps } from "../src/lib/trail-map";
+import { TRAIL_MAP_RESORTS, trailMapSkiAreas, type TrailMapProps } from "../src/lib/trail-map";
 
 const RUNS = "https://tiles.openskimap.org/geojson/runs.geojson";
 const LIFTS = "https://tiles.openskimap.org/geojson/lifts.geojson";
@@ -80,22 +81,26 @@ const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null
 
 async function collect(
   url: string,
-  wanted: Set<string>,
+  /** Ski area id → the resorts drawn from it. */
+  wanted: Map<string, string[]>,
   out: Map<string, Feature<Geometry, TrailMapProps>[]>,
   toProps: (p: Record<string, unknown>) => TrailMapProps | null,
 ): Promise<void> {
   for await (const f of features(url)) {
-    const ids = skiAreaIds(f.properties ?? {}).filter((id) => wanted.has(id));
-    if (ids.length === 0 || !f.geometry) continue;
+    const resorts = new Set(skiAreaIds(f.properties ?? {}).flatMap((id) => wanted.get(id) ?? []));
+    if (resorts.size === 0 || !f.geometry) continue;
     const props = toProps(f.properties ?? {});
     const geometry = trimGeometry(f.geometry);
     if (!props || !geometry) continue;
-    for (const id of ids) out.get(id)!.push({ type: "Feature", geometry, properties: props });
+    for (const id of resorts) out.get(id)!.push({ type: "Feature", geometry, properties: props });
   }
 }
 
 async function main(): Promise<void> {
-  const wanted = new Set(TRAIL_MAP_RESORTS);
+  const wanted = new Map<string, string[]>();
+  for (const resort of TRAIL_MAP_RESORTS) {
+    for (const area of trailMapSkiAreas(resort)) wanted.set(area, [...(wanted.get(area) ?? []), resort]);
+  }
   const out = new Map(TRAIL_MAP_RESORTS.map((id) => [id, [] as Feature<Geometry, TrailMapProps>[]]));
 
   await collect(RUNS, wanted, out, (p) => {
