@@ -654,6 +654,22 @@ export interface WindManifest {
   attribution: string;
 }
 
+// --- ECMWF precipitation --------------------------------------------------------
+
+export interface EcmwfManifest {
+  /** The run shown, Unix seconds; null until one is fetched. */
+  run: number | null;
+  /** Its forecast steps on hand, hours from the run, ascending; valid time = run + step · 3600. */
+  steps: number[];
+  /** All of the run's steps are in: totals over the whole period are final. */
+  complete: boolean;
+  /** Every step's grid: the north-west point, spacing in degrees, size. */
+  grid: { west: number; north: number; step: number; width: number; height: number };
+  /** Steps are still being fetched: poll again soon. */
+  pending: boolean;
+  attribution: string;
+}
+
 // --- Wildfire -----------------------------------------------------------------
 
 /** A wildfire that isn't out yet, from NIFC's interagency record (WFIGS). */

@@ -24,6 +24,7 @@ import {
 import { nominatimUrl, parseNominatim } from "../geocode";
 import { mrmsFileUrl, type MrmsProduct } from "../mrms";
 import { windFileUrl, windRunCheckUrl } from "../wind";
+import { ecmwfFileStem, type ByteRange } from "../ecmwf";
 import {
   BLEND_MODELS,
   gaugeHindcastUrl,
@@ -210,11 +211,11 @@ export class UpstreamError extends Error {
   }
 }
 
-async function get(url: string, accept: string, timeoutMs = TIMEOUT_MS): Promise<Response> {
+async function get(url: string, accept: string, timeoutMs = TIMEOUT_MS, headers: Record<string, string> = {}): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(url, {
-      headers: { "User-Agent": userAgent(), Accept: accept },
+      headers: { ...headers, "User-Agent": userAgent(), Accept: accept },
       signal: AbortSignal.timeout(timeoutMs),
       // Caching is `use cache`'s job; don't let fetch add a second layer.
       cache: "no-store",
@@ -544,6 +545,38 @@ export async function fetchWindFile(model: WindModelId, run: number, hour: numbe
     if (isMissing(error)) return null;
     throw error;
   }
+}
+
+/**
+ * One step's `.index` from ECMWF's open data, or null if it isn't there — the
+ * run isn't published yet, or has rolled off (the portal keeps a few days).
+ */
+export async function fetchEcmwfIndex(run: number, step: number): Promise<string | null> {
+  try {
+    const response = await get(`${ecmwfFileStem(run, step)}.index`, "application/json, text/plain, */*", 30_000);
+    return await response.text();
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
+  }
+}
+
+/** One field of a step's GRIB2 file, by the byte range its index gives. */
+export async function fetchEcmwfField(run: number, step: number, range: ByteRange): Promise<Uint8Array> {
+  const url = `${ecmwfFileStem(run, step)}.grib2`;
+  const response = await get(url, "application/octet-stream, */*", 60_000, {
+    Range: `bytes=${range.offset}-${range.offset + range.length - 1}`,
+  });
+  // A server that ignores Range answers 200 with the whole ~120 MB file: drop it unread.
+  if (response.status !== 206) {
+    await response.body?.cancel();
+    throw new UpstreamError(url, response.status, `${new URL(url).host} ignored the byte range`);
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length !== range.length) {
+    throw new UpstreamError(url, response.status, `${new URL(url).host} sent ${bytes.length} bytes, not the ${range.length} asked for`);
+  }
+  return bytes;
 }
 
 // --- A place's 7-day forecast --------------------------------------------------
