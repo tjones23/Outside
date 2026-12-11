@@ -603,18 +603,21 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
 
 const hex = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
 
-/** PLTE and tRNS for the palette: index 0 clear, then each kind's scale in `PRECIP_KINDS` order. */
-const PALETTE_CHUNKS = (() => {
-  const colors = [[0, 0, 0], ...PRECIP_KINDS.flatMap((kind) => PRECIP_SCALES[kind].map(([, c]) => hex(c)))];
-  const alpha = colors.map((_, i) => (i === 0 ? 0 : 255));
-  return [chunk("PLTE", Uint8Array.from(colors.flat())), chunk("tRNS", Uint8Array.from(alpha))];
-})();
+/** PLTE and tRNS chunks for a palette of `#rrggbb` colors after index 0, which is clear. */
+export function paletteChunks(colors: readonly string[]): Uint8Array[] {
+  const rgb = [[0, 0, 0], ...colors.map(hex)];
+  const alpha = rgb.map((_, i) => (i === 0 ? 0 : 255));
+  return [chunk("PLTE", Uint8Array.from(rgb.flat())), chunk("tRNS", Uint8Array.from(alpha))];
+}
+
+/** The radar's palette: index 0 clear, then each kind's scale in `PRECIP_KINDS` order. */
+const PALETTE_CHUNKS = paletteChunks(PRECIP_KINDS.flatMap((kind) => PRECIP_SCALES[kind].map(([, c]) => c)));
 
 const PNG_SIGNATURE = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
-/** A palette PNG from deflated `scanlines`. */
-export function indexedPng(width: number, height: number, deflated: Uint8Array): Uint8Array {
-  return pngFile(width, height, 3, PALETTE_CHUNKS, deflated);
+/** A palette PNG from deflated `scanlines`: the radar's palette unless `palette` (from `paletteChunks`) is given. */
+export function indexedPng(width: number, height: number, deflated: Uint8Array, palette: Uint8Array[] = PALETTE_CHUNKS): Uint8Array {
+  return pngFile(width, height, 3, palette, deflated);
 }
 
 /** An 8-bit RGB PNG from deflated rows of three bytes a pixel, each row led by a 0 filter byte. */

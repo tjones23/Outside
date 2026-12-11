@@ -195,8 +195,9 @@ export function FiltersPanel({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       <p className="mt-1.5 text-xs text-muted-dim">
-        Future radar is NOAA&apos;s HRRR model, 18 hours ahead hour by hour. The rest are the National Weather
-        Service&apos;s forecast, a week ahead.
+        Future radar is NOAA&apos;s HRRR model, 18 hours ahead hour by hour. The ECMWF ones are the European
+        model&apos;s rain and snow out to ten days: as a loop, or adding up from now. The rest are the National
+        Weather Service&apos;s forecast, a week ahead.
       </p>
       {imagery !== "off" && (
         <Slider

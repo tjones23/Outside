@@ -614,7 +614,9 @@ export type ForecastProductId =
   | "ndfd-qpf"
   | "ndfd-sky"
   | "ndfd-pop"
-  | "ndfd-snow";
+  | "ndfd-snow"
+  | "ecmwf-total"
+  | "ecmwf-rate";
 
 export interface ForecastFrames {
   product: ForecastProductId;
@@ -623,6 +625,8 @@ export interface ForecastFrames {
   /** Unix seconds of the model run behind the newest frames, when known. */
   runTime: number | null;
   attribution: string;
+  /** Frames this server draws are still being fetched: poll again soon. */
+  pending?: boolean;
 }
 
 // --- Wind -----------------------------------------------------------------------
@@ -650,6 +654,22 @@ export interface WindManifest {
   /** Every frame's grid: pixel centers of the north-west corner, spacing in degrees, size. */
   grid: { west: number; north: number; step: number; width: number; height: number };
   /** Frames are still being drawn: poll again soon. */
+  pending: boolean;
+  attribution: string;
+}
+
+// --- ECMWF precipitation --------------------------------------------------------
+
+export interface EcmwfManifest {
+  /** The run shown, Unix seconds; null until one is fetched. */
+  run: number | null;
+  /** Its forecast steps on hand, hours from the run, ascending; valid time = run + step · 3600. */
+  steps: number[];
+  /** All of the run's steps are in: totals over the whole period are final. */
+  complete: boolean;
+  /** Every step's grid: the north-west point, spacing in degrees, size. */
+  grid: { west: number; north: number; step: number; width: number; height: number };
+  /** Steps are still being fetched: poll again soon. */
   pending: boolean;
   attribution: string;
 }

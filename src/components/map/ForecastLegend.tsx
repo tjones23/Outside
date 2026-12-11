@@ -4,10 +4,12 @@ import { useLegendOpen } from "@/lib/client-store";
 import { forecastProduct, ndfdLegendUrl, REFLECTIVITY_STOPS } from "@/lib/forecast";
 import { formatDateTime } from "@/lib/format";
 import type { ForecastFrames, ForecastProductId } from "@/lib/types";
+import { EcmwfScales } from "./EcmwfLegend";
 
 /**
- * What the forecast colors mean. HRRR uses the familiar radar scale, drawn
- * here; NDFD's scales come as images from NWS's own map viewer.
+ * What the forecast colors mean. HRRR uses the familiar radar scale and ECMWF
+ * the rain/snow radar's scales by amount, both drawn here; NDFD's scales come
+ * as images from NWS's own map viewer.
  */
 export function ForecastLegend({ id, data }: { id: ForecastProductId; data: ForecastFrames | null }) {
   const { open, toggle } = useLegendOpen("forecast", true);
@@ -28,7 +30,9 @@ export function ForecastLegend({ id, data }: { id: ForecastProductId; data: Fore
       </button>
       {open && (
         <div className="mt-1.5">
-          {product.ndfd ? (
+          {product.ecmwf ? (
+            <EcmwfScales view={product.ecmwf} />
+          ) : product.ndfd ? (
             // A plain <img>: it's NWS's legend, not an asset Next can optimize.
             // eslint-disable-next-line @next/next/no-img-element
             <img

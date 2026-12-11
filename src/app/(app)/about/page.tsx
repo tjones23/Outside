@@ -41,6 +41,11 @@ const SOURCES = [
     what: "Future radar: the High-Resolution Rapid Refresh model's simulated reflectivity, hour by hour for the next 18 hours, from the latest hourly run.",
   },
   {
+    name: "ECMWF open data (IFS)",
+    href: "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+    what: "The European Centre for Medium-Range Weather Forecasts' global model, run twice a day: precipitation out to ten days, as a forecast radar loop and as the running total from now, colored rain, snow, mix or ice. This server fetches just the precipitation fields from each run and draws them into map tiles itself, only while someone is looking. Data CC BY 4.0.",
+  },
+  {
     name: "National Digital Forecast Database",
     href: "https://digital.weather.gov/",
     what: "The National Weather Service's gridded forecast for the next week: temperature, feels-like, gusts, rain, rain chance, cloud cover and snow.",

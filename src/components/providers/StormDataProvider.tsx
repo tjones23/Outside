@@ -102,11 +102,15 @@ export function StormDataProvider({ children }: { children: ReactNode }) {
     whenHidden: false,
     refreshToken,
   });
+  // Products this server draws (ECMWF) fill in over a few minutes the first time: poll faster until they're done.
+  const [forecastPending, setForecastPending] = useState(false);
   const forecast = usePoll<ForecastFrames>(
     filters.forecastProduct ? `/api/forecast?product=${filters.forecastProduct}` : null,
-    10 * MINUTE,
+    forecastPending ? 15 * SECOND : 10 * MINUTE,
     { whenHidden: false, refreshToken },
   );
+  const forecastPendingNow = forecast.data?.pending ?? false;
+  if (forecastPendingNow !== forecastPending) setForecastPending(forecastPendingNow);
 
   const fires = usePoll<WildfireData>(filters.showFires ? "/api/fires" : null, 5 * MINUTE, {
     whenHidden: false,
