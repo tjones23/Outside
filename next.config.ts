@@ -98,8 +98,17 @@ const nextConfig: NextConfig = {
     // The same with a state that failed to load: try again in a few minutes.
     snowpackPartial: { stale: MINUTE, revalidate: 10 * MINUTE, expire: HOUR },
     // A resort's own snow report and lift status. Patrol updates the report
-    // early each morning; lifts open, hold and close through the day.
-    resortConditions: { stale: MINUTE, revalidate: 10 * MINUTE, expire: HOUR },
+    // early each morning; lifts go from scheduled to open around opening
+    // time and open, hold and close through the day, and the resorts' feeds
+    // follow within minutes.
+    //
+    // `expire` is kept short on purpose. Past `revalidate`, a request gets
+    // the old entry while a fresh one loads behind it; only past `expire`
+    // does it wait for fresh data. Mostly one person looks at a resort, now
+    // and then, so with a long `expire` each visit was shown what was true at
+    // the previous one: lifts still "scheduled" an hour after they opened.
+    // Past 5 minutes the request waits instead (a couple of seconds).
+    resortConditions: { stale: MINUTE, revalidate: 2 * MINUTE, expire: 5 * MINUTE },
     // Resort webcams: Roundshot captures every ten minutes, and YouTube
     // refreshes a live thumbnail every few. A CamStreamer cam can switch
     // streams, and an HDRelay cam can go dark, at any time.
