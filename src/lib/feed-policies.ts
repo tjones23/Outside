@@ -43,9 +43,11 @@ export const FEED_POLICIES = {
   // Every SNOTEL station's latest depth, for the resort list's badges.
   snowDepths: { freshMs: 30 * MINUTE, keepMs: 6 * HOUR, persist: true },
   // A resort's own report: the snow report lands early each morning, but
-  // lifts open, hold and close through the day. A copy more than a few hours
-  // old says too little about what's spinning now to show even for a moment.
-  resortConditions: { freshMs: 10 * MINUTE, keepMs: 3 * HOUR, persist: true },
+  // lifts open, hold and close through the day. The server's copy is at most
+  // 5 minutes old (its `expire`), so polling every 5 catches each change
+  // within minutes. A copy more than a few hours old says too little about
+  // what's spinning now to show even for a moment.
+  resortConditions: { freshMs: 5 * MINUTE, keepMs: 3 * HOUR, persist: true },
   // Webcam stills refresh every few to ten minutes at the source.
   webcams: { freshMs: 5 * MINUTE, keepMs: 30 * MINUTE, persist: true },
   // COtrip closures, chain laws and travel times change minute to minute.
