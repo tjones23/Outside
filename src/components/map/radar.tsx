@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { formatClock, formatDayClock } from "@/lib/format";
 import {
   carryOver,
-  grow,
+  growBy,
   restartFrom,
   single,
   startOf,
@@ -30,9 +30,10 @@ export type { LoadOrder } from "@/lib/frame-window";
  * crossfade passes through both half-shown, and the map would dim and flash
  * on every step.
  *
- * Frames are mounted one after another (see `lib/frame-window.ts`), so the
+ * Frames are mounted a few at a time (see `lib/frame-window.ts`), so the
  * first view isn't a wall of tile requests and the starting frame shows
- * first. The loop only plays once every frame is mounted and has its tiles
+ * first: this server's in batches of `PRELOAD_BATCH`, someone else's one by
+ * one. The loop only plays once every frame is mounted and has its tiles
  * for the view: until then it holds the frame on screen, rather than
  * flicking through frames that are still blank.
  *
@@ -52,8 +53,14 @@ const HOLD_MS = 1800;
 const FADE_MS = 250;
 /** The longest playback waits on tiles after a move before playing what it has. */
 const MAX_HOLD_MS = 10_000;
-/** Pause between one frame having its tiles and mounting the next. */
+/** Pause between one batch of frames having its tiles and mounting the next. */
 const PRELOAD_GAP_MS = { own: 100, rateLimited: 700 };
+/**
+ * Frames mounted at once. This server's tiles take milliseconds to draw, so
+ * a long loop (ECMWF's ~50 rate frames) loads in a fraction of the time it
+ * would one by one; a batch's tiles still all come before the next starts.
+ */
+const PRELOAD_BATCH = { own: 6, rateLimited: 1 };
 
 /** How a frame gives way to the next: crossfading, or the next fading in on top before the last goes. */
 export type FrameFade = "cross" | "over";
@@ -79,7 +86,7 @@ export interface FramePlayback {
   setBuffering: (buffering: boolean) => void;
   setPlaying: (playing: boolean) => void;
   seek: (index: number) => void;
-  /** Frame `edge` has its tiles: mount the next one. */
+  /** The frames up to `edge` have their tiles: mount the next batch. */
   loadNext: (edge: number) => void;
   viewChanged: () => void;
 }
@@ -157,10 +164,11 @@ export function useFramePlayback(
     (from: number) =>
       setState((prev) => {
         const s = current(prev);
-        const w = s.window.edge === from ? grow(s.window, count, order) : null;
+        const batch = rateLimited ? PRELOAD_BATCH.rateLimited : PRELOAD_BATCH.own;
+        const w = s.window.edge === from ? growBy(s.window, count, order, batch) : null;
         return w ? { ...s, window: w } : s;
       }),
-    [current, count, order],
+    [current, count, order, rateLimited],
   );
   const viewChanged = useCallback(
     () =>
@@ -293,17 +301,23 @@ export function FrameLayer({
 
   const edgeFrame = frames[edge];
 
-  // Once the most recently mounted frame has its tiles, queue the next one.
-  // MapLibre reports a source's progress as `sourcedata` events; a view that
-  // needed no tiles, or whose tiles landed before this ran, is loaded already.
+  const mounted = frames
+    .slice(lo, hi + 1)
+    .map(frameSource)
+    .join("\n");
+
+  // Once every mounted frame (the latest batch among them) has its tiles,
+  // queue the next batch. MapLibre reports a source's progress as
+  // `sourcedata` events; a view that needed no tiles, or whose tiles landed
+  // before this ran, is loaded already.
   useEffect(() => {
     if (!edgeFrame || !loading) return;
-    const id = frameSource(edgeFrame);
+    const ids = mounted.split("\n");
     const gap = rateLimited ? PRELOAD_GAP_MS.rateLimited : PRELOAD_GAP_MS.own;
     let timer: number | undefined;
     let queued = false;
     const check = () => {
-      if (queued || !map.getSource(id) || !map.isSourceLoaded(id)) return;
+      if (queued || !ids.every((id) => map.getSource(id) && map.isSourceLoaded(id))) return;
       queued = true;
       timer = window.setTimeout(() => loadNext(edge), gap);
     };
@@ -315,16 +329,12 @@ export function FrameLayer({
       map.off("idle", check);
       window.clearTimeout(timer);
     };
-  }, [map, edgeFrame, edge, loading, rateLimited, view, loadNext]);
+  }, [map, edgeFrame, edge, mounted, loading, rateLimited, view, loadNext]);
 
   // Whether every mounted frame has its tiles for the view, kept up to date
   // as the map moves: a pan or zoom sets them all fetching again, and
   // playback holds until they're in. (A tile that failed counts as in; one
   // that never answers gives up the hold after `MAX_HOLD_MS`.)
-  const mounted = frames
-    .slice(lo, hi + 1)
-    .map(frameSource)
-    .join("\n");
   useEffect(() => {
     const ids = mounted.split("\n");
     let since: number | null = null;

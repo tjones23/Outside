@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carryOver, grow, restartFrom, single, startOf, step, type FrameWindow } from "./frame-window";
+import { carryOver, grow, growBy, restartFrom, single, startOf, step, type FrameWindow } from "./frame-window";
 
 /** Every window `grow` passes through from `w`, as [lo, hi] pairs. */
 function growth(w: FrameWindow, count: number, order: "newest-first" | "oldest-first"): [number, number][] {
@@ -72,5 +72,18 @@ describe("restartFrom", () => {
 
   it("goes back to the start when that time is gone", () => {
     expect(restartFrom([100, 200], 0, [300, 400], "oldest-first")).toEqual({ window: single(0), index: 0 });
+  });
+});
+
+describe("growBy", () => {
+  it("adds several frames as grow would, one at a time", () => {
+    expect(growBy(single(2), 6, "oldest-first", 2)).toEqual({ lo: 2, hi: 4, edge: 4 });
+    expect(growBy({ lo: 2, hi: 4, edge: 4 }, 6, "oldest-first", 3)).toEqual({ lo: 0, hi: 5, edge: 0 });
+    expect(growBy(single(5), 6, "newest-first", 4)).toEqual({ lo: 1, hi: 5, edge: 1 });
+  });
+
+  it("stops at the ends", () => {
+    expect(growBy({ lo: 1, hi: 5, edge: 1 }, 6, "newest-first", 4)).toEqual({ lo: 0, hi: 5, edge: 0 });
+    expect(growBy({ lo: 0, hi: 5, edge: 0 }, 6, "newest-first", 4)).toBeNull();
   });
 });
