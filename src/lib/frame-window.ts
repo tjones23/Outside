@@ -3,8 +3,8 @@
  * behind `components/map/radar.tsx`, kept pure so it tests without a map.
  *
  * The mounted frames are always one contiguous run, `lo` through `hi`. It
- * starts as a single frame and grows one frame at a time, each joining once
- * the last one (`edge`) has its tiles: forward first for a forecast, back
+ * starts as a single frame and grows a few frames at a time (one, for
+ * someone else's servers), each batch joining once the last has its tiles: forward first for a forecast, back
  * into the past first for radar, then the other way once that end is reached.
  */
 
@@ -37,6 +37,20 @@ export function grow(w: FrameWindow, count: number, order: LoadOrder): FrameWind
   const back = w.lo > 0 ? { ...w, lo: w.lo - 1, edge: w.lo - 1 } : null;
   const forward = w.hi < count - 1 ? { ...w, hi: w.hi + 1, edge: w.hi + 1 } : null;
   return order === "newest-first" ? (back ?? forward) : (forward ?? back);
+}
+
+/**
+ * The window with up to `n` more frames, grown as `grow` would one at a time;
+ * `edge` is the last added. Null when all `count` are mounted.
+ */
+export function growBy(w: FrameWindow, count: number, order: LoadOrder, n: number): FrameWindow | null {
+  let out: FrameWindow | null = null;
+  for (let k = 0; k < n; k++) {
+    const next = grow(out ?? w, count, order);
+    if (!next) break;
+    out = next;
+  }
+  return out;
 }
 
 /** The next frame to show: one step on, wrapping from `hi` to `lo`. */
