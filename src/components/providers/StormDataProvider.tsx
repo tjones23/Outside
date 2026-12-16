@@ -20,6 +20,9 @@ import type {
 } from "@/lib/types";
 import { usePoll, type Feed } from "./usePoll";
 
+/** The browser's time zone: the ECMWF daily totals land on 9 a.m. here. */
+const TIME_ZONE = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 /**
  * The storm feeds, polled from the server's `/api/*` routes.
  *
@@ -105,7 +108,9 @@ export function StormDataProvider({ children }: { children: ReactNode }) {
   // Products this server draws (ECMWF) fill in over a few minutes the first time: poll faster until they're done.
   const [forecastPending, setForecastPending] = useState(false);
   const forecast = usePoll<ForecastFrames>(
-    filters.forecastProduct ? `/api/forecast?product=${filters.forecastProduct}` : null,
+    filters.forecastProduct
+      ? `/api/forecast?product=${filters.forecastProduct}&tz=${encodeURIComponent(TIME_ZONE)}`
+      : null,
     forecastPending ? 15 * SECOND : 10 * MINUTE,
     { whenHidden: false, refreshToken },
   );

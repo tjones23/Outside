@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseCcsdsGrib2, type CcsdsField } from "./ccsds";
 import {
+  bracketHour,
   cropField,
   decodeStep,
   ECMWF_MAX_STEP,
@@ -9,6 +10,7 @@ import {
   ecmwfFileStem,
   ecmwfGrid,
   encodeStep,
+  interpolateStep,
   parseEcmwfIndex,
   PTYPE,
   PTYPE_MISSING,
@@ -133,5 +135,24 @@ describe("stored steps", () => {
     const back = decodeStep(encodeStep(step), 3);
     expect(back).toEqual(step);
     expect(() => decodeStep(encodeStep(step), 4)).toThrow("bytes");
+  });
+});
+
+describe("between steps", () => {
+  it("brackets an hour by the steps around it", () => {
+    expect(bracketHour(9)).toEqual({ a: 9, b: 9, t: 0 });
+    expect(bracketHour(16)).toEqual({ a: 15, b: 18, t: 1 / 3 });
+    expect(bracketHour(160)).toEqual({ a: 156, b: 162, t: 4 / 6 });
+    expect(bracketHour(2)).toBeNull();
+    expect(bracketHour(241)).toBeNull();
+  });
+
+  it("spreads what falls evenly between them, with the later type", () => {
+    const a = { tp: Float32Array.from([0, 4]), sf: Float32Array.from([0, 2]), ptype: Uint8Array.from([0, 1]) };
+    const b = { tp: Float32Array.from([3, 10]), sf: Float32Array.from([3, 2]), ptype: Uint8Array.from([5, 1]) };
+    const mid = interpolateStep(a, b, 1 / 3);
+    expect([...mid.tp]).toEqual([1, 6]);
+    expect([...mid.sf]).toEqual([1, 2]);
+    expect(mid.ptype).toBe(b.ptype);
   });
 });

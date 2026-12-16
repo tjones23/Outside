@@ -1,4 +1,4 @@
-import { PTYPE, ecmwfGrid, type EcmwfGrid, type EcmwfStep } from "./ecmwf";
+import { bracketHour, PTYPE, ecmwfGrid, type EcmwfGrid, type EcmwfStep } from "./ecmwf";
 import { latToPixel, lonToPixel, pixelToLat, pixelToLon, TILE_SIZE, type LatLonGrid } from "./mrms";
 import { PRECIP_SCALES } from "./precip-type";
 import type { RadarFrame } from "./types";
@@ -6,8 +6,9 @@ import type { RadarFrame } from "./types";
 /**
  * ECMWF precipitation as map tiles, in two views:
  *
- * - **total** — everything forecast to fall from now until each step: the
- *   loop grows into the ten-day total. Its colors are liquid amounts.
+ * - **total** — everything forecast to fall from now until 9 a.m. each
+ *   morning, one frame a day: the loop grows into the ten-day total. Its
+ *   colors are liquid amounts.
  * - **rate** — the average rate over the period ending at each step (3 or 6
  *   hours), like a radar loop of the forecast.
  *
@@ -125,13 +126,56 @@ export function ecmwfPaletteIndex(view: EcmwfView, amountMm: number, kind: numbe
   return (kind - 1) * LEVELS + level + 1;
 }
 
-/** The frames to show from a run's steps on hand at `nowMs`, and their tile URLs. */
-export function ecmwfFrames(view: EcmwfView, run: number, steps: readonly number[], nowMs: number): RadarFrame[] {
-  const shown = framesToShow(run, steps, nowMs);
-  return shown.map(({ from, to }) => ({
-    time: run + to * 3600,
-    url: ecmwfTileUrl(view, run, view === "total" ? shown.base : from, to),
-  }));
+/**
+ * The frames to show from a run's steps on hand at `nowMs`, and their tile
+ * URLs: for rates, every step (thinned as `framesToShow` says); for totals,
+ * one a day at `DAILY_TOTAL_HOUR` in `timeZone`, all measured from the same
+ * base.
+ */
+export function ecmwfFrames(view: EcmwfView, run: number, steps: readonly number[], nowMs: number, timeZone = "UTC"): RadarFrame[] {
+  if (view === "total") {
+    const { base, hours } = dailyTotals(run, steps, nowMs, timeZone);
+    return hours.map((to) => ({ time: run + to * 3600, url: ecmwfTileUrl(view, run, base, to) }));
+  }
+  return framesToShow(run, steps, nowMs).map(({ from, to }) => ({ time: run + to * 3600, url: ecmwfTileUrl(view, run, from, to) }));
+}
+
+/** The local hour each daily total runs to: what's fallen by 9 a.m. */
+export const DAILY_TOTAL_HOUR = 9;
+
+/** `timeZone` if this runtime knows it, else null. */
+export function knownTimeZone(timeZone: string | null | undefined): string | null {
+  if (!timeZone || timeZone.length > 64) return null;
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone }).resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The daily totals' frames: the base (the last step at or before now, else
+ * the first), and the hours after the run at which it's `DAILY_TOTAL_HOUR`
+ * in `timeZone`, from after now to the last step on hand. Each needs the
+ * steps around it on hand, since it's interpolated between them.
+ */
+export function dailyTotals(run: number, steps: readonly number[], nowMs: number, timeZone: string): { base: number; hours: number[] } {
+  const sorted = [...steps].sort((a, b) => a - b);
+  if (sorted.length < 2) return { base: sorted[0] ?? 0, hours: [] };
+  const now = nowMs / 1000;
+  const base = sorted.filter((s) => run + s * 3600 <= now).at(-1) ?? sorted[0];
+  const have = new Set(sorted);
+  const hourOf = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", hourCycle: "h23" });
+  const hours: number[] = [];
+  for (let h = base + 1; h <= sorted[sorted.length - 1]; h++) {
+    if (run + h * 3600 <= now) continue;
+    if (Number(hourOf.format(new Date((run + h * 3600) * 1000))) !== DAILY_TOTAL_HOUR) continue;
+    const around = bracketHour(h);
+    if (around && have.has(around.a) && have.has(around.b)) hours.push(h);
+    // The next 9 a.m. is at least 23 hours on, even across a clock change.
+    h += 22;
+  }
+  return { base, hours };
 }
 
 /** Frames at most this many hours apart for the first three days, and every step after. */
@@ -140,9 +184,9 @@ const LATE_GAP_HOURS = 6;
 const EARLY_HOURS = 72;
 
 /**
- * From the steps on hand: the base (the last at or before now, else the
- * first), then each later step that keeps frames 3 hours apart for three
- * days and 6 after. Each comes with the step before it, for rates.
+ * The rate frames, from the steps on hand: after the base (the last at or
+ * before now, else the first), each later step that keeps frames 3 hours
+ * apart for three days and 6 after. Each comes with the step before it.
  */
 export function framesToShow(run: number, steps: readonly number[], nowMs: number): { from: number; to: number }[] & { base: number } {
   const sorted = [...steps].sort((a, b) => a - b);

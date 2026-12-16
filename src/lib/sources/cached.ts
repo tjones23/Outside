@@ -319,10 +319,11 @@ async function getNdfdTimes(layer: string): Promise<Fetched<string[]>> {
 /**
  * A forecast product's frames. NDFD's are picked from its valid times here,
  * outside the cache, because which ones are still ahead depends on `now`.
+ * `timeZone` places the ECMWF daily totals' mornings.
  */
-export async function getForecast(id: ForecastProductId, now: number): Promise<Fetched<ForecastFrames>> {
+export async function getForecast(id: ForecastProductId, now: number, timeZone: string): Promise<Fetched<ForecastFrames>> {
   const product = forecastProduct(id);
-  if (product.ecmwf) return ecmwfForecast(id, product.ecmwf, now);
+  if (product.ecmwf) return ecmwfForecast(id, product.ecmwf, now, timeZone);
   if (!product.ndfd) return getHrrrFrames();
   const times = await getNdfdTimes(product.ndfd.layer);
   if (!times.ok) return times;

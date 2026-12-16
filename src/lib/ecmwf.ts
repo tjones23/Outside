@@ -230,6 +230,34 @@ export function encodeStep(step: EcmwfStep): Uint8Array {
   return out;
 }
 
+/**
+ * The stored steps either side of `hour` and how far it lies between them
+ * (0 at `a`, 1 at `b`); `a === b` when `hour` is a step. Null before the
+ * first step or past the last.
+ */
+export function bracketHour(hour: number): { a: number; b: number; t: number } | null {
+  if (ECMWF_STEPS.includes(hour)) return { a: hour, b: hour, t: 0 };
+  const b = ECMWF_STEPS.findIndex((s) => s > hour);
+  if (b <= 0) return null;
+  const lo = ECMWF_STEPS[b - 1], hi = ECMWF_STEPS[b];
+  return { a: lo, b: hi, t: (hour - lo) / (hi - lo) };
+}
+
+/**
+ * A step between two stored ones, `t` of the way from `a` to `b`. The
+ * accumulations are taken as falling evenly over the hours between; the type
+ * is `b`'s, since it describes the period's end.
+ */
+export function interpolateStep(a: EcmwfStep, b: EcmwfStep, t: number): EcmwfStep {
+  const n = a.tp.length;
+  const tp = new Float32Array(n), sf = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    tp[k] = a.tp[k] + (b.tp[k] - a.tp[k]) * t;
+    sf[k] = a.sf[k] + (b.sf[k] - a.sf[k]) * t;
+  }
+  return { tp, sf, ptype: b.ptype };
+}
+
 export function decodeStep(bytes: Uint8Array, points: number): EcmwfStep {
   if (bytes.length !== points * 9) throw new Error(`ECMWF step is ${bytes.length} bytes, not ${points * 9}`);
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

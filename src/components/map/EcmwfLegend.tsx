@@ -42,7 +42,7 @@ export function EcmwfScales({ view }: { view: EcmwfView }) {
       })}
       <span className="mt-0.5 block text-muted-dim">
         {view === "total"
-          ? "Inches of water from now to each time; snow in inches of snow at 10:1."
+          ? "Inches of water from now to 9 a.m. each day; snow in inches of snow at 10:1."
           : "Average over the 3 or 6 hours before each time; ice is freezing rain or sleet."}
       </span>
     </div>

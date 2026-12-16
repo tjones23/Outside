@@ -1,6 +1,6 @@
 import { promisify } from "node:util";
 import { deflate, deflateSync } from "node:zlib";
-import { ECMWF_ATTRIBUTION_HTML } from "../ecmwf";
+import { bracketHour, ECMWF_ATTRIBUTION_HTML, interpolateStep, type EcmwfStep } from "../ecmwf";
 import { buildFrame, ECMWF_PALETTE, ecmwfFrames, renderEcmwfTile, type EcmwfFrame, type EcmwfView } from "../ecmwf-render";
 import { indexedPng, paletteChunks, scanlines, TILE_SIZE } from "../mrms";
 import type { ForecastFrames, ForecastProductId } from "../types";
@@ -10,7 +10,8 @@ import { currentRun, nextStep, readStep, refreshIfDue } from "./ecmwf-store";
 /**
  * ECMWF frames and tiles, from the steps `ecmwf-store` keeps on disk.
  *
- * A frame is the difference of two stored steps, built when a tile first
+ * A frame is the difference of two moments of a run — stored steps, or an
+ * hour between two of them (the daily totals' 9 a.m.) — built when a tile first
  * asks for it and kept in memory (≈ 210 KB each) for the tiles that follow;
  * tiles are drawn on request and cached by browsers, since a frame of a run
  * never changes.
@@ -27,7 +28,16 @@ const FRAME_CACHE = 64;
 const g = globalThis as { __outsideEcmwfFrames?: Map<string, Promise<EcmwfFrame | null>> };
 const frames: Map<string, Promise<EcmwfFrame | null>> = (g.__outsideEcmwfFrames ??= new Map());
 
-/** A frame of a stored run, or null if either step isn't on disk (its run replaced, or never fetched). */
+/** A run's totals at `hour`: a stored step, or interpolated between the two around it. Null if they aren't on disk. */
+async function readAt(run: number, hour: number): Promise<EcmwfStep | null> {
+  const around = bracketHour(hour);
+  if (!around) return null;
+  if (around.a === around.b) return readStep(run, hour);
+  const [a, b] = await Promise.all([readStep(run, around.a), readStep(run, around.b)]);
+  return a && b ? interpolateStep(a, b, around.t) : null;
+}
+
+/** A frame of a stored run, or null if either end isn't on disk (its run replaced, or never fetched). */
 function frame(view: EcmwfView, run: number, from: number, to: number): Promise<EcmwfFrame | null> {
   const key = `${view}/${run}/${from}-${to}`;
   let built = frames.get(key);
@@ -36,7 +46,7 @@ function frame(view: EcmwfView, run: number, from: number, to: number): Promise<
     frames.delete(key);
   } else {
     built = (async () => {
-      const [a, b] = await Promise.all([readStep(run, from), readStep(run, to)]);
+      const [a, b] = await Promise.all([readAt(run, from), readAt(run, to)]);
       return a && b ? buildFrame(view, a, b, to - from) : null;
     })();
     // A miss isn't kept: the step may land on disk a moment later.
@@ -71,7 +81,12 @@ const FIRST_STEP_WAIT_MS = 20_000;
  * A view's frames from the run on hand, for `/api/forecast`. Each call also
  * lets the store catch up on a newer run; `pending` says it's still going.
  */
-export async function ecmwfForecast(id: ForecastProductId, view: EcmwfView, nowMs: number): Promise<Fetched<ForecastFrames>> {
+export async function ecmwfForecast(
+  id: ForecastProductId,
+  view: EcmwfView,
+  nowMs: number,
+  timeZone: string,
+): Promise<Fetched<ForecastFrames>> {
   let run = await currentRun();
   let status = refreshIfDue(nowMs);
   // One stored step is no frame at all: wait for a second.
@@ -86,7 +101,7 @@ export async function ecmwfForecast(id: ForecastProductId, view: EcmwfView, nowM
     ok: true,
     value: {
       product: id,
-      frames: run ? ecmwfFrames(view, run.run, run.steps, nowMs) : [],
+      frames: run ? ecmwfFrames(view, run.run, run.steps, nowMs, timeZone) : [],
       runTime: run?.run ?? null,
       attribution: ECMWF_ATTRIBUTION_HTML,
       pending: status.pending,
