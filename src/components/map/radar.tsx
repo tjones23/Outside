@@ -25,7 +25,10 @@ export type { LoadOrder } from "@/lib/frame-window";
  * Each frame is its own raster source and layer, and only the current one is
  * opaque, so stepping through the loop changes opacity — no re-fetch. Each
  * step crossfades into the next, and the loop holds on its last frame before
- * starting over, so the eye can follow storms from frame to frame.
+ * starting over, so the eye can follow storms from frame to frame. Loops of
+ * running totals draw each frame over the last instead (`fade="over"`): a
+ * crossfade passes through both half-shown, and the map would dim and flash
+ * on every step.
  *
  * Frames are mounted one after another (see `lib/frame-window.ts`), so the
  * first view isn't a wall of tile requests and the starting frame shows
@@ -33,11 +36,11 @@ export type { LoadOrder } from "@/lib/frame-window";
  * for the view: until then it holds the frame on screen, rather than
  * flicking through frames that are still blank.
  *
- * What happens when the map moves depends on whose tiles they are. Radar is
- * drawn by this server and its tiles never change, so every frame stays
- * mounted and MapLibre fetches the new view for all of them; the loop holds
- * where it was until they're in, then carries on. Forecast tiles come from
- * IEM's and NWS's servers, which don't take kindly to a few dozen frames'
+ * What happens when the map moves depends on whose tiles they are. Radar
+ * and ECMWF are drawn by this server and their tiles never change, so every
+ * frame stays mounted and MapLibre fetches the new view for all of them; the
+ * loop holds where it was until they're in, then carries on. The other
+ * forecasts' tiles come from IEM's and NWS's servers, which don't take kindly to a few dozen frames'
  * worth at once, so a move keeps only the frame on screen and loads the rest
  * again from there.
  */
@@ -51,6 +54,9 @@ const FADE_MS = 250;
 const MAX_HOLD_MS = 10_000;
 /** Pause between one frame having its tiles and mounting the next. */
 const PRELOAD_GAP_MS = { own: 100, rateLimited: 700 };
+
+/** How a frame gives way to the next: crossfading, or the next fading in on top before the last goes. */
+export type FrameFade = "cross" | "over";
 
 export interface FramePlayback {
   frames: RadarFrame[];
@@ -96,7 +102,7 @@ const times = (frames: readonly RadarFrame[]) => frames.map((f) => f.time);
 export function useFramePlayback(
   frames: RadarFrame[],
   order: LoadOrder,
-  { rateLimited = false }: { rateLimited?: boolean } = {},
+  { rateLimited = false, stepMs = STEP_MS }: { rateLimited?: boolean; stepMs?: number } = {},
 ): FramePlayback {
   const count = frames.length;
 
@@ -135,10 +141,10 @@ export function useFramePlayback(
           const s = current(prev);
           return { ...s, index: step(s.index, s.window) };
         }),
-      index >= hi ? HOLD_MS : STEP_MS,
+      index >= hi ? HOLD_MS : stepMs,
     );
     return () => window.clearTimeout(id);
-  }, [looping, index, hi, current]);
+  }, [looping, index, hi, current, stepMs]);
 
   const seek = useCallback(
     (i: number) => {
@@ -191,11 +197,13 @@ const frameSource = (frame: RadarFrame) => `${OVERLAY_PREFIX}frame:${frame.time}
 function Frame({
   frame,
   opacity,
+  fade,
   maxNativeZoom,
   attribution,
 }: {
   frame: RadarFrame;
   opacity: number;
+  fade: FrameFade;
   maxNativeZoom: number;
   attribution: string;
 }) {
@@ -239,8 +247,21 @@ function Frame({
   }, [map, id, frame.url, maxNativeZoom, attribution]);
 
   useEffect(() => {
-    if (map.getLayer(id)) map.setPaintProperty(id, "raster-opacity", opacity);
-  }, [map, id, opacity]);
+    if (!map.getLayer(id)) return;
+    if (fade === "over") {
+      const showing = opacity > 0;
+      // The frame coming in goes on top and fades in; the one going out stays
+      // whole underneath until it has, then drops. (A 1 ms drop: MapLibre's
+      // ease divides by the duration.)
+      if (showing) map.moveLayer(id, slotEnd("imagery"));
+      map.setPaintProperty(
+        id,
+        "raster-opacity-transition",
+        showing ? { duration: FADE_MS, delay: 0 } : { duration: 1, delay: FADE_MS },
+      );
+    }
+    map.setPaintProperty(id, "raster-opacity", opacity);
+  }, [map, id, opacity, fade]);
 
   return null;
 }
@@ -248,11 +269,13 @@ function Frame({
 export function FrameLayer({
   playback,
   opacity,
+  fade = "cross",
   maxNativeZoom,
   attribution,
 }: {
   playback: FramePlayback;
   opacity: number;
+  fade?: FrameFade;
   maxNativeZoom: number;
   /** Attribution HTML. */
   attribution: string;
@@ -339,6 +362,7 @@ export function FrameLayer({
             key={frame.time}
             frame={frame}
             opacity={i === index ? opacity : 0}
+            fade={fade}
             maxNativeZoom={maxNativeZoom}
             attribution={attribution}
           />

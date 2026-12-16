@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { EcmwfGrid, EcmwfStep } from "./ecmwf";
+import { ECMWF_STEPS } from "./ecmwf";
 import {
   buildFrame,
+  dailyTotals,
   ECMWF_PALETTE,
   ecmwfFrames,
   ecmwfPaletteIndex,
   ecmwfTileUrl,
   framesToShow,
+  knownTimeZone,
   parseSpan,
   renderEcmwfTile,
   tileTouchesGrid,
@@ -91,13 +94,50 @@ describe("framesToShow", () => {
   });
 });
 
+describe("dailyTotals", () => {
+  const all = [...ECMWF_STEPS];
+
+  it("runs to 9 a.m. each day in the zone, from the base", () => {
+    // 9 a.m. in Denver is 16Z in December.
+    const daily = dailyTotals(RUN, all, at(22), "America/Denver");
+    expect(daily.base).toBe(21);
+    expect(daily.hours).toEqual([40, 64, 88, 112, 136, 160, 184, 208, 232]);
+    expect(dailyTotals(RUN, all, at(22), "America/New_York").hours[0]).toBe(38);
+    expect(dailyTotals(RUN, all, at(1), "UTC").hours).toEqual([9, 33, 57, 81, 105, 129, 153, 177, 201, 225]);
+  });
+
+  it("includes this morning's 9 a.m. while it's still ahead", () => {
+    expect(dailyTotals(RUN, all, at(14), "America/Denver").hours[0]).toBe(16);
+  });
+
+  it("follows the clock change", () => {
+    // 2027-03-14 is the spring change: 9 a.m. in Denver moves from 16Z to 15Z.
+    const run = Date.UTC(2027, 2, 10, 0) / 1000;
+    const hours = dailyTotals(run, all, (run + 3600) * 1000, "America/Denver").hours;
+    expect(hours.map((h) => new Date((run + h * 3600) * 1000).getUTCHours())).toEqual([16, 16, 16, 16, 15, 15, 15, 15, 15, 15]);
+  });
+
+  it("needs the steps either side of each morning", () => {
+    const partial = all.filter((s) => s <= 66);
+    expect(dailyTotals(RUN, partial, at(22), "America/Denver").hours).toEqual([40, 64]);
+    expect(dailyTotals(RUN, partial.filter((s) => s !== 42), at(22), "America/Denver").hours).toEqual([64]);
+    expect(dailyTotals(RUN, [18], at(22), "UTC").hours).toEqual([]);
+  });
+
+  it("accepts only zones the runtime knows", () => {
+    expect(knownTimeZone("America/Denver")).toBe("America/Denver");
+    expect(knownTimeZone("Not/AZone")).toBeNull();
+    expect(knownTimeZone(null)).toBeNull();
+  });
+});
+
 describe("tile URLs", () => {
-  it("measure totals from the base and rates from the step before", () => {
-    const total = ecmwfFrames("total", RUN, [6, 9, 12], at(7));
+  it("measure daily totals from the base and rates from the step before", () => {
+    const total = ecmwfFrames("total", RUN, [6, 9, 12, 33, 36], at(7), "UTC");
     const rate = ecmwfFrames("rate", RUN, [6, 9, 12], at(7));
-    expect(total.map((f) => f.url)).toEqual([ecmwfTileUrl("total", RUN, 6, 9), ecmwfTileUrl("total", RUN, 6, 12)]);
+    expect(total.map((f) => f.url)).toEqual([ecmwfTileUrl("total", RUN, 6, 9), ecmwfTileUrl("total", RUN, 6, 33)]);
     expect(rate.map((f) => f.url)).toEqual([ecmwfTileUrl("rate", RUN, 6, 9), ecmwfTileUrl("rate", RUN, 9, 12)]);
-    expect(total.map((f) => f.time)).toEqual([RUN + 9 * 3600, RUN + 12 * 3600]);
+    expect(total.map((f) => f.time)).toEqual([RUN + 9 * 3600, RUN + 33 * 3600]);
     expect(ecmwfTileUrl("total", RUN, 6, 12)).toBe(`/api/ecmwf/total/${RUN}/6-12/{z}/{x}/{y}.png?v=1`);
   });
 

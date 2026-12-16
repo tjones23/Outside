@@ -56,6 +56,8 @@ import { WildfireLegend } from "./WildfireLegend";
 setWorkerUrl(`/map-worker?v=${getVersion()}`);
 
 const NO_FRAMES: RadarFrame[] = [];
+/** The ECMWF daily totals step a day at a time: slower than an hourly loop, so each day can be read. */
+const DAILY_STEP_MS = 900;
 
 /** Where the map opens when the viewer's location isn't known: New York City. */
 const DEFAULT_CENTER: LatLng = [40.7128, -74.006];
@@ -117,10 +119,21 @@ export default function StormMap({ active }: { active: boolean }) {
     [radarKey],
   );
   const forecastData = filters.forecastProduct && forecast.data?.product === filters.forecastProduct ? forecast.data : null;
-  const forecastFrames = forecastData?.frames ?? NO_FRAMES;
+  // Keyed the same way: a product this server is still fetching (ECMWF) is
+  // polled every few seconds, and each poll would otherwise start loading over.
+  const forecastKey = JSON.stringify(forecastData?.frames ?? []);
+  const forecastFrames = useMemo(
+    () => (forecastKey === "[]" ? NO_FRAMES : (JSON.parse(forecastKey) as RadarFrame[])),
+    [forecastKey],
+  );
   const imageryOn = radarFrames.length > 0 || forecastData !== null;
   const radarPlayback = useFramePlayback(radarFrames, "newest-first");
-  const forecastPlayback = useFramePlayback(forecastFrames, "oldest-first", { rateLimited: true });
+  const forecastInfo = forecastData ? forecastProduct(forecastData.product) : null;
+  // ECMWF tiles are drawn here, so they load like radar's; the rest come from IEM's and NWS's servers.
+  const forecastPlayback = useFramePlayback(forecastFrames, "oldest-first", {
+    rateLimited: !forecastInfo?.ecmwf,
+    stepMs: forecastInfo?.ecmwf === "total" ? DAILY_STEP_MS : undefined,
+  });
   const outlookData = outlook.data;
   const outlookProduct = selectedOutlook(filters);
   const { update: updateFilters } = useFilters("map");
@@ -218,6 +231,8 @@ export default function StormMap({ active }: { active: boolean }) {
             <FrameLayer
               playback={forecastPlayback}
               opacity={filters.radarOpacity}
+              // Totals only grow: each day draws over the last instead of crossfading through a dimmer map.
+              fade={forecastInfo?.ecmwf === "total" ? "over" : "cross"}
               maxNativeZoom={forecastProduct(forecastData.product).maxNativeZoom}
               attribution={forecastData.attribution}
             />
